@@ -190,23 +190,26 @@ bool BufferPoolManager::flush_page(PageId page_id)
     // Todo:
     // 0. lock latch
     std::scoped_lock lock(latch_);
-    // 1. 查找页表,尝试获取目标页P
-    // 1.1 目标页P没有被page_table_记录 ，返回false
-    if (page_id.page_no == INVALID_PAGE_ID)
-    {
-        return false;
+    // 1. 尝试在page_table_中搜寻page_id对应的页P
+    // 1.1 P在页表中不存在 return false
+    if( page_table_.count(page_id) == 0) return false;
+    
+    // 1.2 P在页表中存在，获取其pin_count_
+    frame_id_t fid = page_table_[page_id];
+    Page *targetPage = &(pages_[fid]);  
+    // 2.1 若pin_count_已经等于0，则返回false
+    if(targetPage->pin_count_ == 0) return false;
+    // 2.2 若pin_count_大于0，则pin_count_自减一
+    if(targetPage->pin_count_>0){
+        targetPage->pin_count_--;
+        // 2.2.1 若自减后等于0，则调用replacer_的Unpin
+        if(targetPage->pin_count_ == 0){
+            replacer_->unpin(fid);
+        }
     }
-    auto search = page_table_.find(page_id);
-    if (search == page_table_.end())
-    {
-        return false;
-    }
-    // 2. 无论P是否为脏都将其写回磁盘。
-    frame_id_t fid = search->second;
-    Page *page = &(pages_[fid]);
-    disk_manager_->write_page(page_id.fd, page_id.page_no, page->get_data(), PAGE_SIZE);
-    // 3. 更新P的is_dirty_
-    page->is_dirty_ = false;
+    // 3 根据参数is_dirty，更改P的is_dirty_
+    if (is_dirty == true)
+        targetPage->is_dirty_ = true;
 
     return true;
 }
