@@ -85,17 +85,9 @@ Page *BufferPoolManager::fetch_page(PageId page_id)
     frame_id_t frame_id(INVALID_FRAME_ID);
     if (find_victim_page(&frame_id))
     {
-        //  2.     若获得的可用frame存储的为dirty page，则须调用updata_page将page写回到磁盘
+        //  
         Page *victim_page = &pages_[frame_id];
-        if (victim_page->is_dirty())
-        {
-            update_page(victim_page, page_id, frame_id);
-        }
-        else
-        {
-            victim_page->id_ = page_id;
-            page_table_[page_id] = frame_id;
-        }
+        update_page(victim_page, page_id, frame_id);
         //  3.     调用disk_manager_的read_page读取目标页到frame
         disk_manager_->read_page(page_id.fd, page_id.page_no, victim_page->get_data(), PAGE_SIZE);
         //  4.     固定目标页，更新pin_count_
