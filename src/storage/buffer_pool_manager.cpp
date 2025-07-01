@@ -71,40 +71,75 @@ Page *BufferPoolManager::fetch_page(PageId page_id)
     //  1.     从page_table_中搜寻目标页
     //  1.1    若目标页有被page_table_记录，则将其所在frame固定(pin)，并返回目标页。
     //  1.2    否则，尝试调用find_victim_page获得一个可用的frame，若失败则返回nullptr
-    std::scoped_lock lock(latch_);
+    std::scoped_lock lock{latch_};
 
-    auto search = page_table_.find(page_id);
-    if (search != page_table_.end())
-    {
-        frame_id_t frame_id = page_table_[page_id];
-        replacer_->pin(frame_id);
-        pages_[frame_id].pin_count_++;
-        return &pages_[frame_id];
+    Page *targetPage = nullptr;
+    //Todo:
+    // 1.     从page_table_中搜寻目标页
+    // 1.1    若目标页有被page_table_记录，则将其所在frame固定(pin)，并返回目标页。
+    if(page_table_.count(page_id) > 0){
+        frame_id_t fid = page_table_[page_id];
+        replacer_->pin(fid);
+
+        //返回目标页
+        targetPage = &(pages_[fid]);
+        targetPage->pin_count_++;
+
+        return targetPage;
     }
+    // 1.2    否则，尝试调用find_victim_page获得一个可用的frame，若失败则返回nullptr
+    else{
+        //为了防止并发冲突，将find_victim_page展开
+        frame_id_t fid(INVALID_FRAME_ID);
+        bool found = false;
+        // 1 使用BufferPoolManager::free_list_判断缓冲池是否已满需要淘汰页面
+        // 1.1 未满获得frame
+        bool is_empty = free_list_.empty();
+        if(is_empty == false){
+            fid = free_list_.front();
+            free_list_.pop_front();
+            Page *p = &pages_[fid];
+            found = true;
+        }
+        else{
+            // 1.2 已满使用lru_replacer中的方法选择淘汰页面
+            found = replacer_->victim(&fid);
+        }
+        if(found == false){
+            return nullptr;
+        }
+        targetPage = &(pages_[fid]);
 
-    frame_id_t frame_id(INVALID_FRAME_ID);
-    if (find_victim_page(&frame_id))
-    {
-        //  
-        Page *victim_page = &pages_[frame_id];
-        if (victim_page->is_dirty())
-        {
-            update_page(victim_page, page_id, frame_id);
+        // 2.调用updata_page修改页面信息，并在旧页面脏的情况下将其写回磁盘
+        //原本此处调用update_page()函数，但调用需要临时解锁操作，会带来并发冲突问题，因此将update_page()剥离出来
+        // 2.1 如果是脏页，写回磁盘，并且把dirty置为false
+        if(targetPage->is_dirty()){
+            //原本此处调用flush_page()函数，但调用需要临时解锁操作，会带来并发冲突问题
+            //为了解决此问题，将flush_page()函数展开
+            PageId old_page_id = targetPage->get_page_id();
+            if(page_table_.count(old_page_id) > 0){
+                frame_id_t fid = page_table_[old_page_id];
+                disk_manager_->write_page(old_page_id.fd, old_page_id.page_no, targetPage->data_,PAGE_SIZE);   
+            }
+            targetPage->is_dirty_ = false;
         }
-        else
-        {
-            victim_page->id_ = page_id;
-            page_table_[page_id] = frame_id;
-        }
-        //  3.     调用disk_manager_的read_page读取目标页到frame
-        disk_manager_->read_page(page_id.fd, page_id.page_no, victim_page->get_data(), PAGE_SIZE);
-        //  4.     固定目标页，更新pin_count_
-        replacer_->pin(frame_id);
-        victim_page->pin_count_++;
-        //  5.     返回目标页
-        return victim_page;
+        // 2.2 更新page table
+        page_table_.erase(targetPage->get_page_id());
+        page_table_.insert(std::make_pair(page_id,fid));
+        // 2.3 重置page的data，更新page id
+        targetPage->reset_memory();
+        targetPage->id_ = page_id;
+
+        // 3.调用disk_manager_的read_page读取目标页到frame
+        disk_manager_->read_page(page_id.fd, page_id.page_no, targetPage->data_, PAGE_SIZE);
+
+        // 4.固定目标页，更新pin_count_
+        replacer_->pin(fid);
+        targetPage->pin_count_ = 1;
+
+        // 5.返回目标页
+        return targetPage;
     }
-
     return nullptr;
 }
 
