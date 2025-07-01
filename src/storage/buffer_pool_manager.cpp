@@ -135,7 +135,7 @@ Page *BufferPoolManager::fetch_page(PageId page_id)
 
         // 4.固定目标页，更新pin_count_
         replacer_->pin(fid);
-        targetPage->pin_count_ = 1;
+        targetPage->pin_count_ ++;
 
         // 5.返回目标页
         return targetPage;
@@ -227,7 +227,7 @@ Page *BufferPoolManager::new_page(PageId *page_id)
     }
     else{
         // 1.3 已满使用lru_replacer中的方法选择淘汰页面
-        found = replacer_->victim(&(*frame_id));
+        found = replacer_->victim(frame_id);
     }
     if(found == false){
         return nullptr;
@@ -237,15 +237,10 @@ Page *BufferPoolManager::new_page(PageId *page_id)
     // 3.   将frame的数据写回磁盘
     Page *page = &(pages_[*frame_id]);
     if(page->is_dirty() == true){
-        //原本此处调用flush_page()函数，但调用需要临时解锁操作，会带来并发冲突问题
-        //为了解决此问题，将flush_page()函数剥离出来
-        PageId old_page_id = page->id_;
-        if(page_table_.count(old_page_id) > 0){
-            frame_id_t fid = page_table_[old_page_id];
-            Page *page = &(pages_[*frame_id]);
-            disk_manager_->write_page(old_page_id.fd, old_page_id.page_no, page->data_,PAGE_SIZE);
-            page->is_dirty_ = false;
-        }
+        //原本此处调用update_page()函数，但调用需要临时解锁操作，会带来并发冲突问题
+        //为了解决此问题，将update_page()函数剥离出来
+        disk_manager_->write_page(page->get_page_id().fd, page->get_page_id().page_no, page->data_,PAGE_SIZE);
+        page->is_dirty_ = false;
     }
     // 4.   更新page_table_
     page_table_.erase(page->id_);
@@ -278,27 +273,21 @@ bool BufferPoolManager::delete_page(PageId page_id)
     }
     // 2.   若目标页的pin_count不为0，则返回false
     frame_id_t fid = page_table_[page_id];
-    replacer_->pin(fid);
+    //replacer_->pin(fid);
     Page *page = &(pages_[fid]);
-    if (page->pin_count_ != 0)
+    if (page->pin_count_ > 0)
     {
-        replacer_->unpin(fid);
+       // replacer_->unpin(fid);
         return false;
     }
     // 3.   将目标页数据写回磁盘，从页表中删除目标页，重置其元数据，将其加入free_list_，返回true
-    PageId old_page_id = page_id;
-    if (page_table_.count(old_page_id) > 0)
-    {
-        frame_id_t fid = page_table_[old_page_id];
-        Page *page = &(pages_[fid]);
-        disk_manager_->write_page(old_page_id.fd, old_page_id.page_no, page->data_, PAGE_SIZE);
-        page->is_dirty_ = false;
-    }
+    disk_manager_->write_page(page_id.fd, page_id.page_no, page->data_, PAGE_SIZE);
+    page->is_dirty_ = false;
 
     page_table_.erase(page_id);
     page->reset_memory();
     page->pin_count_ = 0;
-    free_list_.emplace_back(page_table_[page_id]);
+    free_list_.emplace_back(fid);
 
     return true;
 }
