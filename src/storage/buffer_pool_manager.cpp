@@ -158,35 +158,25 @@ bool BufferPoolManager::unpin_page(PageId page_id, bool is_dirty)
     auto search = page_table_.find(page_id);
     // 1.1 P在页表中不存在 return false
     if (search == page_table_.end())
-    {
         return false;
-    }
     // 1.2 P在页表中存在，获取其pin_count_
     int pin_count = pages_[search->second].pin_count_;
     // 2.1 若pin_count_已经等于0，则返回false
-    if (pin_count <= 0)
-    {
+    if (pin_count == 0)
         return false;
-    }
     // 2.2 若pin_count_大于0，则pin_count_自减一
-    else
+    if(pin_count > 0)
     {
         pages_[search->second].pin_count_--;
-    }
     // 2.2.1 若自减后等于0，则调用replacer_的Unpin
-    if (pages_[search->second].pin_count_ == 0)
-    {
-        replacer_->unpin(search->second);
+        if (pages_[search->second].pin_count_ == 0)
+        {
+            replacer_->unpin(search->second);
+        }
     }
     // 3 根据参数is_dirty，更改P的is_dirty_
     if (is_dirty)
-    {
         pages_[search->second].is_dirty_ = true;
-    }
-    else
-    {
-        pages_[search->second].is_dirty_ = false;
-    }
     return true;
 }
 
