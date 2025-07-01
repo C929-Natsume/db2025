@@ -172,8 +172,7 @@ bool BufferPoolManager::unpin_page(PageId page_id, bool is_dirty)
         }
     }
     // 3 根据参数is_dirty，更改P的is_dirty_
-    if (is_dirty == true)
-        targetPage->is_dirty_ = true;
+    targetPage->is_dirty_ = is_dirty||targetPage->is_dirty_
 
     return true;
 }
