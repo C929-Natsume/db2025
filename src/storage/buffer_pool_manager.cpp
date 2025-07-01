@@ -156,7 +156,7 @@ bool BufferPoolManager::unpin_page(PageId page_id, bool is_dirty)
     std::scoped_lock lock(latch_);
     // 1. 尝试在page_table_中搜寻page_id对应的页P
     // 1.1 P在页表中不存在 return false
-    if( page_table_.count(page_id) == 0) return false;
+    if(page_table_.find(page_id) == page_table_.end()) return false;
     
     // 1.2 P在页表中存在，获取其pin_count_
     frame_id_t fid = page_table_[page_id];
@@ -164,13 +164,9 @@ bool BufferPoolManager::unpin_page(PageId page_id, bool is_dirty)
     // 2.1 若pin_count_已经等于0，则返回false
     if(targetPage->pin_count_ == 0) return false;
     // 2.2 若pin_count_大于0，则pin_count_自减一
-    if(targetPage->pin_count_>0){
-        targetPage->pin_count_--;
+    if(--targetPage->pin_count_==0)
         // 2.2.1 若自减后等于0，则调用replacer_的Unpin
-        if(targetPage->pin_count_ == 0){
-            replacer_->unpin(fid);
-        }
-    }
+        replacer_->unpin(fid);
     // 3 根据参数is_dirty，更改P的is_dirty_
     targetPage->is_dirty_ = is_dirty||targetPage->is_dirty_;
 
