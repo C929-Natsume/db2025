@@ -168,7 +168,7 @@ bool BufferPoolManager::unpin_page(PageId page_id, bool is_dirty)
         // 2.2.1 若自减后等于0，则调用replacer_的Unpin
         replacer_->unpin(fid);
     // 3 根据参数is_dirty，更改P的is_dirty_
-    if(is_dirty) page->is_dirty_=true;
+    if(is_dirty) targetPage->is_dirty_=true;
 
     return true;
 }
