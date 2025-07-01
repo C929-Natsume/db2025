@@ -88,12 +88,9 @@ Page *BufferPoolManager::fetch_page(PageId page_id)
     {
         //  2.     若获得的可用frame存储的为dirty page，则须调用updata_page将page写回到磁盘
         Page *victim_page = &pages_[frame_id];
-        if (victim_page->is_dirty())
-        {
+        if (victim_page->is_dirty())    
             update_page(victim_page, page_id, frame_id);
-            victim_page->id_ = page_id;
-            page_table_[page_id] = frame_id;
-        } 
+
         else
         {   
             page_table_.erase(victim_page->get_page_id());
