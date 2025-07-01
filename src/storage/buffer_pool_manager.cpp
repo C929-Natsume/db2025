@@ -221,23 +221,53 @@ Page *BufferPoolManager::new_page(PageId *page_id)
     std::scoped_lock lock(latch_);
     // 1.   获得一个可用的frame，若无法获得则返回nullptr
     frame_id_t *frame_id = new frame_id_t(INVALID_FRAME_ID);
-    if (!find_victim_page(frame_id))
-    {
-        delete frame_id;
-        return nullptr;
+    bool found = false;
+    //为了防止并发冲突，将find_victim_page展开
+    // 1.1 使用BufferPoolManager::free_list_判断缓冲池是否已满需要淘汰页面
+    // 1.2 未满获得frame
+    bool is_empty = free_list_.empty();
+    if(is_empty == false){
+        fid = free_list_.front();
+        free_list_.pop_front();
+        Page *p = &pages_[fid];
+        found = true;
     }
+    else{
+        // 1.3 已满使用lru_replacer中的方法选择淘汰页面
+        found = replacer_->victim(&fid);
+    }
+    if(found == false){
+        return nullptr;
+    } 
     // 2.   在fd对应的文件分配一个新的page_id
     page_id->page_no = disk_manager_->allocate_page(page_id->fd);
     // 3.   将frame的数据写回磁盘
     Page *page = &(pages_[*frame_id]);
-    update_page(page, *page_id, *frame_id);
-    // 4.   固定frame，更新pin_count_
+    if(page->is_dirty() == true){
+        //原本此处调用flush_page()函数，但调用需要临时解锁操作，会带来并发冲突问题
+        //为了解决此问题，将flush_page()函数剥离出来
+        PageId old_page_id = page->id_;
+        if(page_table_.count(old_page_id) > 0){
+            frame_id_t fid = page_table_[old_page_id];
+            Page *page = &(pages_[fid]);
+            disk_manager_->write_page(old_page_id.fd, old_page_id.page_no, page->data_,PAGE_SIZE);
+            page->is_dirty_ = false;
+        }
+    }
+    // 4.   更新page_table_
+    page_table_.erase(page->id_);
+    page_table_.insert(std::make_pair(*page_id, fid));
+    // 5.   固定frame，更新pin_count_
     replacer_->pin(*frame_id);
     page->pin_count_ = 1;
-    // 5.   返回获得的page
-    return page;
+    // 6.   更新page_id
+    page->id_.fd =  page_id->fd;
+    page->id_.page_no = page_id->page_no;
+    //7.    修改其元数据
+    page->reset_memory();
 
-    return nullptr;
+    // 8.   返回获得的page
+    return page;
 }
 
 /**
