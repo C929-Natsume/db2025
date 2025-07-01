@@ -162,7 +162,7 @@ bool BufferPoolManager::unpin_page(PageId page_id, bool is_dirty)
     frame_id_t fid = page_table_[page_id];
     Page *targetPage = &(pages_[fid]);  
     // 2.1 若pin_count_已经等于0，则返回false
-    if(targetPage->pin_count_ == 0) return false;
+   // if(targetPage->pin_count_ == 0) return false;
     // 2.2 若pin_count_大于0，则pin_count_自减一
     if(--targetPage->pin_count_==0)
         // 2.2.1 若自减后等于0，则调用replacer_的Unpin
