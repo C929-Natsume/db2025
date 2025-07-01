@@ -227,14 +227,14 @@ Page *BufferPoolManager::new_page(PageId *page_id)
     // 1.2 未满获得frame
     bool is_empty = free_list_.empty();
     if(is_empty == false){
-        fid = free_list_.front();
+        *frame_id = free_list_.front();
         free_list_.pop_front();
-        Page *p = &pages_[fid];
+        Page *p = &pages_[*frame_id];
         found = true;
     }
     else{
         // 1.3 已满使用lru_replacer中的方法选择淘汰页面
-        found = replacer_->victim(&fid);
+        found = replacer_->victim(&(*frame_id));
     }
     if(found == false){
         return nullptr;
@@ -249,14 +249,14 @@ Page *BufferPoolManager::new_page(PageId *page_id)
         PageId old_page_id = page->id_;
         if(page_table_.count(old_page_id) > 0){
             frame_id_t fid = page_table_[old_page_id];
-            Page *page = &(pages_[fid]);
+            Page *page = &(pages_[*frame_id]);
             disk_manager_->write_page(old_page_id.fd, old_page_id.page_no, page->data_,PAGE_SIZE);
             page->is_dirty_ = false;
         }
     }
     // 4.   更新page_table_
     page_table_.erase(page->id_);
-    page_table_.insert(std::make_pair(*page_id, fid));
+    page_table_.insert(std::make_pair(*page_id, *frame_id));
     // 5.   固定frame，更新pin_count_
     replacer_->pin(*frame_id);
     page->pin_count_ = 1;
