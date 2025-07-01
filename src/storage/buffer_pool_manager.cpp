@@ -29,9 +29,7 @@ bool BufferPoolManager::find_victim_page(frame_id_t *frame_id)
     // 1.2 已满使用lru_replacer中的方法选择淘汰页面
     else if (replacer_->victim(frame_id))
     {
-        Page *page = &pages_[*frame_id];
-        if (page->pin_count_ > 0)
-            return false;  
+
         return true;
     }
 
