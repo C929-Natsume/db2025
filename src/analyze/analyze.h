@@ -20,10 +20,12 @@ See the Mulan PSL v2 for more details. */
 #include "system/sm.h"
 #include "common/common.h"
 
-class Query{
-    public:
+class Query
+{
+public:
     std::shared_ptr<ast::TreeNode> parse;
     // TODO jointree
+    std::shared_ptr<ast::JoinExpr> jointree;
     // where条件
     std::vector<Condition> conds;
     // 投影列
@@ -32,20 +34,20 @@ class Query{
     std::vector<std::string> tables;
     // update 的set 值
     std::vector<SetClause> set_clauses;
-    //insert 的values值
+    // insert 的values值
     std::vector<Value> values;
 
-    Query(){}
-
+    Query() {}
 };
 
 class Analyze
 {
 private:
     SmManager *sm_manager_;
+
 public:
-    Analyze(SmManager *sm_manager) : sm_manager_(sm_manager){}
-    ~Analyze(){}
+    Analyze(SmManager *sm_manager) : sm_manager_(sm_manager) {}
+    ~Analyze() {}
 
     std::shared_ptr<Query> do_analyze(std::shared_ptr<ast::TreeNode> root);
 
@@ -57,4 +59,3 @@ private:
     Value convert_sv_value(const std::shared_ptr<ast::Value> &sv_val);
     CompOp convert_sv_comp_op(ast::SvCompOp op);
 };
-
