@@ -95,6 +95,30 @@ void SmManager::drop_db(const std::string &db_name)
  */
 void SmManager::open_db(const std::string &db_name)
 {
+    if (!is_dir(db_name))
+    {
+        throw DatabaseNotFoundError(db_name);
+    }
+    // 进入数据库目录
+    if (chdir(db_name.c_str()) < 0)
+    {
+        throw UnixError();
+    }
+
+    // 读取元数据
+    std::ifstream ifs(DB_META_NAME);
+    if (!ifs.is_open())
+    {
+        throw FileNotFoundError(DB_META_NAME);
+    }
+    ifs >> db_;
+
+    // 打开所有的表文件
+    for (auto &entry : db_.tabs_)
+    {
+        fhs_.emplace(entry.first, rm_manager_->open_file(entry.first));
+        ihs_.emplace(entry.first, ix_manager_->open_index(entry.first, entry.second.cols));
+    }
 }
 
 /**
@@ -112,6 +136,28 @@ void SmManager::flush_meta()
  */
 void SmManager::close_db()
 {
+    // 关闭所有的表文件
+    for (auto &entry : fhs_)
+    {
+        rm_manager_->close_file(entry.second.get());
+    }
+    fhs_.clear();
+
+    // 关闭所有的索引文件
+    for (auto &entry : ihs_)
+    {
+        ix_manager_->close_index(entry.second.get());
+    }
+    ihs_.clear();
+
+    // 刷新元数据到磁盘
+    flush_meta();
+
+    // 回到根目录
+    if (chdir("..") < 0)
+    {
+        throw UnixError();
+    }
 }
 
 /**
