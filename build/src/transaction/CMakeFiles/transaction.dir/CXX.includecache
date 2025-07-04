@@ -300,6 +300,18 @@ defs.h
 record/rm_defs.h
 ../src/transaction/record/rm_defs.h
 
+../src/transaction/watermark.h
+map
+-
+unordered_map
+-
+transaction/transaction.h
+../src/transaction/transaction/transaction.h
+
+/home/gabriel/Downloads/db2025-jinluobo/src/transaction/concurrency/lock_manager.cpp
+lock_manager.h
+/home/gabriel/Downloads/db2025-jinluobo/src/transaction/concurrency/lock_manager.h
+
 /home/gabriel/Downloads/db2025-jinluobo/src/transaction/concurrency/lock_manager.h
 mutex
 -
@@ -361,6 +373,10 @@ system/sm_manager.h
 /home/gabriel/Downloads/db2025-jinluobo/src/transaction/system/sm_manager.h
 common/exception.h
 /home/gabriel/Downloads/db2025-jinluobo/src/transaction/common/exception.h
+
+/home/gabriel/Downloads/db2025-jinluobo/src/transaction/watermark.cpp
+transaction/watermark.h
+/home/gabriel/Downloads/db2025-jinluobo/src/transaction/transaction/watermark.h
 
 /home/gabriel/Downloads/db2025-jinluobo/src/transaction/watermark.h
 map

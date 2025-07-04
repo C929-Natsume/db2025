@@ -193,6 +193,8 @@ index/ix.h
 ../src/execution/index/ix.h
 system/sm.h
 ../src/execution/system/sm.h
+cassert
+-
 
 ../src/execution/executor_seq_scan.h
 execution_defs.h

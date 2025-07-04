@@ -34,6 +34,13 @@ Transaction *TransactionManager::begin(Transaction *txn, LogManager *log_manager
     txn->set_start_ts(next_timestamp_++);
     txn_map.emplace(txn->get_transaction_id(), txn);
     // 4. 返回当前事务指针
+
+    // 添加日志记录到日志缓冲区中，并返回日志记录号
+    BeginLogRecord *bg_log_record = new BeginLogRecord(txn->get_transaction_id());
+    bg_log_record->prev_lsn_ = txn->get_prev_lsn();
+    txn->set_prev_lsn(log_manager->add_log_to_buffer(bg_log_record));
+
+    delete bg_log_record;
     return txn;
     // 如果需要支持MVCC请在上述过程中添加代码
 }

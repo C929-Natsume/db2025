@@ -112,6 +112,7 @@ void SmManager::open_db(const std::string &db_name)
         throw FileNotFoundError(DB_META_NAME);
     }
     ifs >> db_;
+    ifs.close();
 
     // 打开所有的表文件
     for (auto &entry : db_.tabs_)
@@ -136,6 +137,8 @@ void SmManager::flush_meta()
  */
 void SmManager::close_db()
 {
+    // 刷新元数据到磁盘
+    flush_meta();
     // 关闭所有的表文件
     for (auto &entry : fhs_)
     {
@@ -149,9 +152,6 @@ void SmManager::close_db()
         ix_manager_->close_index(entry.second.get());
     }
     ihs_.clear();
-
-    // 刷新元数据到磁盘
-    flush_meta();
 
     // 回到根目录
     if (chdir("..") < 0)
