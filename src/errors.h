@@ -132,6 +132,14 @@ class IndexExistsError : public RMDBError {
     }
 };
 
+class IndexKeyDuplicateError: public RMDBError
+{
+   public:
+    IndexKeyDuplicateError() : RMDBError("IndexKeyDuplicateError") {}
+};
+
+
+
 // QL errors
 class InvalidValueCountError : public RMDBError {
    public:
