@@ -215,6 +215,16 @@ void Analyze::check_clause(const std::vector<std::string> &tab_names, std::vecto
         }
         if (lhs_type != rhs_type)
         {
+            if (lhs_type == TYPE_INT && rhs_type == TYPE_FLOAT)
+            {
+                // int can be converted to float
+                continue;
+            }
+            else if (lhs_type == TYPE_FLOAT && rhs_type == TYPE_INT)
+            {
+                // float can be converted to int
+                continue;
+            }
             throw IncompatibleTypeError(coltype2str(lhs_type), coltype2str(rhs_type));
         }
     }
