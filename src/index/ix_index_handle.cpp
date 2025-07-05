@@ -28,7 +28,7 @@ int IxNodeHandle::lower_bound(const char *target) const {
     while (left < right) {
         int mid = left + (right - left) / 2;
         const char *mid_key = get_key(mid);
-        if (ix_compare(mid_key, target, file_hdr_->col_types_,file_hdr_->col_lens_) < 0) {
+        if (ix_compare(mid_key, target, file_hdr->col_types_,file_hdr->col_lens_) < 0) {
             // mid_key < target，向右半区间查找
             left = mid + 1;
         } else {
@@ -52,8 +52,8 @@ int IxNodeHandle::upper_bound(const char *target) const {
     // 提示: 可以采用多种查找方式：顺序遍历、二分查找等；使用ix_compare()函数进行比较
     int num_keys = get_size();
 
-    const auto &col_types = file_hdr_->col_types_;
-    const auto &col_lens = file_hdr_->col_lens_;
+    const auto &col_types = file_hdr->col_types_;
+    const auto &col_lens = file_hdr->col_lens_;
 
     int left = 1;
     int right = num_keys;
@@ -97,7 +97,7 @@ bool IxNodeHandle::leaf_lookup(const char *key, Rid **value) {
     const char *found_key = get_key(index);
     
     // 3. 比较找到的 key 是否等于目标 key
-    if (ix_compare(found_key, key, file_hdr_->col_types_, file_hdr_->col_lens_) == 0) 
+    if (ix_compare(found_key, key, file_hdr->col_types_, file_hdr->col_lens_) == 0) 
     {
         // 4. 存在，获取对应的 Rid 并赋值给传出参数
         *value = get_rid(index);
@@ -144,16 +144,16 @@ void IxNodeHandle::insert_pairs(int pos, const char *key, const Rid *rid, int n)
     // 1. 判断pos的合法性
     if(n<=0||pos<0||pos>get_size()) return;
 
-    int key_len = file_hdr_->col_tot_len_;
+    int key_len = file_hdr->col_tot_len_;
 
     // 2. 将当前 keys 中 [pos, size) 的部分后移 n 个位置，腾出空间
-    memmove(keys_ + (pos + n) * key_len, keys_ + pos * key_len, (get_size() - pos) * key_len);
+    memmove(keys + (pos + n) * key_len, keys + pos * key_len, (get_size() - pos) * key_len);
     // 将新的 n 个 key 拷贝到 pos 位置
-    memcpy(keys_ + pos * key_len, key, n * key_len);
+    memcpy(keys + pos * key_len, key, n * key_len);
 
     // 3. 同样处理 rids_
-    memmove(rids_ + pos + n, rids_ + pos, (get_size() - pos) * sizeof(Rid));
-    memcpy(rids_ + pos, rid, n * sizeof(Rid));
+    memmove(rids + pos + n, rids + pos, (get_size() - pos) * sizeof(Rid));
+    memcpy(rids + pos, rid, n * sizeof(Rid));
 
     // 4. 更新当前节点的键数量
     set_size(get_size() + n);
@@ -176,7 +176,7 @@ int IxNodeHandle::insert(const char *key, const Rid &value) {
     int index = lower_bound(key);
 
     // 2. 判断是否重复插入
-    if (index < get_size() && ix_compare(get_key(index), key, file_hdr_->col_types_, file_hdr_->col_lens_) == 0) 
+    if (index < get_size() && ix_compare(get_key(index), key, file_hdr->col_types_, file_hdr->col_lens_) == 0) 
         // key 已存在，不允许重复插入
         return get_size();
 
@@ -198,10 +198,10 @@ void IxNodeHandle::erase_pair(int pos) {
     // 2. 删除该位置的rid
     // 3. 更新结点的键值对数量
     if(pos<0||pos>=get_size()) return;
-    int key_len = file_hdr_->col_tot_len_;
+    int key_len = file_hdr->col_tot_len_;
     int num_keys = get_size();
-    memmove(keys_ + pos * key_len, keys_ + (pos + 1) * key_len, (num_keys - pos - 1) * key_len);
-    memmove(rids_ + pos, rids_ + pos + 1, (num_keys - pos - 1) * sizeof(Rid));
+    memmove(keys + pos * key_len, keys + (pos + 1) * key_len, (num_keys - pos - 1) * key_len);
+    memmove(rids + pos, rids + pos + 1, (num_keys - pos - 1) * sizeof(Rid));
     set_size(num_keys - 1);
 }
 
@@ -238,6 +238,7 @@ IxIndexHandle::IxIndexHandle(DiskManager *disk_manager, BufferPoolManager *buffe
     // disk_manager管理的fd对应的文件中，设置从file_hdr_->num_pages开始分配page_no
     int now_page_no = disk_manager_->get_fd2pageno(fd);
     disk_manager_->set_fd2pageno(fd, now_page_no + 1);
+
 }
 
 /**
@@ -320,8 +321,8 @@ IxNodeHandle *IxIndexHandle::split(IxNodeHandle *node) {
     int total_size = node->get_size();
     int split_pos = total_size / 2;
 
-    char *keys = node->keys_;
-    Rid *rids = node->rids_;
+    char *keys = node->keys;
+    Rid *rids = node->rids;
     int key_len = file_hdr_->col_tot_len_;
 
     // 2. 将右半部分键值对拷贝到新节点中
@@ -609,8 +610,8 @@ bool IxIndexHandle::coalesce_or_redistribute(IxNodeHandle *node, Transaction *tr
     {
         coalesce(&neighbor_node, &node, &parent_node, index, transaction, root_is_latched);
 
-        buffer_pool_manager_->unpin_page((*left_node)->get_page_id(), true);
-        buffer_pool_manager_->unpin_page((*right_node)->get_page_id(), true);
+        buffer_pool_manager_->unpin_page((node)->get_page_id(), true);
+        buffer_pool_manager_->unpin_page((neighbor_node)->get_page_id(), true);
         buffer_pool_manager_->unpin_page(parent_node->get_page_id(), true);
 
         return true;
@@ -711,7 +712,7 @@ void IxIndexHandle::redistribute(IxNodeHandle* neighbor_node, IxNodeHandle *node
         neighbor_node->erase_pair(neighbor_size - 1);
 
         maintain_child(node, 0);
-        maintain_parent(node)
+        maintain_parent(node);
 
     } 
     else 
@@ -727,7 +728,7 @@ void IxIndexHandle::redistribute(IxNodeHandle* neighbor_node, IxNodeHandle *node
         neighbor_node->erase_pair(0);
 
         maintain_child(node, node->get_size()-1);
-        maintain_parent(neighbor_node)
+        maintain_parent(neighbor_node);
     }
 
     // 将修改后的 neighbor 和 Node 写回磁盘
@@ -765,7 +766,7 @@ bool IxIndexHandle::coalesce(IxNodeHandle **neighbor_node, IxNodeHandle **node, 
         index++;
     }
     // 2. 如果 node 是最后一个叶子节点，更新 file_hdr_->last_leaf
-    if ((*node)->is_leaf_page() && file_hdr_->last_leaf_ == node_page_no) 
+    if ((*node)->is_leaf_page() && file_hdr_->last_leaf_ == (*node)->get_page_no()) 
         file_hdr_->last_leaf_ = (*neighbor_node)->get_page_no();
 
     // 3. 将 node 中的所有键值对移动到 neighbor_node中
