@@ -45,47 +45,62 @@ public:
         {
             return nullptr; // 没有更多记录
         }
-        for (const auto &rid : rids_)
+
+        for (auto &rid : rids_)
         {
-            // 更新记录
-            RmRecord rec(fh_->get_file_hdr().record_size);
-            fh_->get_record(rid, context_);
-            for (auto &set_clause : set_clauses_)
+            std::unique_ptr<RmRecord> rec = fh_->get_record(rid, context_);
+            if (!rec)
             {
-                // 查找set子句中的列
-                auto &col = tab_.cols[0];
-                bool found = false;
-                for (size_t i = 0; i < tab_.cols.size(); ++i)
+                continue; // 如果记录不存在，跳过
+            }
+
+            // 处理clause
+            for (const auto &clause : set_clauses_)
+            {
+                auto col = tab_.get_col(clause.lhs.col_name);
+                auto val = clause.rhs;
+
+                if (col->type != val.type)
                 {
-                    if (tab_.cols[i].name == set_clause.lhs.col_name && tab_.cols[i].tab_name == set_clause.lhs.tab_name)
+                    if (col->type == TYPE_INT && val.type == TYPE_FLOAT)
                     {
-                        col = tab_.cols[i];
-                        found = true;
-                        break;
+                        val.int_val = static_cast<int>(val.float_val);
+                        if (val.float_val != val.int_val) // 检查是否有精度损失
+                        {
+                            throw IncompatibleTypeError(coltype2str(col->type), coltype2str(val.type));
+                        }
                     }
-                }
-                if (!found)
-                {
-                    throw ColumnNotFoundError(set_clause.lhs.col_name);
-                }
-                // 检查类型兼容性并更新记录
-                auto &val = set_clause.rhs;
-                if (col.type != val.type)
-                {
-                    if (col.type == TYPE_FLOAT && val.type == TYPE_INT)
+                    else if (col->type == TYPE_FLOAT && val.type == TYPE_INT)
                     {
-                        // float can be converted to int
-                        val.float_val = val.int_val;
+                        val.float_val = static_cast<float>(val.int_val);
                     }
                     else
-                        throw IncompatibleTypeError(coltype2str(col.type), coltype2str(val.type));
+                    {
+                        throw IncompatibleTypeError(coltype2str(col->type), coltype2str(val.type));
+                    }
                 }
-                val.init_raw(col.len);
-                memcpy(rec.data + col.offset, val.raw->data, col.len);
+
+                // 更新记录
+                if (col->type == TYPE_INT)
+                {
+                    *(int *)(rec->data + col->offset) = val.int_val;
+                }
+                else if (col->type == TYPE_FLOAT)
+                {
+                    *(float *)(rec->data + col->offset) = val.float_val;
+                }
+                else if (col->type == TYPE_STRING)
+                {
+                    memcpy(rec->data + col->offset, val.str_val.c_str(), col->len);
+                }
+                else
+                {
+                    throw IncompatibleTypeError(coltype2str(col->type), coltype2str(val.type));
+                }
             }
-            fh_->update_record(rid, rec.data, context_);
+            // 更新记录文件
+            fh_->update_record(rid, rec->data, context_);
         }
-        rids_.clear(); // 清空已更新的记录
         return nullptr;
     }
 
