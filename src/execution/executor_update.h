@@ -72,7 +72,13 @@ public:
                 auto &val = set_clause.rhs;
                 if (col.type != val.type)
                 {
-                    throw IncompatibleTypeError(coltype2str(col.type), coltype2str(val.type));
+                    if (col.type == TYPE_FLOAT && val.type == TYPE_INT)
+                    {
+                        // float can be converted to int
+                        val.float_val = val.int_val;
+                    }
+                    else
+                        throw IncompatibleTypeError(coltype2str(col.type), coltype2str(val.type));
                 }
                 val.init_raw(col.len);
                 memcpy(rec.data + col.offset, val.raw->data, col.len);

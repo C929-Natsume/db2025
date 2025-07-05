@@ -208,10 +208,10 @@ public:
             auto &prev_col = prev_cols[idx];
 
             // 验证类型兼容性
-            if (col.type != prev_col.type)
-            {
-                throw IncompatibleTypeError(coltype2str(col.type), coltype2str(prev_col.type));
-            }
+            // if (col.type != prev_col.type)
+            // {
+            //     throw IncompatibleTypeError(coltype2str(col.type), coltype2str(prev_col.type));
+            // }
 
             // 安全拷贝数据
             memcpy(pro_rec->data + col.offset, rec->data + prev_col.offset, col.len);

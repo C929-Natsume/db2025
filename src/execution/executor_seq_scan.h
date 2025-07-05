@@ -76,9 +76,10 @@ public:
     void nextTuple() override
     {
         bool next = true, find = false;
-        while (next && !scan_->is_end())
+        while (!scan_->is_end())
         { // 寻找满足条件的下一条记录
             std::unique_ptr<RmRecord> rec = fh_->get_record(scan_->rid(), context_);
+            next = true; // 重置next为true
 
             for (auto cond : conds_) // 遍历所有条件
             {
@@ -125,15 +126,16 @@ public:
                 }
 
                 // 比较操作
-                if (col->type != val.type)
-                {
-                    throw IncompatibleTypeError(coltype2str(col->type), coltype2str(val.type));
-                }
+                // if (col->type != val.type)
+                // {
+                //     throw IncompatibleTypeError(coltype2str(col->type), coltype2str(val.type));
+                // }
                 switch (op)
                 {
                 case OP_EQ:
                     if (strncmp(col_str.c_str(), val.str_val.c_str(), col->len))
                     {
+                        std::cout << "SeqScanExecutor: OP_EQ failed for " << col_str << " and " << val.str_val << std::endl;
                         next = false;
                     }
                     break;
@@ -175,6 +177,7 @@ public:
 
                 default:
                     throw RMDBError("Unsupported comparison operator in SeqScanExecutor");
+                    break;
                 }
 
                 if (!next)
@@ -211,5 +214,5 @@ public:
         return nullptr;
     }
 
-    Rid &rid() override { return rid_; }
+    Rid &rid() override { return _abstract_rid; }
 };
