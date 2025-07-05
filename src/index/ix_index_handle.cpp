@@ -253,8 +253,7 @@ IxIndexHandle::IxIndexHandle(DiskManager *disk_manager, BufferPoolManager *buffe
  * @note need to Unlatch and unpin the leaf node outside!
  * 注意：用了FindLeafPage之后一定要unlatch叶结点，否则下次latch该结点会堵塞！
  */
-std::pair<IxNodeHandle *, bool> IxIndexHandle::find_leaf_page(const char *key, Operation operation,
-                                                            Transaction *transaction, bool find_first) {
+std::pair<IxNodeHandle *, bool> IxIndexHandle::find_leaf_page(const char *key) {
     // Todo:
     // 1. 获取根节点
     // 2. 从根节点开始不断向下查找目标key
@@ -322,23 +321,24 @@ IxNodeHandle *IxIndexHandle::split(IxNodeHandle *node) {
     // 获取节点类型信息
     bool is_leaf = node->is_leaf_page();
     int total_size = node->get_size();
-    int split_pos = total_size / 2;
+    int pos = total_size / 2;
 
-    char *keys = node->keys;
-    Rid *rids = node->rids;
-    int key_len = file_hdr_->col_tot_len_;
-
+    new_node_->insert_pairs(0, node->get_key(pos), node->get_rid(pos), node->page_hdr->num_key - pos);
     // 2. 将右半部分键值对拷贝到新节点中
     if (is_leaf) 
     {
-        // 叶子节点：直接复制 [split_pos, total_size) 的键值对
-        new_node->insert_pairs(0, keys + split_pos * key_len, rids + split_pos, total_size - split_pos);
+        node->set_next_leaf(new_node->get_page_no());
+        new_page_hdr->next_leaf = node->get_next_leaf();
+        new_page_hdr->prev_leaf = node->get_page_no();
+        if (new_node_->page_hdr->next_leaf != INVALID_PAGE_ID)
+        {
+            IxNodeHandle *next_node = fetch_node(new_page_hdr->next_leaf);
+            next_node->set_prev_leaf(new_node->get_page_no());
+            buffer_pool_manager_->unpin_page(next_node->get_page_id(), true);
+        }
     } 
     else 
     {
-        // 内部节点：复制 [split_pos + 1, total_size) 的键值对（不包含分割键）
-        new_node->insert_pairs(0, keys + (split_pos + 1) * key_len, rids + split_pos + 1, total_size - split_pos - 1);
-
         // 更新所有孩子的父节点信息
         for (int i = 0; i <= new_node->get_size(); ++i) {
             maintain_child(new_node, i);
@@ -346,28 +346,15 @@ IxNodeHandle *IxIndexHandle::split(IxNodeHandle *node) {
     }
 
     // 3. 更新原节点的键值对数量
-    node->set_size(split_pos);
+    node->set_size(pos);
 
     // 4. 初始化新节点的 page_hdr 内容
     IxPageHdr *new_page_hdr = new_node->page_hdr;
     new_page_hdr->parent = node->get_parent_page_no();
     new_page_hdr->is_leaf = is_leaf;
-    new_page_hdr->next_leaf = node->get_next_leaf();
-    new_page_hdr->prev_leaf = node->get_page_no();
 
-    // 5. 如果是叶子节点，更新原节点和新节点的前后指针
-    if (is_leaf)
-    {
-        node->set_next_leaf(new_node->get_page_no());
-        if (new_page_hdr->next_leaf != IX_NO_PAGE) 
-        {
-            IxNodeHandle *next_node = fetch_node(new_page_hdr->next_leaf);
-            next_node->set_prev_leaf(new_node->get_page_no());
-            buffer_pool_manager_->unpin_page(next_node->get_page_id(), true);
-        }
-    }
 
-    // 6. 更新文件头中的 last_leaf（如果 node 是最后一个叶子）
+    // 5. 更新文件头中的 last_leaf（如果 node 是最后一个叶子）
     if (file_hdr_->last_leaf_ == node->get_page_no()) {
         file_hdr_->last_leaf_ = new_node->get_page_no();
     }
