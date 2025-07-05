@@ -117,8 +117,9 @@ page_id_t IxNodeHandle::internal_lookup(const char *key) {
     // 1. 查找当前非叶子节点中目标key所在孩子节点（子树）的位置
     // 2. 获取该孩子节点（子树）所在页面的编号
     // 3. 返回页面编号
-    int index = lower_bound(key);
-    return value_at(index);
+    int index = upper_bound(key);
+    
+    return get_rid(index-1)->page_no;
 }
 
 /**
@@ -216,13 +217,15 @@ int IxNodeHandle::remove(const char *key) {
     // 1. 查找要删除键值对的位置
     // 2. 如果要删除的键值对存在，删除键值对
     // 3. 返回完成删除操作后的键值对数量
-    int index1=lower_bound(key);
-    int index2=upper_bound(key);
-    if(index1<0|| index1 >= get_size()) return get_size();
-    if(index2<0|| index2 > get_size()) return get_size();
-    if(index1<index2)
-        for(int i=index2-1;i>=index1;i--) erase_pair(i);
+    int index = lower_bound(key);
+
+    if (index != page_hdr->num_key && !ix_compare(key, get_key(index), file_hdr->col_types_, file_hdr->col_lens_))
+    {
+        erase_pair(index);
+    }
+
     return get_size();
+
 }
 
 IxIndexHandle::IxIndexHandle(DiskManager *disk_manager, BufferPoolManager *buffer_pool_manager, int fd)
