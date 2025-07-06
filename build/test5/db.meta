@@ -1,9 +1,38 @@
 test5
-1
-grade
-3
-grade name 2 20 0 0
-grade id 0 4 20 0
-grade score 1 4 24 0
+6
+a
+2
+a id 0 4 0 0
+a a_name 2 2 4 0
+0
+
+b
+2
+b id 0 4 0 0
+b a_name 2 2 4 0
+0
+
+d
+2
+d d_name 2 5 0 0
+d id 0 4 5 0
+0
+
+s
+2
+s id 0 4 0 0
+s a_name 2 2 4 0
+0
+
+t
+2
+t id 0 4 0 0
+t t_name 2 3 4 0
+0
+
+z
+2
+z id 0 4 0 0
+z a_name 2 2 4 0
 0
 

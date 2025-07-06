@@ -70,9 +70,9 @@ std::shared_ptr<Query> Analyze::do_analyze(std::shared_ptr<ast::TreeNode> parse)
         }
         query->tables.push_back(x->tab_name);
         // 处理set子句
-        SetClause set_clause;
         for (auto &sv_set_clause : x->set_clauses)
         {
+            SetClause set_clause;
             set_clause.lhs = {.tab_name = x->tab_name, .col_name = sv_set_clause->col_name};
             set_clause.rhs = convert_sv_value(sv_set_clause->val);
             query->set_clauses.push_back(set_clause);

@@ -9,30 +9,184 @@ MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 See the Mulan PSL v2 for more details. */
 
 #pragma once
-
 #include "execution_defs.h"
 #include "execution_manager.h"
 #include "executor_abstract.h"
 #include "index/ix.h"
 #include "system/sm.h"
+#include <algorithm>
+#include <iostream>
 
 class SeqScanExecutor : public AbstractExecutor
 {
 private:
-    std::string tab_name_;             // 表的名称
-    std::vector<Condition> conds_;     // scan的条件
-    RmFileHandle *fh_;                 // 表的数据文件句柄
-    std::vector<ColMeta> cols_;        // scan后生成的记录的字段
-    size_t len_;                       // scan后生成的每条记录的长度
-    std::vector<Condition> fed_conds_; // 同conds_，两个字段相同
+    std::string tab_name_;         // 表的名称
+    std::vector<Condition> conds_; // scan的条件
+    RmFileHandle *fh_;             // 表的数据文件句柄
+    std::vector<ColMeta> cols_;    // scan后生成的记录的字段
+    size_t len_;                   // scan后生成的每条记录的长度
+    bool isend_;                   // 专用结束标志
 
     Rid rid_;
-    std::unique_ptr<RecScan> scan_; // table_iterator
+    std::unique_ptr<RmScan> scan_; // table_iterator
 
     SmManager *sm_manager_;
 
+    // 辅助函数：安全比较值
+    bool compare_values(ColType type, char *col_data, const Value &val, CompOp op)
+    {
+        // 处理数值比较
+        if (type != TYPE_STRING && val.type != TYPE_STRING)
+        {
+            if (type == TYPE_INT)
+            {
+                int col_val = *reinterpret_cast<int *>(col_data);
+                if (val.type == TYPE_INT)
+                {
+                    int cond_val = val.int_val;
+                    switch (op)
+                    {
+                    case OP_EQ:
+                        return col_val == cond_val;
+                    case OP_NE:
+                        return col_val != cond_val;
+                    case OP_LT:
+                        return col_val < cond_val;
+                    case OP_GT:
+                        return col_val > cond_val;
+                    case OP_LE:
+                        return col_val <= cond_val;
+                    case OP_GE:
+                        return col_val >= cond_val;
+                    default:
+                        return false;
+                    }
+                }
+                else if (val.type == TYPE_FLOAT)
+                {
+                    float cond_val = val.float_val;
+                    switch (op)
+                    {
+                    case OP_EQ:
+                        return col_val == cond_val;
+                    case OP_NE:
+                        return col_val != cond_val;
+                    case OP_LT:
+                        return col_val < cond_val;
+                    case OP_GT:
+                        return col_val > cond_val;
+                    case OP_LE:
+                        return col_val <= cond_val;
+                    case OP_GE:
+                        return col_val >= cond_val;
+                    default:
+                        return false;
+                    }
+                }
+            }
+            else if (type == TYPE_FLOAT)
+            {
+                float col_val = *reinterpret_cast<float *>(col_data);
+                if (val.type == TYPE_INT)
+                {
+                    float cond_val = static_cast<float>(val.int_val);
+                    switch (op)
+                    {
+                    case OP_EQ:
+                        return col_val == cond_val;
+                    case OP_NE:
+                        return col_val != cond_val;
+                    case OP_LT:
+                        return col_val < cond_val;
+                    case OP_GT:
+                        return col_val > cond_val;
+                    case OP_LE:
+                        return col_val <= cond_val;
+                    case OP_GE:
+                        return col_val >= cond_val;
+                    default:
+                        return false;
+                    }
+                }
+                else if (val.type == TYPE_FLOAT)
+                {
+                    float cond_val = val.float_val;
+                    switch (op)
+                    {
+                    case OP_EQ:
+                        return col_val == cond_val;
+                    case OP_NE:
+                        return col_val != cond_val;
+                    case OP_LT:
+                        return col_val < cond_val;
+                    case OP_GT:
+                        return col_val > cond_val;
+                    case OP_LE:
+                        return col_val <= cond_val;
+                    case OP_GE:
+                        return col_val >= cond_val;
+                    default:
+                        return false;
+                    }
+                }
+            }
+        }
+        // 处理字符串比较
+        else
+        {
+            std::string col_str(col_data, type == TYPE_STRING ? cols_[0].len : 0);
+            if (type == TYPE_STRING)
+            {
+                col_str.resize(strlen(col_str.c_str()));
+            }
+            else if (type == TYPE_INT)
+            {
+                col_str = std::to_string(*reinterpret_cast<int *>(col_data));
+            }
+            else if (type == TYPE_FLOAT)
+            {
+                col_str = std::to_string(*reinterpret_cast<float *>(col_data));
+            }
+            std::string val_str;
+
+            if (val.type == TYPE_STRING)
+            {
+                val_str = val.str_val;
+            }
+            else if (val.type == TYPE_INT)
+            {
+                val_str = std::to_string(val.int_val);
+            }
+            else if (val.type == TYPE_FLOAT)
+            {
+                val_str = std::to_string(val.float_val);
+            }
+
+            int cmp = col_str.compare(val_str);
+            switch (op)
+            {
+            case OP_EQ:
+                return cmp == 0;
+            case OP_NE:
+                return cmp != 0;
+            case OP_LT:
+                return cmp < 0;
+            case OP_GT:
+                return cmp > 0;
+            case OP_LE:
+                return cmp <= 0;
+            case OP_GE:
+                return cmp >= 0;
+            default:
+                return false;
+            }
+        }
+        return false;
+    }
+
 public:
     SeqScanExecutor(SmManager *sm_manager, std::string tab_name, std::vector<Condition> conds, Context *context)
+        : isend_(false)
     {
         sm_manager_ = sm_manager;
         tab_name_ = std::move(tab_name);
@@ -43,176 +197,98 @@ public:
         len_ = cols_.back().offset + cols_.back().len;
 
         context_ = context;
-
-        fed_conds_ = conds_;
-
-        scan_ = std::make_unique<RmScan>(fh_); // 初始化扫描器
+        scan_ = std::make_unique<RmScan>(fh_);
     }
 
-    size_t tupleLen() const override { return len_; };
+    size_t tupleLen() const override { return len_; }
 
-    bool is_end() const override
-    {
-        if (_abstract_rid.page_no != -1)
-        {
-            return false;
-        }
-        else
-        {
-            return true;
-        }
-    };
+    bool is_end() const override { return isend_; }
 
-    const std::vector<ColMeta> &cols() const
-    {
-        return this->cols_;
-    };
+    const std::vector<ColMeta> &cols() const override { return cols_; }
 
     void beginTuple() override
     {
-        nextTuple();
+        scan_ = std::make_unique<RmScan>(fh_);
+        isend_ = scan_->is_end();
+        if (!isend_)
+        {
+            nextTuple();
+        }
     }
 
     void nextTuple() override
     {
-        bool next = true, find = false;
-        while (!scan_->is_end())
-        { // 寻找满足条件的下一条记录
-            std::unique_ptr<RmRecord> rec = fh_->get_record(scan_->rid(), context_);
-            next = true; // 重置next为true
+        if (isend_)
+            return;
 
-            for (auto cond : conds_) // 遍历所有条件
+        bool find = false;
+        while (!scan_->is_end())
+        {
+            Rid current_rid = scan_->rid();
+            std::unique_ptr<RmRecord> rec = fh_->get_record(current_rid, context_);
+            bool match = true;
+
+            for (const auto &cond : conds_)
             {
                 if (cond.lhs_col.tab_name != tab_name_)
+                    continue;
+
+                const ColMeta *col = get_col(cols_, cond.lhs_col);
+                if (!col)
                 {
                     continue;
-                } // 不在当前表
-
-                // 获取条件信息
-                auto col = get_col(cols_, cond.lhs_col);
-                auto val = cond.rhs_val;
-                auto op = cond.op;
-
-                // 值转字符串
-                if (val.type != TYPE_STRING)
-                {
-                    if (val.type == TYPE_INT)
-                    {
-                        val.str_val = std::to_string(val.int_val);
-                    }
-                    else
-                    {
-                        val.str_val = std::to_string(val.float_val);
-                    }
                 }
 
-                // 列值转字符串
-                std::string col_str;
-                char *col_ptr = rec->data + col->offset;
-                switch (col->type)
+                char *col_data = rec->data + col->offset;
+                if (!compare_values(col->type, col_data, cond.rhs_val, cond.op))
                 {
-                case TYPE_INT:
-                    col_str = std::to_string(*(int *)col_ptr);
-                    break;
-                case TYPE_FLOAT:
-                    col_str = std::to_string(*(float *)col_ptr);
-                    break;
-                case TYPE_STRING:
-                    col_str = std::string((char *)col_ptr, col->len);
-                    col_str.resize(strlen(col_str.c_str()));
-                    break;
-                default:
-                    break;
-                }
-
-                // 比较操作
-                // if (col->type != val.type)
-                // {
-                //     throw IncompatibleTypeError(coltype2str(col->type), coltype2str(val.type));
-                // }
-                switch (op)
-                {
-                case OP_EQ:
-                    if (strncmp(col_str.c_str(), val.str_val.c_str(), col->len))
-                    {
-                        std::cout << "SeqScanExecutor: OP_EQ failed for " << col_str << " and " << val.str_val << std::endl;
-                        next = false;
-                    }
-                    break;
-
-                case OP_NE:
-                    if (!strncmp(col_str.c_str(), val.str_val.c_str(), col->len))
-                    {
-                        next = false;
-                    }
-                    break;
-
-                case OP_LT:
-                    if (strncmp(col_str.c_str(), val.str_val.c_str(), col->len) >= 0)
-                    {
-                        next = false;
-                    }
-                    break;
-
-                case OP_GT:
-                    if (strncmp(col_str.c_str(), val.str_val.c_str(), col->len) <= 0)
-                    {
-                        next = false;
-                    }
-                    break;
-
-                case OP_LE:
-                    if (strncmp(col_str.c_str(), val.str_val.c_str(), col->len) > 0)
-                    {
-                        next = false;
-                    }
-                    break;
-
-                case OP_GE:
-                    if (strncmp(col_str.c_str(), val.str_val.c_str(), col->len) < 0)
-                    {
-                        next = false;
-                    }
-                    break;
-
-                default:
-                    throw RMDBError("Unsupported comparison operator in SeqScanExecutor");
-                    break;
-                }
-
-                if (!next)
-                {
+                    match = false;
                     break;
                 }
             }
 
-            if (next) // 找到满足条件的记录
+            if (match)
             {
-                _abstract_rid = scan_->rid();
+                _abstract_rid = current_rid;
                 scan_->next();
                 find = true;
                 break;
             }
-            scan_->next(); // 未找到继续扫描下一条记录
+            scan_->next();
         }
 
-        if (!find) // 无符合条件记录
+        if (!find)
         {
-            _abstract_rid.page_no = -1;
-            scan_ = std::make_unique<RmScan>(fh_);
+            isend_ = true;
         }
     }
 
     std::unique_ptr<RmRecord> Next() override
     {
-        if (_abstract_rid.page_no != -1)
+        if (isend_)
         {
-            std::unique_ptr<RmRecord> rec = fh_->get_record(_abstract_rid, context_);
-            return rec;
+            return nullptr;
         }
-
-        return nullptr;
+        auto rec = fh_->get_record(_abstract_rid, context_);
+        if (!rec)
+        {
+            return nullptr; // 如果记录不存在，返回空指针
+        }
+        // 返回当前记录的投影
+        return rec;
     }
 
     Rid &rid() override { return _abstract_rid; }
+
+private:
+    // 辅助函数：查找列元数据
+    const ColMeta *get_col(const std::vector<ColMeta> &rec_cols, const TabCol &target) const
+    {
+        for (const auto &col : rec_cols)
+        {
+            if (col.name == target.col_name && col.tab_name == target.tab_name)
+                return &col;
+        }
+        return nullptr;
+    }
 };
