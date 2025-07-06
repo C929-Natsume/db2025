@@ -253,7 +253,8 @@ IxIndexHandle::IxIndexHandle(DiskManager *disk_manager, BufferPoolManager *buffe
  * @note need to Unlatch and unpin the leaf node outside!
  * 注意：用了FindLeafPage之后一定要unlatch叶结点，否则下次latch该结点会堵塞！
  */
-std::pair<IxNodeHandle *, bool> IxIndexHandle::find_leaf_page(const char *key) {
+std::pair<IxNodeHandle *, bool> IxIndexHandle::find_leaf_page(const char *key, Operation operation,Transaction *transaction) 
+{
     // Todo:
     // 1. 获取根节点
     // 2. 从根节点开始不断向下查找目标key
@@ -322,15 +323,15 @@ IxNodeHandle *IxIndexHandle::split(IxNodeHandle *node) {
     bool is_leaf = node->is_leaf_page();
     int total_size = node->get_size();
     int pos = total_size / 2;
-
-    new_node_->insert_pairs(0, node->get_key(pos), node->get_rid(pos), node->page_hdr->num_key - pos);
+    IxPageHdr *new_page_hdr = new_node->page_hdr;
+    new_node->insert_pairs(0, node->get_key(pos), node->get_rid(pos), node->page_hdr->num_key - pos);
     // 2. 将右半部分键值对拷贝到新节点中
     if (is_leaf) 
     {
         node->set_next_leaf(new_node->get_page_no());
         new_page_hdr->next_leaf = node->get_next_leaf();
         new_page_hdr->prev_leaf = node->get_page_no();
-        if (new_node_->page_hdr->next_leaf != INVALID_PAGE_ID)
+        if (new_node->page_hdr->next_leaf != INVALID_PAGE_ID)
         {
             IxNodeHandle *next_node = fetch_node(new_page_hdr->next_leaf);
             next_node->set_prev_leaf(new_node->get_page_no());
@@ -349,7 +350,6 @@ IxNodeHandle *IxIndexHandle::split(IxNodeHandle *node) {
     node->set_size(pos);
 
     // 4. 初始化新节点的 page_hdr 内容
-    IxPageHdr *new_page_hdr = new_node->page_hdr;
     new_page_hdr->parent = node->get_parent_page_no();
     new_page_hdr->is_leaf = is_leaf;
 
