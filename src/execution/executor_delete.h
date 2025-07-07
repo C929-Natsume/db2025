@@ -53,7 +53,6 @@ public:
             }
             // 删除索引
         }
-        rids_.clear(); // 清空已删除的记录
         return nullptr;
     }
 

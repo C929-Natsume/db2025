@@ -25,9 +25,18 @@ std::unique_ptr<RmRecord> RmFileHandle::get_record(const Rid &rid, Context *cont
     int size_ = tmp_page_handle.file_hdr->record_size;
     char *data_ = tmp_page_handle.get_slot(rid.slot_no);
     std::unique_ptr<RmRecord> record_ptr(new RmRecord(size_, data_));
-    return record_ptr;
-
-    return nullptr;
+    if (Bitmap::is_set(tmp_page_handle.bitmap, rid.slot_no))
+    {
+        // 记录存在，返回记录指针
+        buffer_pool_manager_->unpin_page(tmp_page_handle.page->get_page_id(), false);
+        return record_ptr;
+    }
+    else
+    {
+        buffer_pool_manager_->unpin_page(tmp_page_handle.page->get_page_id(), false);
+        // 记录不存在，抛出异常
+        throw RecordNotFoundError(rid.page_no, rid.slot_no);
+    }
 }
 
 /**
@@ -72,20 +81,34 @@ Rid RmFileHandle::insert_record(char *buf, Context *context)
  */
 void RmFileHandle::insert_record(const Rid &rid, char *buf)
 {
+    // Todo:
+    // 1. 判断指定位置是否空闲，若不空闲则返回异常
+    // 2. 在指定位置插入记录
+
     if (rid.page_no < file_hdr_.num_pages)
     {
         create_new_page_handle();
     }
-    RmPageHandle pageHandle = fetch_page_handle(rid.page_no);
-    Bitmap::set(pageHandle.bitmap, rid.slot_no);
-    pageHandle.page_hdr->num_records++;
-    if (pageHandle.page_hdr->num_records == file_hdr_.num_records_per_page)
+
+    RmPageHandle page_handle = fetch_page_handle(rid.page_no);
+    if (Bitmap::is_set(page_handle.bitmap, rid.slot_no))
     {
-        file_hdr_.first_free_page_no = pageHandle.page_hdr->next_free_page_no;
+        buffer_pool_manager_->unpin_page(page_handle.page->get_page_id(), false);
+        throw std::exception();
     }
-    char *slot = pageHandle.get_slot(rid.slot_no);
-    memcpy(slot, buf, file_hdr_.record_size);
-    buffer_pool_manager_->unpin_page(pageHandle.page->get_page_id(), true);
+
+    int record_size = file_hdr_.record_size;
+    char *slot_ptr = page_handle.get_slot(rid.slot_no);
+    std::memcpy(slot_ptr, buf, record_size);
+
+    Bitmap::set(page_handle.bitmap, rid.slot_no);
+    page_handle.page_hdr->num_records++;
+    if (page_handle.page_hdr->num_records == file_hdr_.num_records_per_page)
+    {
+        file_hdr_.first_free_page_no = page_handle.page_hdr->next_free_page_no;
+    }
+
+    buffer_pool_manager_->unpin_page(page_handle.page->get_page_id(), true);
 }
 
 /**
@@ -104,14 +127,16 @@ void RmFileHandle::delete_record(const Rid &rid, Context *context)
     {
         Bitmap::reset(deletepage_handle.bitmap, rid.slot_no);
         deletepage_handle.page_hdr->num_records--;
-        if (deletepage_handle.page_hdr->num_records == (file_hdr_.num_records_per_page - 1))
+        if (deletepage_handle.page_hdr->num_records == (file_hdr_.num_records_per_page))
         {
             release_page_handle(deletepage_handle);
+            buffer_pool_manager_->unpin_page(deletepage_handle.page->get_page_id(), true);
         }
         return;
     }
     else
     {
+        throw RecordNotFoundError(rid.page_no, rid.slot_no);
         return;
     }
 }
@@ -128,7 +153,13 @@ void RmFileHandle::update_record(const Rid &rid, char *buf, Context *context)
     // 1. 获取指定记录所在的page handle
     // 2. 更新记录
     RmPageHandle updatepage_handle = fetch_page_handle(rid.page_no);
+    if (!Bitmap::is_set(updatepage_handle.bitmap, rid.slot_no))
+    {
+        throw RecordNotFoundError(rid.page_no, rid.slot_no);
+    }
+
     memcpy(updatepage_handle.get_slot(rid.slot_no), buf, file_hdr_.record_size);
+    buffer_pool_manager_->unpin_page(updatepage_handle.page->get_page_id(), true);
 }
 
 /**
@@ -144,6 +175,11 @@ RmPageHandle RmFileHandle::fetch_page_handle(int page_no) const
     // Todo:
     // 使用缓冲池获取指定页面，并生成page_handle返回给上层
     // if page_no is invalid, throw PageNotExistError exception
+
+    if (page_no < 0 || page_no >= file_hdr_.num_pages)
+    {
+        throw PageNotExistError("", page_no);
+    }
 
     PageId page_id;
     page_id.fd = fd_;
@@ -172,11 +208,16 @@ RmPageHandle RmFileHandle::create_new_page_handle()
     PageId page_id;
     page_id.fd = fd_;
     Page *newpage = buffer_pool_manager_->new_page(&page_id);
+
     RmPageHandle newpage_handle = RmPageHandle(&file_hdr_, newpage);
-    newpage_handle.page_hdr->next_free_page_no = file_hdr_.first_free_page_no;
+    newpage_handle.page_hdr->next_free_page_no = -1;
     newpage_handle.page_hdr->num_records = 0;
+    Bitmap::init(newpage_handle.bitmap, file_hdr_.bitmap_size);
+
     file_hdr_.first_free_page_no = newpage->get_page_id().page_no;
     file_hdr_.num_pages++;
+
+    disk_manager_->write_page(fd_, RM_FILE_HDR_PAGE, (char *)&file_hdr_, sizeof(file_hdr_));
     return newpage_handle;
 }
 
@@ -215,4 +256,5 @@ void RmFileHandle::release_page_handle(RmPageHandle &page_handle)
     // 2. file_hdr_.first_free_page_no
     page_handle.page_hdr->next_free_page_no = file_hdr_.first_free_page_no;
     file_hdr_.first_free_page_no = page_handle.page->get_page_id().page_no;
+    disk_manager_->write_page(fd_, RM_FILE_HDR_PAGE, (char *)&file_hdr_, sizeof(file_hdr_));
 }
