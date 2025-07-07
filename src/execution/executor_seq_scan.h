@@ -200,6 +200,8 @@ public:
         scan_ = std::make_unique<RmScan>(fh_);
     }
 
+    std::string getType() override { return "SeqScanExecutor"; }
+
     size_t tupleLen() const override { return len_; }
 
     bool is_end() const override { return isend_; }

@@ -73,6 +73,8 @@ public:
         len_ = curr_offset;
     }
 
+    std::string getType() override { return "ProjectionExecutor"; }
+
     size_t tupleLen() const override { return len_; }
 
     const std::vector<ColMeta> &cols() const override { return cols_; }
