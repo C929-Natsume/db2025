@@ -44,6 +44,8 @@ bool Planner::get_index_cols(std::string tab_name, std::vector<Condition> curr_c
  * @param tab_names 表名
  * @return std::vector<Condition>
  */
+
+// 弹出指定表对应条件
 std::vector<Condition> pop_conds(std::vector<Condition> &conds, std::string tab_names)
 {
     // auto has_tab = [&](const std::string &tab_name) {
@@ -66,21 +68,23 @@ std::vector<Condition> pop_conds(std::vector<Condition> &conds, std::string tab_
     return solved_conds;
 }
 
+// 条件下推到表扫描算子，生成条件顺序
+// 左深树结构，右侧逐个连接到左侧
 int push_conds(Condition *cond, std::shared_ptr<Plan> plan)
 {
     if (auto x = std::dynamic_pointer_cast<ScanPlan>(plan))
     {
         if (x->tab_name_.compare(cond->lhs_col.tab_name) == 0)
         {
-            return 1;
+            return 1; // 条件已经下推到表扫描算子
         }
         else if (x->tab_name_.compare(cond->rhs_col.tab_name) == 0)
         {
-            return 2;
+            return 2; // 条件已经下推到表扫描算子的右边，左子结点匹配条件右边
         }
         else
         {
-            return 0;
+            return 0; // 条件没有匹配到表扫描算子的列
         }
     }
     else if (auto x = std::dynamic_pointer_cast<JoinPlan>(plan))
@@ -117,12 +121,15 @@ int push_conds(Condition *cond, std::shared_ptr<Plan> plan)
             std::swap(cond->lhs_col, cond->rhs_col);
             cond->op = swap_op.at(cond->op);
         }
-        x->conds_.emplace_back(std::move(*cond));
+        x->conds_.emplace_back(std::move(*cond)); // 将条件添加到连接算子中
         return 3;
     }
     return false;
 }
 
+// 从表扫描算子列表中弹出一个表扫描算子
+// 并将该表添加到已连接表列表中
+// scantbl[i] = 1表示该表已经被弹出
 std::shared_ptr<Plan> pop_scan(int *scantbl, std::string table, std::vector<std::string> &joined_tables,
                                std::vector<std::shared_ptr<Plan>> plans)
 {
@@ -159,15 +166,17 @@ std::shared_ptr<Plan> Planner::physical_optimization(std::shared_ptr<Query> quer
     return plan;
 }
 
+// 生成连接算子，左深树结构，先有条件连接（顺序为条件顺序），后无条件连接剩余表（顺序为表顺序）
 std::shared_ptr<Plan> Planner::make_one_rel(std::shared_ptr<Query> query)
 {
-    auto x = std::dynamic_pointer_cast<ast::SelectStmt>(query->parse);
-    std::vector<std::string> tables = query->tables;
+    auto x = std::dynamic_pointer_cast<ast::SelectStmt>(query->parse); // 获取查询语句的AST分析结果
+    std::vector<std::string> tables = query->tables;                   // 获取表名列表
     // // Scan table , 生成表算子列表tab_nodes
-    std::vector<std::shared_ptr<Plan>> table_scan_executors(tables.size());
+    // 生成表扫描算子 列表
+    std::vector<std::shared_ptr<Plan>> table_scan_executors(tables.size()); // 表扫描算子列表，用以添加到连接算子
     for (size_t i = 0; i < tables.size(); i++)
     {
-        auto curr_conds = pop_conds(query->conds, tables[i]);
+        auto curr_conds = pop_conds(query->conds, tables[i]); // 获取当前表的条件
         // int index_no = get_indexNo(tables[i], curr_conds);
         std::vector<std::string> index_col_names;
         bool index_exist = get_index_cols(tables[i], curr_conds, index_col_names);
@@ -190,17 +199,19 @@ std::shared_ptr<Plan> Planner::make_one_rel(std::shared_ptr<Query> query)
     }
     // 获取where条件
     auto conds = std::move(query->conds);
-    std::shared_ptr<Plan> table_join_executors;
+    std::shared_ptr<Plan> table_join_executors; // 生成表连接算子指针
 
     int scantbl[tables.size()];
     for (size_t i = 0; i < tables.size(); i++)
     {
-        scantbl[i] = -1;
+        scantbl[i] = -1; // 标记：是否已连接(1连接，-1未连接)
     }
-    // 假设在ast中已经添加了jointree，这里需要修改的逻辑是，先处理jointree，然后再考虑剩下的部分
+    // 假设在ast中已经添加了jointree，这里需要修改的逻辑是，先处理jointree，然后再考虑剩下的部分（子查询需要连接操作）
     if (conds.size() >= 1)
     {
         // 有连接条件
+
+        // 根据条件顺序生成连接顺序，第一条连接条件为最底层连接
 
         // 根据连接条件，生成第一层join
         std::vector<std::string> joined_tables(tables.size());
@@ -298,6 +309,10 @@ std::shared_ptr<Plan> Planner::make_one_rel(std::shared_ptr<Query> query)
     }
 
     // 连接剩余表
+
+    // 无条件连接
+
+    // 根据表顺序生成链接顺序，第一个表为最底层连接
     for (size_t i = 0; i < tables.size(); i++)
     {
         if (scantbl[i] == -1)
@@ -310,6 +325,7 @@ std::shared_ptr<Plan> Planner::make_one_rel(std::shared_ptr<Query> query)
     return table_join_executors;
 }
 
+// 生成排序算子
 std::shared_ptr<Plan> Planner::generate_sort_plan(std::shared_ptr<Query> query, std::shared_ptr<Plan> plan)
 {
     auto x = std::dynamic_pointer_cast<ast::SelectStmt>(query->parse);
@@ -342,6 +358,8 @@ std::shared_ptr<Plan> Planner::generate_sort_plan(std::shared_ptr<Query> query, 
  * @param tab_names select plan 目标的表
  * @param conds select plan 选取条件
  */
+
+// 生成查询计划树
 std::shared_ptr<Plan> Planner::generate_select_plan(std::shared_ptr<Query> query, Context *context)
 {
     // 逻辑优化

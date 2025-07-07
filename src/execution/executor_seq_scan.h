@@ -20,12 +20,13 @@ See the Mulan PSL v2 for more details. */
 class SeqScanExecutor : public AbstractExecutor
 {
 private:
-    std::string tab_name_;         // 表的名称
-    std::vector<Condition> conds_; // scan的条件
-    RmFileHandle *fh_;             // 表的数据文件句柄
-    std::vector<ColMeta> cols_;    // scan后生成的记录的字段
-    size_t len_;                   // scan后生成的每条记录的长度
-    bool isend_;                   // 专用结束标志
+    std::string tab_name_;             // 表的名称
+    std::vector<Condition> conds_;     // scan的条件
+    RmFileHandle *fh_;                 // 表的数据文件句柄
+    std::vector<ColMeta> cols_;        // scan后生成的记录的字段
+    size_t len_;                       // scan后生成的每条记录的长度
+    bool isend_;                       // 专用结束标志
+    std::vector<Condition> fed_conds_; // 同conds_，两个字段相同
 
     Rid rid_;
     std::unique_ptr<RmScan> scan_; // table_iterator
@@ -204,6 +205,9 @@ public:
         len_ = cols_.back().offset + cols_.back().len;
 
         context_ = context;
+
+        fed_conds_ = conds_;
+
         scan_ = std::make_unique<RmScan>(fh_);
     }
 

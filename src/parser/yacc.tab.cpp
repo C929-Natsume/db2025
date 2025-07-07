@@ -66,7 +66,7 @@
 
 
 /* First part of user prologue.  */
-#line 1 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 1 "yacc.y"
 
 #include "ast.h"
 #include "yacc.tab.h"
@@ -81,7 +81,7 @@ void yyerror(YYLTYPE *locp, const char* s) {
 
 using namespace ast;
 
-#line 85 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 85 "yacc.tab.cpp"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -114,8 +114,8 @@ using namespace ast;
 
 /* Use api.header.include to #include this header
    instead of duplicating it here.  */
-#ifndef YY_YY_HOME_GABRIEL_DOWNLOADS_DB2025_JINLUOBO_SRC_PARSER_YACC_TAB_H_INCLUDED
-# define YY_YY_HOME_GABRIEL_DOWNLOADS_DB2025_JINLUOBO_SRC_PARSER_YACC_TAB_H_INCLUDED
+#ifndef YY_YY_YACC_TAB_HPP_INCLUDED
+# define YY_YY_YACC_TAB_HPP_INCLUDED
 /* Debug traces.  */
 #ifndef YYDEBUG
 # define YYDEBUG 0
@@ -194,7 +194,7 @@ struct YYLTYPE
 
 int yyparse (void);
 
-#endif /* !YY_YY_HOME_GABRIEL_DOWNLOADS_DB2025_JINLUOBO_SRC_PARSER_YACC_TAB_H_INCLUDED  */
+#endif /* !YY_YY_YACC_TAB_HPP_INCLUDED  */
 
 
 
@@ -1553,517 +1553,517 @@ yyreduce:
   switch (yyn)
     {
   case 2:
-#line 59 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 59 "yacc.y"
     {
         parse_tree = (yyvsp[-1].sv_node);
         YYACCEPT;
     }
-#line 1562 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1562 "yacc.tab.cpp"
     break;
 
   case 3:
-#line 64 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 64 "yacc.y"
     {
         parse_tree = std::make_shared<Help>();
         YYACCEPT;
     }
-#line 1571 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1571 "yacc.tab.cpp"
     break;
 
   case 4:
-#line 69 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 69 "yacc.y"
     {
         parse_tree = nullptr;
         YYACCEPT;
     }
-#line 1580 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1580 "yacc.tab.cpp"
     break;
 
   case 5:
-#line 74 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 74 "yacc.y"
     {
         parse_tree = nullptr;
         YYACCEPT;
     }
-#line 1589 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1589 "yacc.tab.cpp"
     break;
 
   case 11:
-#line 90 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 90 "yacc.y"
     {
         (yyval.sv_node) = std::make_shared<TxnBegin>();
     }
-#line 1597 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1597 "yacc.tab.cpp"
     break;
 
   case 12:
-#line 94 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 94 "yacc.y"
     {
         (yyval.sv_node) = std::make_shared<TxnCommit>();
     }
-#line 1605 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1605 "yacc.tab.cpp"
     break;
 
   case 13:
-#line 98 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 98 "yacc.y"
     {
         (yyval.sv_node) = std::make_shared<TxnAbort>();
     }
-#line 1613 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1613 "yacc.tab.cpp"
     break;
 
   case 14:
-#line 102 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 102 "yacc.y"
     {
         (yyval.sv_node) = std::make_shared<TxnRollback>();
     }
-#line 1621 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1621 "yacc.tab.cpp"
     break;
 
   case 15:
-#line 109 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 109 "yacc.y"
     {
         (yyval.sv_node) = std::make_shared<ShowTables>();
     }
-#line 1629 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1629 "yacc.tab.cpp"
     break;
 
   case 16:
-#line 116 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 116 "yacc.y"
     {
         (yyval.sv_node) = std::make_shared<SetStmt>((yyvsp[-2].sv_setKnobType), (yyvsp[0].sv_bool));
     }
-#line 1637 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1637 "yacc.tab.cpp"
     break;
 
   case 17:
-#line 123 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 123 "yacc.y"
     {
         (yyval.sv_node) = std::make_shared<CreateTable>((yyvsp[-3].sv_str), (yyvsp[-1].sv_fields));
     }
-#line 1645 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1645 "yacc.tab.cpp"
     break;
 
   case 18:
-#line 127 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 127 "yacc.y"
     {
         (yyval.sv_node) = std::make_shared<DropTable>((yyvsp[0].sv_str));
     }
-#line 1653 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1653 "yacc.tab.cpp"
     break;
 
   case 19:
-#line 131 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 131 "yacc.y"
     {
         (yyval.sv_node) = std::make_shared<DescTable>((yyvsp[0].sv_str));
     }
-#line 1661 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1661 "yacc.tab.cpp"
     break;
 
   case 20:
-#line 135 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 135 "yacc.y"
     {
         (yyval.sv_node) = std::make_shared<CreateIndex>((yyvsp[-3].sv_str), (yyvsp[-1].sv_strs));
     }
-#line 1669 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1669 "yacc.tab.cpp"
     break;
 
   case 21:
-#line 139 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 139 "yacc.y"
     {
         (yyval.sv_node) = std::make_shared<DropIndex>((yyvsp[-3].sv_str), (yyvsp[-1].sv_strs));
     }
-#line 1677 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1677 "yacc.tab.cpp"
     break;
 
   case 22:
-#line 146 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 146 "yacc.y"
     {
         (yyval.sv_node) = std::make_shared<InsertStmt>((yyvsp[-4].sv_str), (yyvsp[-1].sv_vals));
     }
-#line 1685 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1685 "yacc.tab.cpp"
     break;
 
   case 23:
-#line 150 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 150 "yacc.y"
     {
         (yyval.sv_node) = std::make_shared<DeleteStmt>((yyvsp[-1].sv_str), (yyvsp[0].sv_conds));
     }
-#line 1693 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1693 "yacc.tab.cpp"
     break;
 
   case 24:
-#line 154 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 154 "yacc.y"
     {
         (yyval.sv_node) = std::make_shared<UpdateStmt>((yyvsp[-3].sv_str), (yyvsp[-1].sv_set_clauses), (yyvsp[0].sv_conds));
     }
-#line 1701 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1701 "yacc.tab.cpp"
     break;
 
   case 25:
-#line 158 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 158 "yacc.y"
     {
         (yyval.sv_node) = std::make_shared<SelectStmt>((yyvsp[-4].sv_cols), (yyvsp[-2].sv_strs), (yyvsp[-1].sv_conds), (yyvsp[0].sv_orderby));
     }
-#line 1709 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1709 "yacc.tab.cpp"
     break;
 
   case 26:
-#line 165 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 165 "yacc.y"
     {
         (yyval.sv_fields) = std::vector<std::shared_ptr<Field>>{(yyvsp[0].sv_field)};
     }
-#line 1717 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1717 "yacc.tab.cpp"
     break;
 
   case 27:
-#line 169 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 169 "yacc.y"
     {
         (yyval.sv_fields).push_back((yyvsp[0].sv_field));
     }
-#line 1725 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1725 "yacc.tab.cpp"
     break;
 
   case 28:
-#line 176 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 176 "yacc.y"
     {
         (yyval.sv_strs) = std::vector<std::string>{(yyvsp[0].sv_str)};
     }
-#line 1733 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1733 "yacc.tab.cpp"
     break;
 
   case 29:
-#line 180 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 180 "yacc.y"
     {
         (yyval.sv_strs).push_back((yyvsp[0].sv_str));
     }
-#line 1741 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1741 "yacc.tab.cpp"
     break;
 
   case 30:
-#line 187 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 187 "yacc.y"
     {
         (yyval.sv_field) = std::make_shared<ColDef>((yyvsp[-1].sv_str), (yyvsp[0].sv_type_len));
     }
-#line 1749 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1749 "yacc.tab.cpp"
     break;
 
   case 31:
-#line 194 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 194 "yacc.y"
     {
         (yyval.sv_type_len) = std::make_shared<TypeLen>(SV_TYPE_INT, sizeof(int));
     }
-#line 1757 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1757 "yacc.tab.cpp"
     break;
 
   case 32:
-#line 198 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 198 "yacc.y"
     {
         (yyval.sv_type_len) = std::make_shared<TypeLen>(SV_TYPE_STRING, (yyvsp[-1].sv_int));
     }
-#line 1765 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1765 "yacc.tab.cpp"
     break;
 
   case 33:
-#line 202 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 202 "yacc.y"
     {
         (yyval.sv_type_len) = std::make_shared<TypeLen>(SV_TYPE_FLOAT, sizeof(float));
     }
-#line 1773 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1773 "yacc.tab.cpp"
     break;
 
   case 34:
-#line 209 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 209 "yacc.y"
     {
         (yyval.sv_vals) = std::vector<std::shared_ptr<Value>>{(yyvsp[0].sv_val)};
     }
-#line 1781 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1781 "yacc.tab.cpp"
     break;
 
   case 35:
-#line 213 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 213 "yacc.y"
     {
         (yyval.sv_vals).push_back((yyvsp[0].sv_val));
     }
-#line 1789 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1789 "yacc.tab.cpp"
     break;
 
   case 36:
-#line 220 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 220 "yacc.y"
     {
         (yyval.sv_val) = std::make_shared<IntLit>((yyvsp[0].sv_int));
     }
-#line 1797 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1797 "yacc.tab.cpp"
     break;
 
   case 37:
-#line 224 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 224 "yacc.y"
     {
         (yyval.sv_val) = std::make_shared<FloatLit>((yyvsp[0].sv_float));
     }
-#line 1805 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1805 "yacc.tab.cpp"
     break;
 
   case 38:
-#line 228 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 228 "yacc.y"
     {
         (yyval.sv_val) = std::make_shared<StringLit>((yyvsp[0].sv_str));
     }
-#line 1813 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1813 "yacc.tab.cpp"
     break;
 
   case 39:
-#line 232 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 232 "yacc.y"
     {
         (yyval.sv_val) = std::make_shared<BoolLit>((yyvsp[0].sv_bool));
     }
-#line 1821 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1821 "yacc.tab.cpp"
     break;
 
   case 40:
-#line 239 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 239 "yacc.y"
     {
         (yyval.sv_cond) = std::make_shared<BinaryExpr>((yyvsp[-2].sv_col), (yyvsp[-1].sv_comp_op), (yyvsp[0].sv_expr));
     }
-#line 1829 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1829 "yacc.tab.cpp"
     break;
 
   case 41:
-#line 245 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 245 "yacc.y"
                       { /* ignore*/ }
-#line 1835 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1835 "yacc.tab.cpp"
     break;
 
   case 42:
-#line 247 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 247 "yacc.y"
     {
         (yyval.sv_conds) = (yyvsp[0].sv_conds);
     }
-#line 1843 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1843 "yacc.tab.cpp"
     break;
 
   case 43:
-#line 254 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 254 "yacc.y"
     {
         (yyval.sv_conds) = std::vector<std::shared_ptr<BinaryExpr>>{(yyvsp[0].sv_cond)};
     }
-#line 1851 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1851 "yacc.tab.cpp"
     break;
 
   case 44:
-#line 258 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 258 "yacc.y"
     {
         (yyval.sv_conds).push_back((yyvsp[0].sv_cond));
     }
-#line 1859 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1859 "yacc.tab.cpp"
     break;
 
   case 45:
-#line 265 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 265 "yacc.y"
     {
         (yyval.sv_col) = std::make_shared<Col>((yyvsp[-2].sv_str), (yyvsp[0].sv_str));
     }
-#line 1867 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1867 "yacc.tab.cpp"
     break;
 
   case 46:
-#line 269 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 269 "yacc.y"
     {
         (yyval.sv_col) = std::make_shared<Col>("", (yyvsp[0].sv_str));
     }
-#line 1875 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1875 "yacc.tab.cpp"
     break;
 
   case 47:
-#line 276 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 276 "yacc.y"
     {
         (yyval.sv_cols) = std::vector<std::shared_ptr<Col>>{(yyvsp[0].sv_col)};
     }
-#line 1883 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1883 "yacc.tab.cpp"
     break;
 
   case 48:
-#line 280 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 280 "yacc.y"
     {
         (yyval.sv_cols).push_back((yyvsp[0].sv_col));
     }
-#line 1891 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1891 "yacc.tab.cpp"
     break;
 
   case 49:
-#line 287 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 287 "yacc.y"
     {
         (yyval.sv_comp_op) = SV_OP_EQ;
     }
-#line 1899 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1899 "yacc.tab.cpp"
     break;
 
   case 50:
-#line 291 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 291 "yacc.y"
     {
         (yyval.sv_comp_op) = SV_OP_LT;
     }
-#line 1907 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1907 "yacc.tab.cpp"
     break;
 
   case 51:
-#line 295 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 295 "yacc.y"
     {
         (yyval.sv_comp_op) = SV_OP_GT;
     }
-#line 1915 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1915 "yacc.tab.cpp"
     break;
 
   case 52:
-#line 299 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 299 "yacc.y"
     {
         (yyval.sv_comp_op) = SV_OP_NE;
     }
-#line 1923 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1923 "yacc.tab.cpp"
     break;
 
   case 53:
-#line 303 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 303 "yacc.y"
     {
         (yyval.sv_comp_op) = SV_OP_LE;
     }
-#line 1931 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1931 "yacc.tab.cpp"
     break;
 
   case 54:
-#line 307 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 307 "yacc.y"
     {
         (yyval.sv_comp_op) = SV_OP_GE;
     }
-#line 1939 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1939 "yacc.tab.cpp"
     break;
 
   case 55:
-#line 314 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 314 "yacc.y"
     {
         (yyval.sv_expr) = std::static_pointer_cast<Expr>((yyvsp[0].sv_val));
     }
-#line 1947 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1947 "yacc.tab.cpp"
     break;
 
   case 56:
-#line 318 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 318 "yacc.y"
     {
         (yyval.sv_expr) = std::static_pointer_cast<Expr>((yyvsp[0].sv_col));
     }
-#line 1955 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1955 "yacc.tab.cpp"
     break;
 
   case 57:
-#line 325 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 325 "yacc.y"
     {
         (yyval.sv_set_clauses) = std::vector<std::shared_ptr<SetClause>>{(yyvsp[0].sv_set_clause)};
     }
-#line 1963 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1963 "yacc.tab.cpp"
     break;
 
   case 58:
-#line 329 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 329 "yacc.y"
     {
         (yyval.sv_set_clauses).push_back((yyvsp[0].sv_set_clause));
     }
-#line 1971 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1971 "yacc.tab.cpp"
     break;
 
   case 59:
-#line 336 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 336 "yacc.y"
     {
         (yyval.sv_set_clause) = std::make_shared<SetClause>((yyvsp[-2].sv_str), (yyvsp[0].sv_val));
     }
-#line 1979 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1979 "yacc.tab.cpp"
     break;
 
   case 60:
-#line 343 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 343 "yacc.y"
     {
         (yyval.sv_cols) = {};
     }
-#line 1987 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1987 "yacc.tab.cpp"
     break;
 
   case 62:
-#line 351 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 351 "yacc.y"
     {
         (yyval.sv_strs) = std::vector<std::string>{(yyvsp[0].sv_str)};
     }
-#line 1995 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 1995 "yacc.tab.cpp"
     break;
 
   case 63:
-#line 355 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 355 "yacc.y"
     {
         (yyval.sv_strs).push_back((yyvsp[0].sv_str));
     }
-#line 2003 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 2003 "yacc.tab.cpp"
     break;
 
   case 64:
-#line 359 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 359 "yacc.y"
     {
         (yyval.sv_strs).push_back((yyvsp[0].sv_str));
     }
-#line 2011 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 2011 "yacc.tab.cpp"
     break;
 
   case 65:
-#line 366 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 366 "yacc.y"
     { 
         (yyval.sv_orderby) = (yyvsp[0].sv_orderby); 
     }
-#line 2019 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 2019 "yacc.tab.cpp"
     break;
 
   case 66:
-#line 369 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 369 "yacc.y"
                       { /* ignore*/ }
-#line 2025 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 2025 "yacc.tab.cpp"
     break;
 
   case 67:
-#line 374 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 374 "yacc.y"
     { 
         (yyval.sv_orderby) = std::make_shared<OrderBy>((yyvsp[-1].sv_col), (yyvsp[0].sv_orderby_dir));
     }
-#line 2033 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 2033 "yacc.tab.cpp"
     break;
 
   case 68:
-#line 380 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 380 "yacc.y"
                  { (yyval.sv_orderby_dir) = OrderBy_ASC;     }
-#line 2039 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 2039 "yacc.tab.cpp"
     break;
 
   case 69:
-#line 381 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 381 "yacc.y"
                  { (yyval.sv_orderby_dir) = OrderBy_DESC;    }
-#line 2045 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 2045 "yacc.tab.cpp"
     break;
 
   case 70:
-#line 382 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 382 "yacc.y"
             { (yyval.sv_orderby_dir) = OrderBy_DEFAULT; }
-#line 2051 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 2051 "yacc.tab.cpp"
     break;
 
   case 71:
-#line 386 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 386 "yacc.y"
                     { (yyval.sv_setKnobType) = EnableNestLoop; }
-#line 2057 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 2057 "yacc.tab.cpp"
     break;
 
   case 72:
-#line 387 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 387 "yacc.y"
                          { (yyval.sv_setKnobType) = EnableSortMerge; }
-#line 2063 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 2063 "yacc.tab.cpp"
     break;
 
 
-#line 2067 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp"
+#line 2067 "yacc.tab.cpp"
 
       default: break;
     }
@@ -2301,5 +2301,5 @@ yyreturn:
 #endif
   return yyresult;
 }
-#line 393 "/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.y"
+#line 393 "yacc.y"
 

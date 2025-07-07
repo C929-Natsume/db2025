@@ -188,3 +188,10 @@ public:
     PageNotExistError(const std::string &table_name, int page_no)
         : RMDBError("Page " + std::to_string(page_no) + " in table " + table_name + "not exits") {}
 };
+
+// syntax errors
+class SyntaxError : public RMDBError
+{
+public:
+    SyntaxError(const std::string &msg) : RMDBError("Syntax error: " + msg) {}
+};

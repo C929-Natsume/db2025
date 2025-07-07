@@ -6,10 +6,6 @@
 
 #IncludeRegexTransform: 
 
-/home/gabriel/Downloads/db2025-jinluobo/src/parser/ast.cpp
-ast.h
-/home/gabriel/Downloads/db2025-jinluobo/src/parser/ast.h
-
 /home/gabriel/Downloads/db2025-jinluobo/src/parser/ast.h
 vector
 -

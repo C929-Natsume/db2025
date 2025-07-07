@@ -25,7 +25,7 @@ class Query
 public:
     std::shared_ptr<ast::TreeNode> parse;
     // TODO jointree
-
+    std::shared_ptr<ast::JoinExpr> jointree; //  标记子查询连接
     // where条件
     std::vector<Condition> conds;
     // 投影列
