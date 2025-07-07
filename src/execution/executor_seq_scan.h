@@ -33,7 +33,7 @@ private:
     SmManager *sm_manager_;
 
     // 辅助函数：安全比较值
-    bool compare_values(ColType type, char *col_data, const Value &val, CompOp op)
+    bool compare_values(ColType type, char *col_data, const Value &val, CompOp op, size_t col_len) const
     {
         // 处理数值比较
         if (type != TYPE_STRING && val.type != TYPE_STRING)
@@ -134,33 +134,40 @@ private:
         // 处理字符串比较
         else
         {
-            std::string col_str(col_data, type == TYPE_STRING ? cols_[0].len : 0);
-            if (type == TYPE_STRING)
-            {
-                col_str.resize(strlen(col_str.c_str()));
-            }
-            else if (type == TYPE_INT)
-            {
-                col_str = std::to_string(*reinterpret_cast<int *>(col_data));
-            }
-            else if (type == TYPE_FLOAT)
-            {
-                col_str = std::to_string(*reinterpret_cast<float *>(col_data));
-            }
-            std::string val_str;
 
-            if (val.type == TYPE_STRING)
-            {
-                val_str = val.str_val;
-            }
-            else if (val.type == TYPE_INT)
-            {
-                val_str = std::to_string(val.int_val);
-            }
-            else if (val.type == TYPE_FLOAT)
-            {
-                val_str = std::to_string(val.float_val);
-            }
+            std::string col_str(col_data, col_len);
+            col_str.erase(col_str.find_last_not_of('\0') + 1); // 去除末尾的空字符
+
+            // if (type == TYPE_STRING)
+            // {
+            //     col_str.resize(strlen(col_str.c_str()));
+            // }
+            // else if (type == TYPE_INT)
+            // {
+            //     col_str = std::to_string(*reinterpret_cast<int *>(col_data));
+            // }
+            // else if (type == TYPE_FLOAT)
+            // {
+            //     col_str = std::to_string(*reinterpret_cast<float *>(col_data));
+            // }
+
+            // 将值转换为字符串
+            char *val_data = val.raw->data;
+            // if (val.type == TYPE_STRING)
+            // {
+            //     val_str = val.str_val;
+            // }
+            // else if (val.type == TYPE_INT)
+            // {
+            //     val_str = std::to_string(val.int_val);
+            // }
+            // else if (val.type == TYPE_FLOAT)
+            // {
+            //     val_str = std::to_string(val.float_val);
+            // }
+
+            std::string val_str(val_data, val.raw->size);
+            val_str.erase(val_str.find_last_not_of('\0') + 1); // 去除末尾的空字符
 
             int cmp = col_str.compare(val_str);
             switch (op)
@@ -242,7 +249,8 @@ public:
                 }
 
                 char *col_data = rec->data + col->offset;
-                if (!compare_values(col->type, col_data, cond.rhs_val, cond.op))
+                size_t col_len = col->len;
+                if (!compare_values(col->type, col_data, cond.rhs_val, cond.op, col_len))
                 {
                     match = false;
                     break;
