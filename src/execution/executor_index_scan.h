@@ -15,6 +15,8 @@ See the Mulan PSL v2 for more details. */
 #include "executor_abstract.h"
 #include "index/ix.h"
 #include "system/sm.h"
+#include "limits.h"
+#include "float.h"
 
 class IndexScanExecutor : public AbstractExecutor {
    private:
@@ -28,6 +30,7 @@ class IndexScanExecutor : public AbstractExecutor {
 
     std::vector<std::string> index_col_names_;  // index scan涉及到的索引包含的字段
     IndexMeta index_meta_;                      // index scan涉及到的索引元数据
+    std::string index_name_;                    // index scan所使用的索引名
 
     Rid rid_;
     std::unique_ptr<RecScan> scan_;
@@ -48,6 +51,10 @@ class IndexScanExecutor : public AbstractExecutor {
         fh_ = sm_manager_->fhs_.at(tab_name_).get();
         cols_ = tab_.cols;
         len_ = cols_.back().offset + cols_.back().len;
+        index_name_ = tab_name_;
+        for (auto &col : index_meta_.cols) 
+            index_name_ += "_" + col.name;
+        index_name_ += ".idx";
         std::map<CompOp, CompOp> swap_op = {
             {OP_EQ, OP_EQ}, {OP_NE, OP_NE}, {OP_LT, OP_GT}, {OP_GT, OP_LT}, {OP_LE, OP_GE}, {OP_GE, OP_LE},
         };
@@ -63,13 +70,279 @@ class IndexScanExecutor : public AbstractExecutor {
         }
         fed_conds_ = conds_;
     }
-
-    void beginTuple() override {
-        
+    static bool compare_type(ColType type1, ColType type2, ColType *type) 
+    {
+        if (type1 == TYPE_INT) 
+        {
+            switch (type2)
+            {
+            case TYPE_INT:
+                *type = TYPE_INT;
+                return true;
+            case TYPE_FLOAT:
+                *type = TYPE_FLOAT;
+                return true;
+            // case TYPE_BIGINT:
+            //     *type = TYPE_BIGINT;
+            //     return true;
+            default:
+                return false;
+            }
+        }
+        if (type1 == TYPE_FLOAT) 
+        {
+            if (type2 == TYPE_INT || type2 == TYPE_FLOAT ) 
+            {
+                *type = TYPE_FLOAT;
+                return true;
+            }
+            return false;
+        }
+        if (type1 == TYPE_STRING) 
+        {
+            if (type2 == TYPE_STRING ) 
+            {
+                *type = TYPE_STRING;
+                return true;
+            }
+            return false;
+        }
+        // if (type1 == TYPE_BIGINT) 
+        // {
+        //     if (type2 == TYPE_INT || type2 == TYPE_BIGINT) 
+        //     {
+        //         *type = TYPE_BIGINT;
+        //         return true;
+        //     } 
+        //     else if (type2 == TYPE_FLOAT) 
+        //     {
+        //         *type = TYPE_FLOAT;
+        //         return true;
+        //     }
+        //     return false;
+        // }
+        // if (type1 == TYPE_DATETIME) 
+        // {
+        //     if (type2 == TYPE_DATETIME) 
+        //     {
+        //         *type = TYPE_DATETIME;
+        //         return true;
+        //     }
+        //     return false;
+        // }
+        return false;
     }
 
-    void nextTuple() override {
+    static char* tran_Type(char* a, ColType a_type, char* b, ColType b_type) {
+        if (a_type == b_type) 
+            return a;
+        if (b_type == TYPE_FLOAT) 
+        {
+            if (a_type == TYPE_INT) 
+                *(float*) b = (float) (*(int*) a);
+            // else if (a_type == TYPE_BIGINT) 
+            //     *(float*) b = (float) (*(int64_t*) a);
+        } 
+        // else if (b_type == TYPE_BIGINT) 
+        // {
+        //     if (a_type == TYPE_INT) 
+        //         *(int64_t*) b = (int64_t) (*(int*) a);
+        // }
+        return b;
+    }
+
+    static bool fit(RmRecord* record, const std::vector<ColMeta>& cols, std::vector<Condition>& conds) {
+        // 构建列名到 ColMeta 的映射（避免重复遍历）
+        std::unordered_map<std::string, ColMeta> col_map;
+        for (const auto& col : cols) 
+            col_map[col.tab_name + "." + col.name] = col;
+
+        for (auto& cond : conds) {
+            char* lhs = nullptr;
+            char* rhs = nullptr;
+            ColType lhs_type, rhs_type;
+            int lhs_len = 0, rhs_len = 0;
+
+            // 获取左值信息
+            std::string lhs_key = cond.lhs_col.tab_name + "." + cond.lhs_col.col_name;
+            auto lhs_it = col_map.find(lhs_key);
+            if (lhs_it == col_map.end()) 
+                return false; // 列不存在
+    
+            const ColMeta& lhs_col = lhs_it->second;
+            lhs = record->data + lhs_col.offset;
+            lhs_type = lhs_col.type;
+            lhs_len = lhs_col.len;
+
+            // 获取右值信息
+            if (cond.is_rhs_val) {
+                rhs = cond.rhs_val.raw->data;
+                rhs_type = cond.rhs_val.type;
+                rhs_len = cond.rhs_val.raw->size;
+            } 
+            else 
+            {
+                std::string rhs_key = cond.rhs_col.tab_name + "." + cond.rhs_col.col_name;
+                auto rhs_it = col_map.find(rhs_key);
+                if (rhs_it == col_map.end()) 
+                    return false; // 列不存在
+                const ColMeta& rhs_col = rhs_it->second;
+                rhs = record->data + rhs_col.offset;
+                rhs_type = rhs_col.type;
+                rhs_len = rhs_col.len;
+            }
+
+            // 类型兼容性检查
+            ColType cmp_type;
+            if (!compare_type(lhs_type, rhs_type, &cmp_type)) 
+                throw IncompatibleTypeError(coltype2str(lhs_type), coltype2str(rhs_type));
+
+            // 类型转换（使用动态分配避免栈溢出）
+            std::vector<char> lhs_buf(lhs_len), rhs_buf(rhs_len);
+            lhs = tran_Type(lhs, lhs_type, lhs_buf.data(), cmp_type);
+            rhs = tran_Type(rhs, rhs_type, rhs_buf.data(), cmp_type);
+
+            // 比较
+            int cmp = ix_compare(lhs, rhs, cmp_type, lhs_len);
+
+            // 判断操作符
+            bool pass = false;
+            switch (cond.op) {
+                case OP_EQ: pass = cmp == 0; break;
+                case OP_NE: pass = cmp != 0; break;
+                case OP_LT: pass = cmp < 0; break;
+                case OP_GT: pass = cmp > 0; break;
+                case OP_LE: pass = cmp <= 0; break;
+                case OP_GE: pass = cmp >= 0; break;
+                default: throw InternalError("Unexpected op type");
+            }
+
+            if (!pass) 
+                return false;
+        }
+        return true;
+    }
+
+    static void force_init(char *val, ColType type, int len, bool flag)
+    {
+        switch (type) 
+        {
+            case TYPE_INT: {
+                *(int *) val = flag ? INT_MIN : INT_MAX;
+                break;
+            }
+            case TYPE_FLOAT:
+                *(float *) val = flag ? -FLT_MAX : FLT_MAX;
+                break;
+            case TYPE_STRING:
+                memset(val, (flag ? 0 : CHAR_MAX), len);
+                break;
+            // case TYPE_BIGINT:
+            //     *(long long *) val = flag ? LLONG_MIN : LLONG_MAX;
+            //     break;
+            // case TYPE_DATETIME:
+            //     memset(val, (flag ? 0 : CHAR_MAX), len);
+            //     break;
+        }
+    }
+    
+
+    void beginTuple() override 
+    {
+        std::cout << "here we enter the beginTuple" << std::endl;
+        auto ih = sm_manager_->ihs_.at(index_name_).get();
+        const size_t num_cols = index_col_names_.size();
+        std::vector<bool> matched(num_cols, false); // 标记每一列是否被条件匹配
+        Iid lower = ih->leaf_begin();
+        Iid upper = ih->leaf_end();
+        char *lKey = new char[index_meta_.col_tot_len], *rKey = new char[index_meta_.col_tot_len];
+        auto lOffset = 0,rOffset = 0;
+        // 1. 遍历所有过滤条件，尝试填充 lKey 和 rKey
+        for (auto &cond : fed_conds_) {
+            if (!cond.is_rhs_val || cond.op == OP_NE) continue;
+
+            const std::string &col_name = cond.lhs_col.col_name;
+            auto it = std::find(index_col_names_.begin(), index_col_names_.end(), col_name);
+            if (it == index_col_names_.end()) continue;
+
+            size_t idx = std::distance(index_col_names_.begin(), it);
+            auto col = tab_.get_col(col_name);
+
+            // 处理左区间操作符（EQ/GT/GE）
+            if (cond.op == OP_EQ || cond.op == OP_GT || cond.op == OP_GE) 
+            {
+                memmove(lKey + lOffset, cond.rhs_val.raw->data, col->len);
+                lOffset += col->len;
+                matched[idx] = true;
+            }
+
+            // 处理右区间操作符（EQ/LT/LE）
+            if (cond.op == OP_EQ || cond.op == OP_LT || cond.op == OP_LE) 
+            {
+                memmove(rKey + rOffset, cond.rhs_val.raw->data, col->len);
+                rOffset += col->len;
+                matched[idx] = true;
+            }
+        }
+
+        // 2. 填充剩余未匹配列的默认值（左边补最小值）
+        for (size_t idx = 0; idx < num_cols; ++idx) 
+        {
+            if (matched[idx]) continue;
+
+            auto col = tab_.get_col(index_col_names_[idx]);
+            char *temp = new char[col->len];
+            force_init(temp, col->type, col->len, true);
+            memmove(lKey + lOffset, temp, col->len);
+            lOffset += col->len;
+            delete[] temp;
+        }
+
+        // 3. 填充剩余未匹配列的默认值（右边补最大值）
+        for (size_t idx = 0; idx < num_cols; ++idx) 
+        {
+            if (matched[idx]) continue;
+
+            auto col = tab_.get_col(index_col_names_[idx]);
+            char *temp = new char[col->len];
+            force_init(temp, col->type, col->len, false);
+            memmove(rKey + rOffset, temp, col->len);
+            rOffset += col->len;
+            delete[] temp;
+        }
+
+        // 4. 设置索引扫描范围
+        lower = ih->lower_bound(lKey);
+        upper = ih->upper_bound(rKey);
+        delete[] lKey,rKey;
         
+        scan_ = std::make_unique<IxScan>(ih, lower, upper, sm_manager_->get_bpm());
+
+        while (!scan_->is_end()) 
+        {
+            rid_ = scan_->rid();  
+            auto rec = fh_->get_record(rid_, context_);
+            if (fit(rec.get(), cols_, fed_conds_)) 
+                break;
+            scan_->next();
+        }
+
+        std::cout << "here we exit the beginTuple" << std::endl;
+    }
+
+    void nextTuple() override 
+    {
+        std::cout << "here we enter the nextTuple" << std::endl;
+        scan_->next();
+        while (!scan_->is_end() ) 
+        {
+            rid_ = scan_->rid();
+            auto rec = fh_->get_record(rid_, context_);
+            if(fit(rec.get(), cols_, fed_conds_)) 
+                break;
+            scan_->next();  // 找下一个有record的位置
+        }
+        std::cout << "here we exit the nextTuple" << std::endl;
     }
 
     std::unique_ptr<RmRecord> Next() override {

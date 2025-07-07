@@ -331,7 +331,6 @@ void SmManager::create_index(const std::string &tab_name, const std::vector<std:
     //打开索引文件（准备后续插入数据）
     auto ih = ix_manager_->open_index(tab_name, cols);
     auto ix_name = ix_manager_->get_index_name(tab_name, cols);
-    ihs_.emplace(ix_name, std::move(ih));
 
     //获取记录文件句柄
     RmFileHandle* rfh = fhs_.at(tab_name).get();
@@ -345,16 +344,11 @@ void SmManager::create_index(const std::string &tab_name, const std::vector<std:
             auto offset = tab.get_col(cols[i].name)->offset;
             memcpy(key + cols[i].offset, rec->data + offset, cols[i].len);
         }
-
-
         // 插入索引项
-        try {
-            ih->insert_entry(rec->data,rm_scan.rid(), nullptr); 
-        } catch (IndexKeyDuplicateError &) 
-        {
-        }
+        ih->insert_entry(rec->data,rm_scan.rid(), nullptr);
     }
-
+    
+    ihs_.emplace(ix_name, std::move(ih));
     tab.indexes.push_back(index_meta);
 
     // 刷新元数据到磁盘
@@ -415,8 +409,8 @@ void SmManager::show_index(const std::string &tab_name, Context *context)
         std::string index_info = "(";
         for (size_t i = 0; i < index.col_num-1; ++i) 
         {
-            if (i > 0) index_info += ", ";
             index_info += index.cols[i].name;
+            if (index.col_num>1) index_info += ",";
         }
         index_info += index.cols[index.col_num - 1].name + ")";
         outfile << "| " << tab_name << " | unique | " << index_info << " |\n";
