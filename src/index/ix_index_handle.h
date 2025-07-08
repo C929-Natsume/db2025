@@ -183,6 +183,21 @@ class IxIndexHandle {
 
     int get_page_num() { return file_hdr_->num_pages_; }
 
+    bool unique_check(const char *key,Transaction* transaction )
+    {
+        std::scoped_lock<std::mutex> lock(root_latch_);
+        auto leaf_node= find_leaf_page(key, Operation::FIND, transaction).first;
+        int index = leaf_node->lower_bound(key);
+        bool flag = false;
+        //检查是否存在相同的key
+        if(index == leaf_node->get_size() || ix_compare(key, leaf_node->get_key(index), file_hdr_->col_types_, file_hdr_->col_lens_) != 0)
+            flag = true;
+        else
+            flag = false;
+        buffer_pool_manager_->unpin_page(leaf_node->get_page_id(), false);
+        return flag;
+    }
+
     // for search
     bool get_value(const char *key, std::vector<Rid> *result, Transaction *transaction);
 
