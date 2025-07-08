@@ -49,6 +49,7 @@ public:
         for (auto &rid : rids_)
         {
             std::unique_ptr<RmRecord> rec = fh_->get_record(rid, context_);
+            auto old_rec=*rec;
             if (!rec)
             {
                 continue; // 如果记录不存在，跳过
@@ -98,7 +99,58 @@ public:
                     throw IncompatibleTypeError(coltype2str(col->type), coltype2str(val.type));
                 }
             }
-            // 更新记录文件
+            
+            auto new_rec=*rec;
+            //检查索引
+            for (auto &index: tab_.indexes) 
+            {
+                auto ih = sm_manager_->ihs_.at(sm_manager_->get_ix_manager()->get_index_name(tab_name_, index.cols)).get();
+                char old_key[index.col_tot_len];
+                char new_key[index.col_tot_len];
+                int old_offset = 0;
+                int new_offset = 0;
+                for(int i = 0; i < index.col_num; ++i) 
+                {
+                    memcpy(old_key + old_offset, (&old_rec)->data + index.cols[i].offset, index.cols[i].len);
+                    old_offset += index.cols[i].len;
+                }
+                for(int i = 0; i < index.col_num; ++i) 
+                {
+                    memcpy(new_key + new_offset, (&new_rec)->data + index.cols[i].offset, index.cols[i].len);
+                    new_offset += index.cols[i].len;
+                }
+                if(memcmp(old_key, new_key, index.col_tot_len) != 0) 
+                {
+                    if (!ih->unique_check(new_key, context_->txn_)) 
+                        throw UniqueCheckError();
+                }
+            }
+
+            //更新索引
+            for(auto &index: tab_.indexes) 
+            {
+                auto ih = sm_manager_->ihs_.at(sm_manager_->get_ix_manager()->get_index_name(tab_name_, index.cols)).get();
+                char old_key[index.col_tot_len];
+                char new_key[index.col_tot_len];
+                int old_offset=0,new_offset=0;
+                for(int i = 0; i < index.col_num; ++i) 
+                {
+                    memcpy(old_key + old_offset, (&old_rec)->data + index.cols[i].offset, index.cols[i].len);
+                    old_offset += index.cols[i].len;
+                }
+                for(int i = 0; i < index.col_num; ++i) 
+                {
+                    memcpy(new_key + new_offset, (&new_rec)->data + index.cols[i].offset, index.cols[i].len);
+                    new_offset += index.cols[i].len;
+                }
+                if(memcmp(old_key, new_key, index.col_tot_len) != 0) 
+                {
+                    ih->delete_entry(old_key, context_->txn_);
+                    ih->insert_entry(new_key, rid, context_->txn_);
+                }
+            }
+
+            //更新记录文件
             fh_->update_record(rid, rec->data, context_);
         }
         return nullptr;

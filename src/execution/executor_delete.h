@@ -46,6 +46,20 @@ public:
         }
         for (const auto &rid : rids_)
         {
+            //先删除索引
+            auto rec = fh_->get_record(rid, context_);
+            for (auto& index : tab_.indexes)
+            {
+                auto ih = sm_manager_->ihs_.at(sm_manager_->get_ix_manager()->get_index_name(tab_.name, index.cols)).get();
+                char key[index.col_tot_len];
+                int offset = 0;
+                for (int i = 0; i < index.cols.size(); i++)
+                {
+                    memcpy(key + offset, rec->data + index.cols[i].offset, index.cols[i].len);
+                    offset += index.cols[i].len;
+                }
+                ih->delete_entry(key, context_->txn_);
+            }
             // 删除记录
             if (iscond())
             {

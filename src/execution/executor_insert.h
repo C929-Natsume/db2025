@@ -49,6 +49,21 @@ class InsertExecutor : public AbstractExecutor {
             val.init_raw(col.len);
             memcpy(rec.data + col.offset, val.raw->data, col.len);
         }
+
+        //检查索引
+        for(auto &index : tab_.indexes) 
+        {
+            auto ih = sm_manager_->ihs_.at(sm_manager_->get_ix_manager()->get_index_name(tab_name_, index.cols)).get();
+            char key[index.col_tot_len];
+            int offset = 0;
+            for (int j = 0; j < index.col_num; j++) {
+                memcpy(key + offset, rec.data + index.cols[j].offset, index.cols[j].len);
+                offset += index.cols[j].len;
+            }
+            if(!ih->unique_check(key, context_->txn_)) 
+                throw UniqueCheckError();
+        }
+
         // Insert into record file
         rid_ = fh_->insert_record(rec.data, context_);
         
