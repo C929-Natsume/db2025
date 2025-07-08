@@ -27,6 +27,7 @@ std::unique_ptr<RmRecord> RmFileHandle::get_record(const Rid &rid, Context *cont
     std::unique_ptr<RmRecord> record_ptr(new RmRecord(size_, data_));
     if (Bitmap::is_set(tmp_page_handle.bitmap, rid.slot_no))
     {
+        std::cout<<"ready to unpin"<<std::endl;
         // 记录存在，返回记录指针
         buffer_pool_manager_->unpin_page(tmp_page_handle.page->get_page_id(), false);
         return record_ptr;
@@ -184,6 +185,7 @@ RmPageHandle RmFileHandle::fetch_page_handle(int page_no) const
     PageId page_id;
     page_id.fd = fd_;
     page_id.page_no = page_no;
+    std::cout << "page_id.fd:"<<page_id.fd<<"page_no:"<<page_id.page_no<<std::endl;
     Page *fetch_page = buffer_pool_manager_->fetch_page(page_id);
     if (fetch_page == nullptr)
     {

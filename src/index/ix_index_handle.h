@@ -38,8 +38,13 @@ inline int ix_compare(const char *a, const char *b, ColType type, int col_len) {
 
 inline int ix_compare(const char* a, const char* b, const std::vector<ColType>& col_types, const std::vector<int>& col_lens) {
     int offset = 0;
+    std::cout<<"begin ix_compare"<<std::endl;
+    std::cout<<"col_types: "<<col_types.size()<<" col_lens: "<<col_lens.size()<<std::endl;
     for(size_t i = 0; i < col_types.size(); ++i) {
+        if(col_types[i] == TYPE_INT) std::cout<<"col_type: INT"<<" col_len: "<<col_lens[i]<<std::endl;
+        if(col_types[i] == TYPE_STRING) std::cout<<"col_type: STRING"<<" col_len: "<<col_lens[i]<<std::endl;
         int res = ix_compare(a + offset, b + offset, col_types[i], col_lens[i]);
+        std::cout<<"res: "<<res<<std::endl;
         if(res != 0) return res;
         offset += col_lens[i];
     }
@@ -171,6 +176,12 @@ class IxIndexHandle {
 
    public:
     IxIndexHandle(DiskManager *disk_manager, BufferPoolManager *buffer_pool_manager, int fd);
+
+    IxFileHdr *get_file_hdr() { return file_hdr_; }
+    
+    int get_fd() { return fd_; }
+
+    int get_page_num() { return file_hdr_->num_pages_; }
 
     // for search
     bool get_value(const char *key, std::vector<Rid> *result, Transaction *transaction);

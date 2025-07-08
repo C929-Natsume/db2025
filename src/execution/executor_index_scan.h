@@ -249,71 +249,87 @@ class IndexScanExecutor : public AbstractExecutor {
 
     void beginTuple() override 
     {
-        std::cout << "here we enter the beginTuple" << std::endl;
         auto ih = sm_manager_->ihs_.at(index_name_).get();
         const size_t num_cols = index_col_names_.size();
-        std::vector<bool> matched(num_cols, false); // 标记每一列是否被条件匹配
+        std::vector<bool> lmatched(num_cols, false); // 标记每一列是否被左匹配
+        std::vector<bool> rmatched(num_cols, false); // 标记每一列是否被右匹配
         Iid lower = ih->leaf_begin();
         Iid upper = ih->leaf_end();
         char *lKey = new char[index_meta_.col_tot_len], *rKey = new char[index_meta_.col_tot_len];
-        auto lOffset = 0,rOffset = 0;
+        int offset[num_cols]={0};
+        for(int i = 1; i < num_cols; i++)
+            offset[i] = offset[i-1] + index_meta_.cols[i-1].len;
         // 1. 遍历所有过滤条件，尝试填充 lKey 和 rKey
         for (auto &cond : fed_conds_) {
             if (!cond.is_rhs_val || cond.op == OP_NE) continue;
 
             const std::string &col_name = cond.lhs_col.col_name;
+            std::cout<<"col_name: "<<col_name<<std::endl;
             auto it = std::find(index_col_names_.begin(), index_col_names_.end(), col_name);
-            if (it == index_col_names_.end()) continue;
+            if (it == index_col_names_.end()) 
+            {
+                std::cout<<"not find"<<std::endl;
+                continue;
+            }
 
             size_t idx = std::distance(index_col_names_.begin(), it);
+            std::cout<<"idx: "<<idx<<std::endl;
             auto col = tab_.get_col(col_name);
 
             // 处理左区间操作符（EQ/GT/GE）
             if (cond.op == OP_EQ || cond.op == OP_GT || cond.op == OP_GE) 
             {
-                memmove(lKey + lOffset, cond.rhs_val.raw->data, col->len);
-                lOffset += col->len;
-                matched[idx] = true;
+                memmove(lKey + offset[idx], cond.rhs_val.raw->data, col->len);
+                lmatched[idx] = true;
+                std::cout<<idx<<"被左匹配"<<std::endl;
             }
 
             // 处理右区间操作符（EQ/LT/LE）
             if (cond.op == OP_EQ || cond.op == OP_LT || cond.op == OP_LE) 
             {
-                memmove(rKey + rOffset, cond.rhs_val.raw->data, col->len);
-                rOffset += col->len;
-                matched[idx] = true;
+                memmove(rKey + offset[idx], cond.rhs_val.raw->data, col->len);
+                rmatched[idx] = true;
+                std::cout<<idx<<"被右匹配"<<std::endl;
             }
         }
 
         // 2. 填充剩余未匹配列的默认值（左边补最小值）
         for (size_t idx = 0; idx < num_cols; ++idx) 
         {
-            if (matched[idx]) continue;
+            if (lmatched[idx])
+            {
+                std::cout<<idx<<"已被左匹配"<<std::endl;
+                continue;
+            } 
 
             auto col = tab_.get_col(index_col_names_[idx]);
             char *temp = new char[col->len];
             force_init(temp, col->type, col->len, true);
-            memmove(lKey + lOffset, temp, col->len);
-            lOffset += col->len;
+            memmove(lKey + offset[idx], temp, col->len);
             delete[] temp;
         }
 
         // 3. 填充剩余未匹配列的默认值（右边补最大值）
         for (size_t idx = 0; idx < num_cols; ++idx) 
         {
-            if (matched[idx]) continue;
+            if (rmatched[idx])
+            {
+                std::cout<<idx<<"已被右匹配"<<std::endl;
+                continue;
+            }
 
             auto col = tab_.get_col(index_col_names_[idx]);
             char *temp = new char[col->len];
             force_init(temp, col->type, col->len, false);
-            memmove(rKey + rOffset, temp, col->len);
-            rOffset += col->len;
+            memmove(rKey + offset[idx], temp, col->len);
             delete[] temp;
         }
-
         // 4. 设置索引扫描范围
         lower = ih->lower_bound(lKey);
         upper = ih->upper_bound(rKey);
+        std::cout<<"lower: "<<lower.page_no<<" "<<lower.slot_no<<std::endl;
+        std::cout<<"upper: "<<upper.page_no<<" "<<upper.slot_no<<std::endl;
+
         delete[] lKey,rKey;
         
         scan_ = std::make_unique<IxScan>(ih, lower, upper, sm_manager_->get_bpm());
@@ -326,8 +342,6 @@ class IndexScanExecutor : public AbstractExecutor {
                 break;
             scan_->next();
         }
-
-        std::cout << "here we exit the beginTuple" << std::endl;
     }
 
     void nextTuple() override 
@@ -336,6 +350,7 @@ class IndexScanExecutor : public AbstractExecutor {
         scan_->next();
         while (!scan_->is_end() ) 
         {
+            std::cout << "here we enter the nextTuple while" << std::endl;
             rid_ = scan_->rid();
             auto rec = fh_->get_record(rid_, context_);
             if(fit(rec.get(), cols_, fed_conds_)) 
@@ -346,8 +361,12 @@ class IndexScanExecutor : public AbstractExecutor {
     }
 
     std::unique_ptr<RmRecord> Next() override {
-        return nullptr;
+        return fh_->get_record(scan_->rid(), context_);
     }
 
     Rid &rid() override { return rid_; }
+
+    const std::vector<ColMeta> &cols() const override { return cols_; }
+
+    bool is_end() const override { return scan_->is_end(); }
 };

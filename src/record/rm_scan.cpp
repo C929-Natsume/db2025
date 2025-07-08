@@ -28,10 +28,13 @@ RmScan::RmScan(const RmFileHandle *file_handle) : file_handle_(file_handle)
  */
 void RmScan::next()
 {
+    std::cout<< "enter RmScan::next()" << std::endl;
     while (rid_.page_no < file_handle_->file_hdr_.num_pages)
     {
+        std::cout<< "enter RmScan::next() while" << std::endl;
         RmPageHandle page_handle = file_handle_->fetch_page_handle(rid_.page_no);
         int next_slot = Bitmap::next_bit(true, page_handle.bitmap, file_handle_->file_hdr_.num_records_per_page, rid_.slot_no);
+        std::cout<<"ready to unpin page:fd:"<<file_handle_->fd_<<" page_no:"<<rid_.page_no<<std::endl;
         file_handle_->buffer_pool_manager_->unpin_page({file_handle_->fd_, rid_.page_no}, false);
         if (next_slot < file_handle_->file_hdr_.num_records_per_page)
         {

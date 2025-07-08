@@ -339,13 +339,16 @@ void SmManager::create_index(const std::string &tab_name, const std::vector<std:
     {
         auto rec = rfh->get_record(rm_scan.rid(), context);
         char* key = new char[col_tot_len];
+        int offset = 0;
         for(size_t i = 0; i < cols.size(); ++i) 
         {
-            auto offset = tab.get_col(cols[i].name)->offset;
-            memcpy(key + cols[i].offset, rec->data + offset, cols[i].len);
+            auto col_offset = tab.get_col(cols[i].name)->offset;
+            memcpy(key + offset , rec->data + col_offset, cols[i].len);
+            offset += cols[i].len;
         }
         // 插入索引项
-        ih->insert_entry(rec->data,rm_scan.rid(), nullptr);
+        ih->insert_entry(key,rm_scan.rid(), nullptr);
+        std::cout<<"insert index item successfully"<<std::endl;
     }
     
     ihs_.emplace(ix_name, std::move(ih));
@@ -376,6 +379,9 @@ void SmManager::drop_index(const std::string &tab_name, const std::vector<std::s
 
     // 删除索引文件
     auto ix_name = ix_manager_->get_index_name(tab_name, col_names);
+    auto ih = ihs_.at(ix_name).get();
+    for (int i = 0; i < ih->get_page_num(); ++i)
+        buffer_pool_manager_->delete_page(PageId{ih->get_fd(),i});
     ix_manager_->close_index(ihs_[ix_name].get());
     ix_manager_->destroy_index(tab_name, col_names);
     ihs_.erase(ix_name);
@@ -387,6 +393,24 @@ void SmManager::drop_index(const std::string &tab_name, const std::vector<std::s
 
     flush_meta(); // 刷新数据库元数据到磁盘
 }
+
+/**
+  * @description: 删除索引
+  * @param {string&} tab_name 表名称
+  * @param {vector<ColMeta>&} 索引包含的字段元数据
+  * @param {Context*} context
+  */
+void SmManager::drop_index(const std::string& tab_name, const std::vector<ColMeta>& cols, Context* context) 
+{
+    std::vector<std::string> col_names;
+	for (auto& col : cols)
+	{
+		col_names.emplace_back(col.name);
+	}
+	drop_index(tab_name, col_names, context);
+}
+
+
 
 /**
  * @description: 显示指定表的索引信息并输出到 output.txt 文件中

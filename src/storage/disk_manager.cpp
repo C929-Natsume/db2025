@@ -33,6 +33,7 @@ void DiskManager::write_page(int fd, page_id_t page_no, const char *offset, int 
     lseek(fd, page_no * PAGE_SIZE, SEEK_SET);
     // 2.调用write()函数
     int num_written_bytes = write(fd, offset, num_bytes);
+    std::cout<<num_written_bytes<<std::endl;
     // 注意write返回值与num_bytes不等时 throw InternalError("DiskManager::write_page Error");
     if (num_written_bytes != num_bytes)
     {
@@ -51,9 +52,16 @@ void DiskManager::read_page(int fd, page_id_t page_no, char *offset, int num_byt
 {
     // Todo:
     // 1.lseek()定位到文件头，通过(fd,page_no)可以定位指定页面及其在磁盘文件中的偏移量
+    int file_size = get_file_size(get_file_name(fd)); // 获取当前文件大小
+    // std::cout<<get_file_name(fd)<<std::endl;
+    // std::cout << "file_size:" << file_size << std::endl;
+    // std::cout<<fd<<std::endl;
+    // std::cout<<page_no<<std::endl;
     lseek(fd, page_no * PAGE_SIZE, SEEK_SET);
     // 2.调用read()函数
+    // std::cout<<num_bytes<<std::endl;
     int num_read_bytes = read(fd, offset, num_bytes);
+    // std::cout << "num_read_bytes:" << num_read_bytes << std::endl;
     // 注意read返回值与num_bytes不等时，throw InternalError("DiskManager::read_page Error");
     if (num_read_bytes != num_bytes)
     {
@@ -148,6 +156,8 @@ void DiskManager::destroy_file(const std::string &path)
         throw FileNotClosedError(path);
     }
     unlink(path.c_str());
+    fd2path_.erase(path2fd_[path]);
+    path2fd_.erase(path);
 }
 
 /**

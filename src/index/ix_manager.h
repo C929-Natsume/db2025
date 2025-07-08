@@ -56,11 +56,12 @@ class IxManager {
 
     void create_index(const std::string &filename, const std::vector<ColMeta>& index_cols) {
         std::string ix_name = get_index_name(filename, index_cols);
+        std::cout<<"begin to create index file: "<<ix_name<<std::endl;
         // Create index file
         disk_manager_->create_file(ix_name);
         // Open index file
         int fd = disk_manager_->open_file(ix_name);
-
+        std::cout<<"open index file: "<<ix_name<<"fd="<<fd<<std::endl;
         // Create file header and write to file
         // Theoretically we have: |page_hdr| + (|attr| + |rid|) * n <= PAGE_SIZE
         // but we reserve one slot for convenient inserting and deleting, i.e.
@@ -146,7 +147,9 @@ class IxManager {
     // 注意这里打开文件，创建并返回了index file handle的指针
     std::unique_ptr<IxIndexHandle> open_index(const std::string &filename, const std::vector<ColMeta>& index_cols) {
         std::string ix_name = get_index_name(filename, index_cols);
+        std::cout<<"ready to open index:"<<ix_name<<std::endl; 
         int fd = disk_manager_->open_file(ix_name);
+        std::cout<<"index is open fd= :"<<fd<<std::endl;
         return std::make_unique<IxIndexHandle>(disk_manager_, buffer_pool_manager_, fd);
     }
 

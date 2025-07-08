@@ -52,7 +52,9 @@ void BufferPoolManager::update_page(Page *page, PageId new_page_id, frame_id_t n
     }
     // 2 更新page table
     page_table_.erase(page->get_page_id());
+    std::cout<<"page id.fd: "<<page->get_page_id().fd<<"page id.page_no "<<page->get_page_id().page_no<<"被从缓冲区移除"<<std::endl;
     page_table_[new_page_id] = new_frame_id;
+    std::cout<<"page id.fd: "<<new_page_id.fd<<"page id.page_no "<<new_page_id.page_no<<"被加入缓冲区"<<"对应帧号为:"<<new_frame_id<<std::endl;
     // 3 重置page的data，更新page id
     page->reset_memory();
     page->id_ = new_page_id;
@@ -78,12 +80,15 @@ Page *BufferPoolManager::fetch_page(PageId page_id)
     // 1.     从page_table_中搜寻目标页
     // 1.1    若目标页有被page_table_记录，则将其所在frame固定(pin)，并返回目标页。
     if(page_table_.count(page_id) > 0){
+        std::cout<<"find page in page_table"<<std::endl;
         frame_id_t fid = page_table_[page_id];
         replacer_->pin(fid);
 
         //返回目标页
         targetPage = &(pages_[fid]);
         targetPage->pin_count_++;
+        std::cout<<"pageid.fd"<<page_id.fd<<"page_id.page_no"<<page_id.page_no<<"pincount加一,当前pincount为"<<targetPage->pin_count_<<std::endl;
+
 
         return targetPage;
     }
@@ -125,18 +130,19 @@ Page *BufferPoolManager::fetch_page(PageId page_id)
         }
         // 2.2 更新page table
         page_table_.erase(targetPage->get_page_id());
+        std::cout<<"page id.fd: "<<targetPage->get_page_id().fd<<"page id.page_no "<<targetPage->get_page_id().page_no<<"被从缓冲区移除"<<std::endl;
         page_table_.insert(std::make_pair(page_id,fid));
+         std::cout<<"page id.fd: "<<page_id.fd<<"page id.page_no "<<page_id.page_no<<"被加入缓冲区"<<"对应帧号为:"<<fid<<std::endl;
         // 2.3 重置page的data，更新page id
         targetPage->reset_memory();
         targetPage->id_ = page_id;
-
+        
         // 3.调用disk_manager_的read_page读取目标页到frame
         disk_manager_->read_page(page_id.fd, page_id.page_no, targetPage->data_, PAGE_SIZE);
-
         // 4.固定目标页，更新pin_count_
         replacer_->pin(fid);
         targetPage->pin_count_ ++;
-
+        std::cout<<"pageid.fd"<<page_id.fd<<"page_id.page_no"<<page_id.page_no<<"pincount加一,当前pincount为"<<targetPage->pin_count_<<std::endl;
         // 5.返回目标页
         return targetPage;
     }
@@ -167,6 +173,7 @@ bool BufferPoolManager::unpin_page(PageId page_id, bool is_dirty)
     if(!--targetPage->pin_count_)
         // 2.2.1 若自减后等于0，则调用replacer_的Unpin
         replacer_->unpin(fid);
+    std::cout<<"pageid.fd"<<page_id.fd<<"page_id.page_no"<<page_id.page_no<<"pincount减一,当前pincount为"<<targetPage->pin_count_<<std::endl;
     // 3 根据参数is_dirty，更改P的is_dirty_
     if(is_dirty) targetPage->is_dirty_=true;
 
@@ -244,7 +251,9 @@ Page *BufferPoolManager::new_page(PageId *page_id)
     }
     // 4.   更新page_table_
     page_table_.erase(page->id_);
+    std::cout<<"page id.fd: "<<page->get_page_id().fd<<"page id.page_no "<<page->get_page_id().page_no<<"被从缓冲区移除"<<std::endl;
     page_table_.insert(std::make_pair(*page_id, *frame_id));
+    std::cout<<"page id.fd: "<<page_id->fd<<"page id.page_no "<<page_id->page_no<<"被加入缓冲区"<<"对应帧号为:"<<*frame_id<<std::endl;
     // 5.   固定frame，更新pin_count_
     replacer_->pin(*frame_id);
     page->pin_count_ = 1;
@@ -267,6 +276,7 @@ bool BufferPoolManager::delete_page(PageId page_id)
 {
     std::scoped_lock lock(latch_);
     // 1.   在page_table_中查找目标页，若不存在返回true
+    std::cout<<"begin delete page:Page_id.fd:"<<page_id.fd<<"page_id.pageno"<<page_id.page_no<<std::endl;
     if (!page_table_.count(page_id))
     {
         return true;
@@ -277,18 +287,21 @@ bool BufferPoolManager::delete_page(PageId page_id)
     Page *page = &(pages_[fid]);
     if (page->pin_count_ > 0)
     {
+        std::cout<<"pin_count_:"<<page->pin_count_<<std::endl;
+        std::cout<<"未完全解锁"<<std::endl;
        // replacer_->unpin(fid);
         return false;
     }
     // 3.   将目标页数据写回磁盘，从页表中删除目标页，重置其元数据，将其加入free_list_，返回true
+    std::cout<<"开始删除缓冲池页面"<<std::endl;
     disk_manager_->write_page(page_id.fd, page_id.page_no, page->data_, PAGE_SIZE);
     page->is_dirty_ = false;
-
     page_table_.erase(page_id);
+    std::cout<<"page id.fd: "<<page->get_page_id().fd<<"page id.page_no "<<page->get_page_id().page_no<<"被从缓冲区移除"<<std::endl;
     page->reset_memory();
     page->pin_count_ = 0;
     free_list_.emplace_back(fid);
-
+    
     return true;
 }
 
