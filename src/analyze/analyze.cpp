@@ -118,45 +118,221 @@ std::shared_ptr<Query> Analyze::do_analyze(std::shared_ptr<ast::TreeNode> parse)
         {
             throw TableNotFoundError(x->right_tab);
         }
-        semi_tables.push_back(std::move(x->left_tab));
-        semi_tables.push_back(std::move(x->right_tab));
+
+        std::cout << "left:" << x->left_tab << " right:" << x->right_tab << std::endl;
+
+        semi_tables.push_back(x->left_tab);
+        semi_tables.push_back(x->right_tab);
         query->tables = std::move(semi_tables);
 
         // 处理投影列
+        // std::vector<std::string> proj_colnames; // 全部投影列列名
+
+        // for (auto &proj_col : x->cols)
+        // {
+        //     if (proj_col->tab_name.empty())
+        //     {
+        //         std::string proj_colname = proj_col->col_name;
+        //         proj_colnames.push_back(proj_colname);
+        //     }
+        //     else if (proj_col->tab_name == x->right_tab)
+        //     {
+        //         throw InternalError("Right table.");
+        //     }
+        // }
+
+        // std::vector<std::string> semi_ltable;
+        // semi_ltable.push_back(x->left_tab);
+        // std::vector<ColMeta> all_proj_cols;
+        // get_all_cols(semi_ltable, all_proj_cols);
+        // for (auto &proj_col_ : all_proj_cols)
+        // {
+        //     TabCol sel_col = {.tab_name = proj_col_.tab_name, .col_name = proj_col_.name};
+        //     query->cols.push_back(sel_col);
+        // } // 投影列
+
+        // std::vector<ColMeta> lall_cols;
+        // std::vector<std::string> semi_ltable1;
+        // semi_ltable1.push_back(x->left_tab);
+        // get_all_cols(semi_ltable1, lall_cols); // 左表全部列
+
+        // bool find = false;
+        // for (auto l_col : lall_cols)
+        // {
+        //     std::cout << l_col.tab_name << "tab  " << l_col.name << std::endl;
+        //     for (auto p_col : query->cols)
+        //     {
+        //         if (l_col.name == p_col.col_name)
+        //         {
+        //             find = true;
+        //         }
+        //     }
+        // }
+
+        // if (query->cols.empty())
+        // {
+        //     // select all columns
+        //     for (auto &col : lall_cols)
+        //     {
+        //         TabCol sel_col = {.tab_name = col.tab_name, .col_name = col.name};
+        //         query->cols.push_back(sel_col);
+        //     }
+        // }
+        // // else
+        // // {
+        // //     // infer table name from column name
+        // //     for (auto &sel_col : query->cols)
+        // //     {
+        // //         sel_col = check_column(lall_cols, sel_col); // 列元数据校验
+        // //     }
+        // // }
+        // else
+        // {
+        //     for (auto p_col : query->cols)
+        //     {
+        //         bool find = false;
+        //         for (auto l_col : lall_cols)
+        //         {
+        //             // 同时验证表名和列名
+        //             if (l_col.tab_name == p_col.tab_name && // 检查表名是否匹配
+        //                 l_col.name == p_col.col_name)
+        //             { // 检查列名是否匹配
+        //                 find = true;
+        //                 break; // 找到后立即跳出循环提高效率
+        //             }
+        //         }
+        //         if (!find)
+        //         {
+        //             throw ColumnNotFoundError(p_col.tab_name + "." + p_col.col_name);
+        //         }
+        //     }
+        // }
+
+        // 处理半连接的投影列
+        std::vector<ColMeta> lall_cols;
+        std::vector<std::string> ltable_vec;
+        ltable_vec.push_back(x->left_tab);
+        get_all_cols(ltable_vec, lall_cols); // 获取左表所有列元数据
+
+        query->cols.clear(); // 清空原有投影列
+
+        // 调试输出：打印左表所有列
+        std::cout << "Left table columns (" << x->left_tab << "):\n";
+        for (const auto &col : lall_cols)
+        {
+            std::cout << "  " << col.tab_name << "." << col.name << "\n";
+        }
+
+        // 处理用户指定的投影列
         for (auto &proj_col : x->cols)
         {
-            if (proj_col->tab_name == x->right_tab)
+            // 调试输出：打印当前处理的投影列
+            std::cout << "Processing projection column: "
+                      << (proj_col->tab_name.empty() ? "" : proj_col->tab_name + ".")
+                      << proj_col->col_name << "\n";
+
+            // 禁止使用右表列
+            if (!proj_col->tab_name.empty() && proj_col->tab_name == x->right_tab)
             {
-                throw InternalError("The columns of this table cannot be selected.");
+                throw InternalError("Cannot project columns from right table in semi join");
             }
-            if (proj_col->tab_name != x->left_tab)
+
+            TabCol sel_col;
+            sel_col.col_name = proj_col->col_name;
+
+            // 处理有表名前缀的列
+            if (!proj_col->tab_name.empty())
             {
-                throw InternalError("Invalid column!");
+                // 确保表名是左表
+                if (proj_col->tab_name != x->left_tab)
+                {
+                    throw ColumnNotFoundError(proj_col->tab_name + "." + proj_col->col_name);
+                }
+                sel_col.tab_name = proj_col->tab_name;
             }
-            TabCol sel_col = {.tab_name = proj_col->tab_name, .col_name = proj_col->col_name};
+            // 处理无表名前缀的列
+            else
+            {
+                // 在左表中查找匹配的列名
+                bool found = false;
+                for (auto &lcol : lall_cols)
+                {
+                    if (lcol.name == proj_col->col_name)
+                    {
+                        found = true;
+                        sel_col.tab_name = lcol.tab_name; // 补全表名
+                        break;
+                    }
+                }
+
+                if (!found)
+                {
+                    // 尝试在右表中查找（仅用于错误诊断）
+                    bool right_exists = false;
+                    std::vector<ColMeta> rall_cols;
+                    std::vector<std::string> rtable_vec = {x->right_tab};
+                    get_all_cols(rtable_vec, rall_cols);
+
+                    for (auto &rcol : rall_cols)
+                    {
+                        if (rcol.name == proj_col->col_name)
+                        {
+                            right_exists = true;
+                            break;
+                        }
+                    }
+
+                    if (right_exists)
+                    {
+                        throw ColumnNotFoundError("Column '" + proj_col->col_name +
+                                                  "' exists in right table but cannot be projected in semi join");
+                    }
+                    else
+                    {
+                        throw ColumnNotFoundError("Column '" + proj_col->col_name +
+                                                  "' not found in left table '" + x->left_tab + "'");
+                    }
+                }
+            }
+
+            // 最终验证列是否存在
+            bool col_exists = false;
+            for (auto &lcol : lall_cols)
+            {
+                if (lcol.tab_name == sel_col.tab_name && lcol.name == sel_col.col_name)
+                {
+                    col_exists = true;
+                    break;
+                }
+            }
+
+            if (!col_exists)
+            {
+                // 详细错误信息
+                std::string full_name = sel_col.tab_name + "." + sel_col.col_name;
+                std::cerr << "Critical error: Column '" << full_name
+                          << "' passed initial checks but not found in left table metadata\n";
+                throw ColumnNotFoundError(full_name);
+            }
+
             query->cols.push_back(sel_col);
         }
 
-        std::vector<ColMeta> all_cols;
-        std::vector<std::string> semi_ltable;
-        semi_ltable.push_back(std::move(x->left_tab));
-        get_all_cols(semi_ltable, all_cols);
+        // 处理SELECT * 情况
         if (query->cols.empty())
         {
-            // select all columns
-            for (auto &col : all_cols)
+            for (auto &col : lall_cols)
             {
                 TabCol sel_col = {.tab_name = col.tab_name, .col_name = col.name};
                 query->cols.push_back(sel_col);
             }
         }
-        else
+
+        // 调试输出：打印最终投影列
+        std::cout << "Final projection columns:\n";
+        for (const auto &col : query->cols)
         {
-            // infer table name from column name
-            for (auto &sel_col : query->cols)
-            {
-                sel_col = check_column(all_cols, sel_col); // 列元数据校验
-            }
+            std::cout << "  " << col.tab_name << "." << col.col_name << "\n";
         }
 
         // 连接条件
@@ -171,6 +347,8 @@ std::shared_ptr<Query> Analyze::do_analyze(std::shared_ptr<ast::TreeNode> parse)
         // do nothing
     }
     query->parse = std::move(parse);
+
+    std::cout << "OK" << std::endl;
     return query;
 }
 

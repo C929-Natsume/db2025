@@ -22,7 +22,7 @@ using namespace ast;
 
 // keywords
 %token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY
-WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY ENABLE_NESTLOOP ENABLE_SORTMERGE
+WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY ENABLE_NESTLOOP ENABLE_SORTMERGE 
 %token SEMI_JOIN SEMI ON
 
 // non-keywords
@@ -30,7 +30,7 @@ WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_CO
 
 // type-specific tokens
 %token <sv_str> IDENTIFIER VALUE_STRING
-%token <sv_int> VALUE_INT
+%token <sv_int> VALUE_INT   
 %token <sv_float> VALUE_FLOAT
 %token <sv_bool> VALUE_BOOL
 
@@ -167,9 +167,9 @@ dml:
     {
         $$ = std::make_shared<SelectStmt>($2, $4, $5, $6);
     }
-    | SELECT selector FROM tbName SEMI JOIN tbName ON joinCondition
+    | SELECT selector FROM tbName SEMI_JOIN tbName ON joinCondition
     {
-        $$ = std::make_shared<SemiJoinStmt>($4, $7, $2, $9);
+        $$ = std::make_shared<SemiJoinStmt>($4, $6, $2, $8);
     }
     ;
 
@@ -383,9 +383,9 @@ tableList:
     {
         $$.push_back($3);
     }
-    |   tableList SEMI JOIN tbName
+    |   tableList SEMI_JOIN tbName
     {
-        $$.push_back($4);
+        $$.push_back($3);
     }
     ;
 

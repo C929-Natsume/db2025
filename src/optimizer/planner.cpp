@@ -462,22 +462,32 @@ std::shared_ptr<Plan> Planner::do_planner(std::shared_ptr<Query> query, Context 
     }
     else if (auto x = std::dynamic_pointer_cast<ast::SemiJoinStmt>(query->parse))
     {
-        std::shared_ptr<Plan> ltable_scan_executors;
-        std::vector<std::string> index_col_names;
-        index_col_names.clear();
-        ltable_scan_executors =
-            std::make_shared<ScanPlan>(T_SeqScan, sm_manager_, x->left_tab, query->conds, index_col_names);
-        std::shared_ptr<Plan> rtable_scan_executors;
-        rtable_scan_executors =
-            std::make_shared<ScanPlan>(T_SeqScan, sm_manager_, x->right_tab, query->conds, index_col_names);
-        std::shared_ptr<SemiPlan> semi_join = std::make_shared<SemiPlan>(T_SemiJoin, ltable_scan_executors, rtable_scan_executors, query->conds);
+        // 先拆分过滤条件，分给左右表
+        std::vector<Condition> left_conds = pop_conds(query->conds, x->left_tab);
+        std::vector<Condition> right_conds = pop_conds(query->conds, x->right_tab);
 
-        std::shared_ptr<Plan> projection = std::make_shared<ProjectionPlan>(T_Projection, std::move(semi_join),
-                                                                            std::move(query->cols));
+        // 构造扫描算子，支持索引
+        std::vector<std::string> left_index_cols;
+        bool left_has_index = get_index_cols(x->left_tab, left_conds, left_index_cols);
+        std::shared_ptr<Plan> left_scan = left_has_index
+                                              ? std::make_shared<ScanPlan>(T_IndexScan, sm_manager_, x->left_tab, left_conds, left_index_cols)
+                                              : std::make_shared<ScanPlan>(T_SeqScan, sm_manager_, x->left_tab, left_conds, std::vector<std::string>());
 
-        plannerRoot = std::make_shared<DMLPlan>(T_Semi, projection, std::string(), std::vector<Value>(),
-                                                std::vector<Condition>(), std::vector<SetClause>());
+        std::vector<std::string> right_index_cols;
+        bool right_has_index = get_index_cols(x->right_tab, right_conds, right_index_cols);
+        std::shared_ptr<Plan> right_scan = right_has_index
+                                               ? std::make_shared<ScanPlan>(T_IndexScan, sm_manager_, x->right_tab, right_conds, right_index_cols)
+                                               : std::make_shared<ScanPlan>(T_SeqScan, sm_manager_, x->right_tab, right_conds, std::vector<std::string>());
+
+        // 构造半连接计划，传入连接条件
+        std::shared_ptr<SemiPlan> semi_join = std::make_shared<SemiPlan>(T_SemiJoin, std::move(left_scan), std::move(right_scan), query->conds);
+
+        // 再构造投影计划
+        std::shared_ptr<Plan> projection = std::make_shared<ProjectionPlan>(T_Projection, std::move(semi_join), std::move(query->cols));
+
+        plannerRoot = std::make_shared<DMLPlan>(T_Semi, projection, std::string(), std::vector<Value>(), std::vector<Condition>(), std::vector<SetClause>());
     }
+
     else
     {
         throw InternalError("Unexpected AST root");

@@ -86,7 +86,7 @@ single_op ";"|"("|")"|","|"*"|"="|">"|"<"|"."
 "BY" {  return BY;  }
 "ASC" { return ASC; }
 
-"SEMI" { return SEMI; }
+"SEMI JOIN" { return SEMI_JOIN; }
 "ON" {return ON;}
 
 "ENABLE_NESTLOOP" { return ENABLE_NESTLOOP; }

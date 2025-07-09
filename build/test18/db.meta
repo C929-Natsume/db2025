@@ -1,0 +1,16 @@
+test18
+2
+departments
+2
+departments dept_id 0 4 0 0
+departments dept_name 2 20 4 0
+0
+
+employees
+4
+employees emp_id 0 4 0 0
+employees emp_name 2 20 4 0
+employees dept_id 0 4 24 0
+employees salary 0 4 28 0
+0
+
