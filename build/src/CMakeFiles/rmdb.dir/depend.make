@@ -49,6 +49,7 @@ src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/execution/executor_index_scan.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/execution/executor_insert.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/execution/executor_nestedloop_join.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/execution/executor_projection.h
+src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/execution/executor_semi.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/execution/executor_seq_scan.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/execution/executor_update.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/optimizer/optimizer.h

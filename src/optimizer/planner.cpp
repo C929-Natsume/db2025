@@ -460,6 +460,24 @@ std::shared_ptr<Plan> Planner::do_planner(std::shared_ptr<Query> query, Context 
         plannerRoot = std::make_shared<DMLPlan>(T_select, projection, std::string(), std::vector<Value>(),
                                                 std::vector<Condition>(), std::vector<SetClause>());
     }
+    else if (auto x = std::dynamic_pointer_cast<ast::SemiJoinStmt>(query->parse))
+    {
+        std::shared_ptr<Plan> ltable_scan_executors;
+        std::vector<std::string> index_col_names;
+        index_col_names.clear();
+        ltable_scan_executors =
+            std::make_shared<ScanPlan>(T_SeqScan, sm_manager_, x->left_tab, query->conds, index_col_names);
+        std::shared_ptr<Plan> rtable_scan_executors;
+        rtable_scan_executors =
+            std::make_shared<ScanPlan>(T_SeqScan, sm_manager_, x->right_tab, query->conds, index_col_names);
+        std::shared_ptr<SemiPlan> semi_join = std::make_shared<SemiPlan>(T_SemiJoin, ltable_scan_executors, rtable_scan_executors, query->conds);
+
+        std::shared_ptr<Plan> projection = std::make_shared<ProjectionPlan>(T_Projection, std::move(semi_join),
+                                                                            std::move(query->cols));
+
+        plannerRoot = std::make_shared<DMLPlan>(T_Semi, projection, std::string(), std::vector<Value>(),
+                                                std::vector<Condition>(), std::vector<SetClause>());
+    }
     else
     {
         throw InternalError("Unexpected AST root");

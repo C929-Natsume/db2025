@@ -6,5 +6,5 @@ CXX_FLAGS = -Wall -O0 -g -ggdb3 -fPIC   -std=gnu++17
 
 CXX_DEFINES = -Drecoverys_EXPORTS
 
-CXX_INCLUDES = -I/home/gabriel/Downloads/db2025-jinluobo/src 
+CXX_INCLUDES = -I/home/gabriel/db2025-jinluobo/src 
 

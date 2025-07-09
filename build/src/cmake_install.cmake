@@ -1,4 +1,4 @@
-# Install script for directory: /home/gabriel/Downloads/db2025-jinluobo/src
+# Install script for directory: /home/gabriel/db2025-jinluobo/src
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -39,66 +39,66 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/gabriel/Downloads/db2025-jinluobo/build/src/analyze/cmake_install.cmake")
+  include("/home/gabriel/db2025-jinluobo/build/src/analyze/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/gabriel/Downloads/db2025-jinluobo/build/src/record/cmake_install.cmake")
+  include("/home/gabriel/db2025-jinluobo/build/src/record/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/gabriel/Downloads/db2025-jinluobo/build/src/index/cmake_install.cmake")
+  include("/home/gabriel/db2025-jinluobo/build/src/index/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/gabriel/Downloads/db2025-jinluobo/build/src/system/cmake_install.cmake")
+  include("/home/gabriel/db2025-jinluobo/build/src/system/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/gabriel/Downloads/db2025-jinluobo/build/src/execution/cmake_install.cmake")
+  include("/home/gabriel/db2025-jinluobo/build/src/execution/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/gabriel/Downloads/db2025-jinluobo/build/src/parser/cmake_install.cmake")
+  include("/home/gabriel/db2025-jinluobo/build/src/parser/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/gabriel/Downloads/db2025-jinluobo/build/src/optimizer/cmake_install.cmake")
+  include("/home/gabriel/db2025-jinluobo/build/src/optimizer/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/gabriel/Downloads/db2025-jinluobo/build/src/storage/cmake_install.cmake")
+  include("/home/gabriel/db2025-jinluobo/build/src/storage/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/gabriel/Downloads/db2025-jinluobo/build/src/common/cmake_install.cmake")
+  include("/home/gabriel/db2025-jinluobo/build/src/common/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/gabriel/Downloads/db2025-jinluobo/build/src/replacer/cmake_install.cmake")
+  include("/home/gabriel/db2025-jinluobo/build/src/replacer/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/gabriel/Downloads/db2025-jinluobo/build/src/transaction/cmake_install.cmake")
+  include("/home/gabriel/db2025-jinluobo/build/src/transaction/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/gabriel/Downloads/db2025-jinluobo/build/src/recovery/cmake_install.cmake")
+  include("/home/gabriel/db2025-jinluobo/build/src/recovery/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/gabriel/Downloads/db2025-jinluobo/build/src/test/cmake_install.cmake")
+  include("/home/gabriel/db2025-jinluobo/build/src/test/cmake_install.cmake")
 endif()
 

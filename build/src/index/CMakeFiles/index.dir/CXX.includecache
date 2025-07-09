@@ -152,33 +152,33 @@ defs.h
 record/rm_defs.h
 ../src/transaction/record/rm_defs.h
 
-/home/gabriel/Downloads/db2025-jinluobo/src/index/ix_defs.h
+/home/gabriel/db2025-jinluobo/src/index/ix_defs.h
 vector
 -
 defs.h
-/home/gabriel/Downloads/db2025-jinluobo/src/index/defs.h
+/home/gabriel/db2025-jinluobo/src/index/defs.h
 storage/buffer_pool_manager.h
-/home/gabriel/Downloads/db2025-jinluobo/src/index/storage/buffer_pool_manager.h
+/home/gabriel/db2025-jinluobo/src/index/storage/buffer_pool_manager.h
 
-/home/gabriel/Downloads/db2025-jinluobo/src/index/ix_index_handle.cpp
+/home/gabriel/db2025-jinluobo/src/index/ix_index_handle.cpp
 ix_index_handle.h
-/home/gabriel/Downloads/db2025-jinluobo/src/index/ix_index_handle.h
+/home/gabriel/db2025-jinluobo/src/index/ix_index_handle.h
 ix_scan.h
-/home/gabriel/Downloads/db2025-jinluobo/src/index/ix_scan.h
+/home/gabriel/db2025-jinluobo/src/index/ix_scan.h
 
-/home/gabriel/Downloads/db2025-jinluobo/src/index/ix_index_handle.h
+/home/gabriel/db2025-jinluobo/src/index/ix_index_handle.h
 ix_defs.h
-/home/gabriel/Downloads/db2025-jinluobo/src/index/ix_defs.h
+/home/gabriel/db2025-jinluobo/src/index/ix_defs.h
 transaction/transaction.h
-/home/gabriel/Downloads/db2025-jinluobo/src/index/transaction/transaction.h
+/home/gabriel/db2025-jinluobo/src/index/transaction/transaction.h
 
-/home/gabriel/Downloads/db2025-jinluobo/src/index/ix_scan.cpp
+/home/gabriel/db2025-jinluobo/src/index/ix_scan.cpp
 ix_scan.h
-/home/gabriel/Downloads/db2025-jinluobo/src/index/ix_scan.h
+/home/gabriel/db2025-jinluobo/src/index/ix_scan.h
 
-/home/gabriel/Downloads/db2025-jinluobo/src/index/ix_scan.h
+/home/gabriel/db2025-jinluobo/src/index/ix_scan.h
 ix_defs.h
-/home/gabriel/Downloads/db2025-jinluobo/src/index/ix_defs.h
+/home/gabriel/db2025-jinluobo/src/index/ix_defs.h
 ix_index_handle.h
-/home/gabriel/Downloads/db2025-jinluobo/src/index/ix_index_handle.h
+/home/gabriel/db2025-jinluobo/src/index/ix_index_handle.h
 

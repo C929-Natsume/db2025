@@ -106,6 +106,66 @@ std::shared_ptr<Query> Analyze::do_analyze(std::shared_ptr<ast::TreeNode> parse)
             query->values.push_back(convert_sv_value(sv_val));
         }
     }
+    else if (auto x = std::dynamic_pointer_cast<ast::SemiJoinStmt>(parse))
+    {
+        // 处理左右表
+        std::vector<std::string> semi_tables;
+        if (!sm_manager_->db_.is_table(x->left_tab))
+        {
+            throw TableNotFoundError(x->left_tab);
+        }
+        if (!sm_manager_->db_.is_table(x->right_tab))
+        {
+            throw TableNotFoundError(x->right_tab);
+        }
+        semi_tables.push_back(std::move(x->left_tab));
+        semi_tables.push_back(std::move(x->right_tab));
+        query->tables = std::move(semi_tables);
+
+        // 处理投影列
+        for (auto &proj_col : x->cols)
+        {
+            if (proj_col->tab_name == x->right_tab)
+            {
+                throw InternalError("The columns of this table cannot be selected.");
+            }
+            if (proj_col->tab_name != x->left_tab)
+            {
+                throw InternalError("Invalid column!");
+            }
+            TabCol sel_col = {.tab_name = proj_col->tab_name, .col_name = proj_col->col_name};
+            query->cols.push_back(sel_col);
+        }
+
+        std::vector<ColMeta> all_cols;
+        std::vector<std::string> semi_ltable;
+        semi_ltable.push_back(std::move(x->left_tab));
+        get_all_cols(semi_ltable, all_cols);
+        if (query->cols.empty())
+        {
+            // select all columns
+            for (auto &col : all_cols)
+            {
+                TabCol sel_col = {.tab_name = col.tab_name, .col_name = col.name};
+                query->cols.push_back(sel_col);
+            }
+        }
+        else
+        {
+            // infer table name from column name
+            for (auto &sel_col : query->cols)
+            {
+                sel_col = check_column(all_cols, sel_col); // 列元数据校验
+            }
+        }
+
+        // 连接条件
+        if (!x->conds.empty())
+        {
+            get_clause(x->conds, query->conds);
+            check_clause(query->tables, query->conds);
+        }
+    }
     else
     {
         // do nothing

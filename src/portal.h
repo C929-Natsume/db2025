@@ -23,6 +23,9 @@ See the Mulan PSL v2 for more details. */
 #include "execution/executor_insert.h"
 #include "execution/executor_delete.h"
 #include "execution/execution_sort.h"
+
+#include "execution/executor_semi.h"
+
 #include "common/common.h"
 
 typedef enum portalTag
@@ -76,34 +79,16 @@ public:
             {
             case T_select:
             {
-                std::cout << "Starting T_select processing" << std::endl;
 
                 std::shared_ptr<ProjectionPlan> p = std::dynamic_pointer_cast<ProjectionPlan>(x->subplan_);
-                if (!p)
-                {
-                    std::cerr << "Error: Failed to cast to ProjectionPlan" << std::endl;
-                    return nullptr;
-                }
-
-                std::cout << "ProjectionPlan has " << p->sel_cols_.size() << " columns" << std::endl;
-                std::cout << "Calling convert_plan_executor..." << std::endl;
 
                 std::unique_ptr<AbstractExecutor> root = convert_plan_executor(p, context);
-                if (!root)
-                {
-                    std::cerr << "Error: convert_plan_executor returned null" << std::endl;
-                    return nullptr;
-                }
-
-                std::cout << "Executor type: " << typeid(*root).name() << std::endl;
-                std::cout << "Creating PortalStmt..." << std::endl;
 
                 auto portal = std::make_shared<PortalStmt>(PORTAL_ONE_SELECT,
                                                            std::move(p->sel_cols_),
                                                            std::move(root),
                                                            plan);
 
-                std::cout << "PortalStmt created successfully" << std::endl;
                 return portal;
             }
             case T_Update:
@@ -139,6 +124,19 @@ public:
                     std::make_unique<InsertExecutor>(sm_manager_, x->tab_name_, x->values_, context);
 
                 return std::make_shared<PortalStmt>(PORTAL_DML_WITHOUT_SELECT, std::vector<TabCol>(), std::move(root), plan);
+            }
+
+            case T_Semi:
+            {
+                std::shared_ptr<ProjectionPlan> p = std::dynamic_pointer_cast<ProjectionPlan>(x->subplan_);
+                std::unique_ptr<AbstractExecutor> root = convert_plan_executor(p, context);
+
+                auto portal = std::make_shared<PortalStmt>(PORTAL_ONE_SELECT,
+                                                           std::move(p->sel_cols_),
+                                                           std::move(root),
+                                                           plan);
+
+                return portal;
             }
 
             default:
@@ -193,7 +191,7 @@ public:
     {
         if (auto x = std::dynamic_pointer_cast<ProjectionPlan>(plan))
         {
-            std::cout<<"ProjectionPlan"<<std::endl;
+            std::cout << "ProjectionPlan" << std::endl;
             return std::make_unique<ProjectionExecutor>(convert_plan_executor(x->subplan_, context),
                                                         x->sel_cols_);
         }
@@ -221,6 +219,15 @@ public:
         {
             return std::make_unique<SortExecutor>(convert_plan_executor(x->subplan_, context),
                                                   x->sel_col_, x->is_desc_);
+        }
+        else if (auto x = std::dynamic_pointer_cast<SemiPlan>(plan))
+        {
+            std::unique_ptr<AbstractExecutor> left = convert_plan_executor(x->left_, context);
+            std::unique_ptr<AbstractExecutor> right = convert_plan_executor(x->right_, context);
+            std::unique_ptr<AbstractExecutor> semi_join = std::make_unique<SemiJoinExecutor>(
+                std::move(left),
+                std::move(right), std::move(x->conds_));
+            return semi_join;
         }
         return nullptr;
     }

@@ -6,5 +6,5 @@ CXX_FLAGS = -Wall -O0 -g -ggdb3   -std=gnu++17
 
 CXX_DEFINES = 
 
-CXX_INCLUDES = -I/home/gabriel/Downloads/db2025-jinluobo/src -isystem /home/gabriel/Downloads/db2025-jinluobo/deps/googletest/googletest/include -isystem /home/gabriel/Downloads/db2025-jinluobo/deps/googletest/googletest 
+CXX_INCLUDES = -I/home/gabriel/db2025-jinluobo/src -isystem /home/gabriel/db2025-jinluobo/deps/googletest/googletest/include -isystem /home/gabriel/db2025-jinluobo/deps/googletest/googletest 
 
