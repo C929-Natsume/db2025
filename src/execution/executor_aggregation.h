@@ -14,6 +14,7 @@ private:
 
         friend bool operator == (const Key&x,const Key&y ) 
         {
+            std::cout<<"开始比较"<<std::endl;
             if(x.group_by_values.size() != y.group_by_values.size()) return false;
             for(int i = 0;i < x.group_by_values.size();i++)
                 if(Value::Cmp(x.group_by_values[i],y.group_by_values[i],OP_NE)) return false;
@@ -86,7 +87,7 @@ public:
             aggr_types_.push_back(col.type);
             auto idx = prev_->get_col(prev_->cols(),col.col);
             aggr_cols_.push_back(*idx);   
-
+            
             auto aggr_col_meta =*idx;
             aggr_col_meta.name = col.name;
             aggr_col_meta.tab_name = "";  
@@ -94,6 +95,11 @@ public:
             if(col.type == AGGR_COUNT_col)
             {
                 aggr_col_meta.type = TYPE_INT;
+                aggr_col_meta.len = 4;
+            }
+            if(col.type == AGGR_AVG)
+            {
+                aggr_col_meta.type = TYPE_FLOAT;
                 aggr_col_meta.len = 4;
             }
             len_ += aggr_col_meta.len;
@@ -125,6 +131,7 @@ public:
     {
         for(auto &col:group_by_cols_)
         {
+            std::cout<<"开始初始化key"<<std::endl;
             Value val;
             val.type = col.type;
             auto size = col.len;
@@ -163,10 +170,10 @@ public:
             Value new_val;
             if(aggr_types_[i] == AGGR_COUNT_ALL)
             {
-                std::cout<<"初始化时第一列类型为AGGR_COUNT_ALL"<<std::endl;
+                std::cout<<"初始化时第"<<i<<"列类型为AGGR_COUNT_ALL"<<std::endl;
                 new_val.type = TYPE_INT;
                 new_val.int_val = 1;
-                std::cout<<"初始化时第一列值为"<<new_val.int_val<<std::endl;
+                std::cout<<"初始化时第"<<i<<"列值为"<<new_val.int_val<<std::endl;
                 val->aggr_values.push_back(new_val);
                 continue;
             }
@@ -179,22 +186,36 @@ public:
             {
                 case AGGR_COUNT_col: 
                 {
+                    std::cout<<"初始化时第"<<i<<"列类型为AGGR_COUNT_col"<<std::endl;
                     new_val.type = TYPE_INT;
                     new_val.int_val = 1;
+                    std::cout<<"初始化时第"<<i<<"列值为"<<new_val.int_val<<std::endl;
                     break;  
                 }
-                case AGGR_SUM: case AGGR_AVG: case AGGR_MAX: case AGGR_MIN:
+                case AGGR_SUM: case AGGR_MAX: case AGGR_MIN:
                 {
                     if(aggr_cols_[i].type == TYPE_INT)
                     {
                         new_val.type = TYPE_INT;
                         new_val.int_val = *(int *)buf;
+                        std::cout<<"初始化时第"<<i<<"列值为"<<new_val.int_val<<std::endl;
                     }
                     else if(aggr_cols_[i].type == TYPE_FLOAT)
                     {
                         new_val.type = TYPE_FLOAT;
                         new_val.float_val = *(float *)buf;
+                        std::cout<<"初始化时第"<<i<<"列值为"<<new_val.float_val<<std::endl;
                     }
+                    break;
+                }
+                case AGGR_AVG:
+                {
+                    new_val.type = TYPE_FLOAT;
+                    if(aggr_cols_[i].type == TYPE_INT)
+                        new_val.float_val = static_cast<float>(*(int *)buf);
+                    else if(aggr_cols_[i].type == TYPE_FLOAT)
+                        new_val.float_val = *(float *)buf;
+                    std::cout<<"初始化时第"<<i<<"列值为"<<new_val.float_val<<std::endl;
                     break;
                 }
                 default:break;
@@ -208,9 +229,11 @@ public:
             auto having_aggr=having_conds_[i].lhs;
             if(having_aggr.type == AGGR_COUNT_ALL)
             {
+                std::cout<<"初始化时第"<<i<<"列类型为AGGR_COUNT_ALL"<<std::endl;
                 new_val.type = TYPE_INT;
                 new_val.int_val = 1;
                 val->havings_values.push_back(new_val);
+                std::cout<<"初始化时第"<<i<<"列值为"<<new_val.int_val<<std::endl;
                 continue;
             }
             new_val.type = having_cols_[i].type;
@@ -222,22 +245,37 @@ public:
             {
                 case AGGR_COUNT_col: 
                 {
+                    std::cout<<"初始化时第"<<i<<"列类型为AGGR_COUNT_col"<<std::endl;
                     new_val.type = TYPE_INT;
                     new_val.int_val = 1;
+                    std::cout<<"初始化时第"<<i<<"列值为"<<new_val.int_val<<std::endl;
                     break;  
                 }
-                case AGGR_SUM: case AGGR_AVG: case AGGR_MAX: case AGGR_MIN:
+                case AGGR_SUM: case AGGR_MAX: case AGGR_MIN:
                 {
                     if(having_cols_[i].type == TYPE_INT)
                     {
                         new_val.type = TYPE_INT;
                         new_val.int_val = *(int *)buf;
+                        std::cout<<"初始化时第"<<i<<"列值为"<<new_val.int_val<<std::endl;
                     }
                     else if(having_cols_[i].type == TYPE_FLOAT)
                     {
                         new_val.type = TYPE_FLOAT;
                         new_val.float_val = *(float *)buf;
+                        std::cout<<"初始化时第"<<i<<"列值为"<<new_val.float_val<<std::endl;
                     }
+                    break;
+                }
+                case AGGR_AVG:
+                {
+                    new_val.type = TYPE_FLOAT;
+                    if(having_cols_[i].type == TYPE_INT)
+                        new_val.float_val = static_cast<float>(*(int *)buf);
+                    else if(having_cols_[i].type == TYPE_FLOAT)
+                        new_val.float_val = *(float *)buf;
+                    std::cout<<"初始化时第"<<i<<"列值为"<<new_val.float_val<<std::endl;
+                    break;
                 }
                 default:break;
             }
@@ -322,22 +360,14 @@ public:
                 case AGGR_AVG:
                 {
                     std::cout<<"第"<<i<<"列的类型为:AGGR_AVG"<<std::endl;
+                    std::cout<<"更新前第"<<i<<"列的值为："<<new_val.float_val<<std::endl;
+                    float sum = new_val.float_val*(val->count-1);
                     if(aggr_cols_[i].type == TYPE_INT)
-                    {
-                        std::cout<<"更新前第"<<i<<"列的值为："<<new_val.int_val<<std::endl;
-                        int sum = new_val.int_val*(val->count-1);
-                        sum += *(int *)buf;                    
-                        new_val.int_val = sum/val->count;
-                        std::cout<<"更新后第"<<i<<"列的值为："<<new_val.int_val<<std::endl;
-                    }
+                        sum+=static_cast<float>(*(int *)buf);
                     else if(aggr_cols_[i].type == TYPE_FLOAT)
-                    {
-                        std::cout<<"更新前第"<<i<<"列的值为："<<new_val.float_val<<std::endl;
-                        float sum = new_val.float_val*(val->count-1);
                         sum += *(float *)buf;
-                        new_val.float_val = sum/val->count;
-                        std::cout<<"更新后第"<<i<<"列的值为："<<new_val.float_val<<std::endl;
-                    }
+                    new_val.float_val = sum/val->count;
+                    std::cout<<"更新后第"<<i<<"列的值为："<<new_val.float_val<<std::endl;
                     break;
                 }
                 default:break;
@@ -417,22 +447,14 @@ public:
                 case AGGR_AVG:
                 {
                     std::cout<<"第"<<i<<"列的类型为:AGGR_AVG"<<std::endl;
+                    std::cout<<"更新前第"<<i<<"列的值为："<<new_val.float_val<<std::endl;
+                    float sum = new_val.float_val*(val->count-1);
                     if(having_cols_[i].type == TYPE_INT)
-                    {
-                        std::cout<<"更新前第"<<i<<"列的值为："<<new_val.int_val<<std::endl;
-                        int sum = new_val.int_val*(val->count-1);
-                        sum += *(int *)buf;
-                        new_val.int_val=sum/val->count;
-                        std::cout<<"更新后第"<<i<<"列的值为："<<new_val.int_val<<std::endl;
-                    }
+                        sum += static_cast<float>(*(int *)buf);
                     else if(having_cols_[i].type == TYPE_FLOAT)
-                    {
-                        std::cout<<"更新前第"<<i<<"列的值为："<<new_val.float_val<<std::endl;
-                        float sum = new_val.float_val*(val->count-1);
                         sum += *(float *)buf;
-                        new_val.float_val = sum/val->count;
-                        std::cout<<"更新后第"<<i<<"列的值为："<<new_val.float_val<<std::endl;
-                    }
+                    new_val.float_val = sum/val->count;
+                    std::cout<<"更新后第"<<i<<"列的值为："<<new_val.float_val<<std::endl;
                     break;
                 }
                 default:break;
@@ -477,6 +499,7 @@ public:
                 auto it = hash_table_.find(key);
                 if (it->first == key)
                 {
+                    std::cout<<"hash_table_内已有插入"<<std::endl;
                     update_value(&it->second,record.get());
                     std::cout<<"update value"<<std::endl;
                 } 
@@ -533,7 +556,8 @@ public:
         auto key = it_->first;
         auto val = it_->second;
         RmRecord record(len_);
-        for (int i = 0; i < aggr_cols_.size(); i++) {
+        for (int i = 0; i < aggr_cols_.size(); i++) 
+        {
             auto size = cols_[i].len;
             auto offset = cols_[i].offset;
             val.aggr_values[i].init_raw(size);
