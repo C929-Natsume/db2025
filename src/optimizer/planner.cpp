@@ -336,10 +336,10 @@ std::shared_ptr<Plan> Planner::generate_sort_plan(std::shared_ptr<Query> query, 
     std::vector<bool> is_desc_arr;
     for (auto &order_col : x->order)
     {
-        for(auto &col : all_cols)
-            if(order_col->cols->col_name.compare(col.name)==0)
+        for(auto &col : query->cols)
+            if(order_col->cols->col_name.compare(col.col_name)==0)
             {
-                sel_col = {.tab_name = col.tab_name, .col_name = col.name};
+                sel_col = {.tab_name = col.tab_name, .col_name = col.col_name};
                 sel_cols_arr.push_back(sel_col);
                 std::cout<<sel_col.col_name<<"被加入order_by"<<std::endl;
                 is_desc_arr.push_back(order_col->orderby_dir == ast::OrderBy_DESC);
