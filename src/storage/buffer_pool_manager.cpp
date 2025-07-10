@@ -255,7 +255,7 @@ Page *BufferPoolManager::new_page(PageId *page_id)
     std::cout<<"page id.fd: "<<page_id->fd<<"page id.page_no "<<page_id->page_no<<"被加入缓冲区"<<"对应帧号为:"<<*frame_id<<std::endl;
     // 5.   固定frame，更新pin_count_
     replacer_->pin(*frame_id);
-    page->pin_count_ = 1;
+    page->pin_count_ ++;
     // 6.   更新page_id
     page->id_.fd =  page_id->fd;
     page->id_.page_no = page_id->page_no;
