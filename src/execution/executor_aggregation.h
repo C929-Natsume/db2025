@@ -133,6 +133,12 @@ public:
             val.init_raw(size);
             memcpy(buf, record->data + offset, size);
             memcpy(val.raw->data, buf, size);
+            if(col.type == TYPE_INT)
+                val.int_val = *(int*)buf;
+            else if(col.type == TYPE_FLOAT)
+                val.float_val = *(float*)buf;
+            else if(col.type == TYPE_STRING)
+                val.str_val = std::string(buf);
             key->group_by_values.push_back(val);
         }
     }
