@@ -320,8 +320,8 @@ public:
                     {
                         std::cout<<"更新前第"<<i<<"列的值为："<<new_val.int_val<<std::endl;
                         int sum = new_val.int_val*(val->count-1);
-                        sum += *(int *)buf;
-                        new_val.int_val /= val->count;
+                        sum += *(int *)buf;                    
+                        new_val.int_val = sum/val->count;
                         std::cout<<"更新后第"<<i<<"列的值为："<<new_val.int_val<<std::endl;
                     }
                     else if(aggr_cols_[i].type == TYPE_FLOAT)
@@ -329,7 +329,7 @@ public:
                         std::cout<<"更新前第"<<i<<"列的值为："<<new_val.float_val<<std::endl;
                         float sum = new_val.float_val*(val->count-1);
                         sum += *(float *)buf;
-                        new_val.float_val /= val->count;
+                        new_val.float_val = sum/val->count;
                         std::cout<<"更新后第"<<i<<"列的值为："<<new_val.float_val<<std::endl;
                     }
                     break;
@@ -416,7 +416,7 @@ public:
                         std::cout<<"更新前第"<<i<<"列的值为："<<new_val.int_val<<std::endl;
                         int sum = new_val.int_val*(val->count-1);
                         sum += *(int *)buf;
-                        new_val.int_val /= val->count;
+                        new_val.int_val=sum/val->count;
                         std::cout<<"更新后第"<<i<<"列的值为："<<new_val.int_val<<std::endl;
                     }
                     else if(having_cols_[i].type == TYPE_FLOAT)
@@ -424,7 +424,7 @@ public:
                         std::cout<<"更新前第"<<i<<"列的值为："<<new_val.float_val<<std::endl;
                         float sum = new_val.float_val*(val->count-1);
                         sum += *(float *)buf;
-                        new_val.float_val /= val->count;
+                        new_val.float_val = sum/val->count;
                         std::cout<<"更新后第"<<i<<"列的值为："<<new_val.float_val<<std::endl;
                     }
                     break;
