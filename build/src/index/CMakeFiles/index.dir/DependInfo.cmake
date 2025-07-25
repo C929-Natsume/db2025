@@ -4,8 +4,8 @@ set(CMAKE_DEPENDS_LANGUAGES
   )
 # The set of files for implicit dependencies of each language:
 set(CMAKE_DEPENDS_CHECK_CXX
-  "/home/gabriel/Downloads/db2025-jinluobo/src/index/ix_index_handle.cpp" "/home/gabriel/Downloads/db2025-jinluobo/build/src/index/CMakeFiles/index.dir/ix_index_handle.cpp.o"
-  "/home/gabriel/Downloads/db2025-jinluobo/src/index/ix_scan.cpp" "/home/gabriel/Downloads/db2025-jinluobo/build/src/index/CMakeFiles/index.dir/ix_scan.cpp.o"
+  "/home/gabriel/db2025-jinluobo/src/index/ix_index_handle.cpp" "/home/gabriel/db2025-jinluobo/build/src/index/CMakeFiles/index.dir/ix_index_handle.cpp.o"
+  "/home/gabriel/db2025-jinluobo/src/index/ix_scan.cpp" "/home/gabriel/db2025-jinluobo/build/src/index/CMakeFiles/index.dir/ix_scan.cpp.o"
   )
 set(CMAKE_CXX_COMPILER_ID "GNU")
 
@@ -16,7 +16,7 @@ set(CMAKE_CXX_TARGET_INCLUDE_PATH
 
 # Targets to which this target links.
 set(CMAKE_TARGET_LINKED_INFO_FILES
-  "/home/gabriel/Downloads/db2025-jinluobo/build/src/storage/CMakeFiles/storage.dir/DependInfo.cmake"
+  "/home/gabriel/db2025-jinluobo/build/src/storage/CMakeFiles/storage.dir/DependInfo.cmake"
   )
 
 # Fortran module output directory.

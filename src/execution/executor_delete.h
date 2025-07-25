@@ -44,11 +44,11 @@ public:
         {
             return nullptr; // 没有更多记录
         }
-        for (const auto &rid : rids_)
+        for (auto &rid : rids_)
         {
-            //先删除索引
+            // 先删除索引
             auto rec = fh_->get_record(rid, context_);
-            for (auto& index : tab_.indexes)
+            for (auto &index : tab_.indexes)
             {
                 auto ih = sm_manager_->ihs_.at(sm_manager_->get_ix_manager()->get_index_name(tab_.name, index.cols)).get();
                 char key[index.col_tot_len];
@@ -65,7 +65,18 @@ public:
             {
                 fh_->delete_record(rid, context_);
             }
-            // 删除索引
+            // 添加到write_record
+            // 复制被删除记录
+            RmRecord rec_copy{rec->size};
+            memcpy(rec_copy.data, rec->data, rec->size);
+            auto write_record = new WriteRecord(WType::DELETE_TUPLE, tab_name_, rid, rec_copy);
+            // auto write_record = new WriteRecord(WType::DELETE_TUPLE, tab_name_, rid, *rec.get()); // error!!!
+            context_->txn_->append_write_record(write_record);
+            //  写日志
+            DeleteLogRecord *delete_log = new DeleteLogRecord(context_->txn_->get_transaction_id(), context_->txn_->get_prev_lsn(), rec_copy, rid, tab_name_);
+            context_->log_mgr_->add_log_to_buffer(delete_log);
+            context_->txn_->set_prev_lsn(delete_log->lsn_);
+            delete delete_log;
         }
         return nullptr;
     }

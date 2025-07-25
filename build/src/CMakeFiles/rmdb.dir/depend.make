@@ -44,6 +44,7 @@ src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/analyze/analyze.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/errors.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/execution/execution_sort.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/execution/executor_abstract.h
+src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/execution/executor_aggregation.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/execution/executor_delete.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/execution/executor_index_scan.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/execution/executor_insert.h

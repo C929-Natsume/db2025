@@ -4,7 +4,7 @@ set(CMAKE_DEPENDS_LANGUAGES
   )
 # The set of files for implicit dependencies of each language:
 set(CMAKE_DEPENDS_CHECK_CXX
-  "/home/gabriel/Downloads/db2025-jinluobo/rmdb_client/main.cpp" "/home/gabriel/Downloads/db2025-jinluobo/rmdb_client/build/CMakeFiles/rmdb_client.dir/main.cpp.o"
+  "/home/gabriel/db2025-jinluobo/rmdb_client/main.cpp" "/home/gabriel/db2025-jinluobo/rmdb_client/build/CMakeFiles/rmdb_client.dir/main.cpp.o"
   )
 set(CMAKE_CXX_COMPILER_ID "GNU")
 

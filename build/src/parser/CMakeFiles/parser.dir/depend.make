@@ -6,7 +6,7 @@ src/parser/CMakeFiles/parser.dir/ast.cpp.o: ../src/parser/ast.h
 
 src/parser/CMakeFiles/parser.dir/lex.yy.cpp.o: ../src/parser/ast.h
 src/parser/CMakeFiles/parser.dir/lex.yy.cpp.o: ../src/parser/lex.yy.cpp
-src/parser/CMakeFiles/parser.dir/lex.yy.cpp.o: ../src/parser/yacc.tab.h
+src/parser/CMakeFiles/parser.dir/lex.yy.cpp.o: ../src/parser/yacc.tab.hpp
 
 src/parser/CMakeFiles/parser.dir/yacc.tab.cpp.o: ../src/parser/ast.h
 src/parser/CMakeFiles/parser.dir/yacc.tab.cpp.o: ../src/parser/yacc.tab.cpp

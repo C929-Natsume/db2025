@@ -1,4 +1,4 @@
-# Install script for directory: /home/gabriel/Downloads/db2025-jinluobo/rmdb_client
+# Install script for directory: /home/gabriel/db2025-jinluobo/rmdb_client
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -45,5 +45,5 @@ endif()
 
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
-file(WRITE "/home/gabriel/Downloads/db2025-jinluobo/rmdb_client/build/${CMAKE_INSTALL_MANIFEST}"
+file(WRITE "/home/gabriel/db2025-jinluobo/rmdb_client/build/${CMAKE_INSTALL_MANIFEST}"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")
