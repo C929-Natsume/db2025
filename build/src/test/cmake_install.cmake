@@ -1,4 +1,4 @@
-# Install script for directory: /home/gabriel/Downloads/db2025-jinluobo/src/test
+# Install script for directory: /home/gabriel/db2025-jinluobo/src/test
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)

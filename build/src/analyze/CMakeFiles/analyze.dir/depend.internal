@@ -33,5 +33,5 @@ src/analyze/CMakeFiles/analyze.dir/analyze.cpp.o
  ../src/transaction/concurrency/lock_manager.h
  ../src/transaction/transaction.h
  ../src/transaction/txn_defs.h
- /home/gabriel/Downloads/db2025-jinluobo/src/analyze/analyze.cpp
- /home/gabriel/Downloads/db2025-jinluobo/src/analyze/analyze.h
+ /home/gabriel/db2025-jinluobo/src/analyze/analyze.cpp
+ /home/gabriel/db2025-jinluobo/src/analyze/analyze.h

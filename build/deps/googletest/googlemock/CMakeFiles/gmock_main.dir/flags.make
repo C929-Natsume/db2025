@@ -6,5 +6,5 @@ CXX_FLAGS = -Wall -O0 -g -ggdb3   -Wall -Wshadow -Wno-error=dangling-else -DGTES
 
 CXX_DEFINES = 
 
-CXX_INCLUDES = -isystem /home/gabriel/Downloads/db2025-jinluobo/deps/googletest/googlemock/include -isystem /home/gabriel/Downloads/db2025-jinluobo/deps/googletest/googlemock -isystem /home/gabriel/Downloads/db2025-jinluobo/deps/googletest/googletest/include -isystem /home/gabriel/Downloads/db2025-jinluobo/deps/googletest/googletest 
+CXX_INCLUDES = -isystem /home/gabriel/db2025-jinluobo/deps/googletest/googlemock/include -isystem /home/gabriel/db2025-jinluobo/deps/googletest/googlemock -isystem /home/gabriel/db2025-jinluobo/deps/googletest/googletest/include -isystem /home/gabriel/db2025-jinluobo/deps/googletest/googletest 
 

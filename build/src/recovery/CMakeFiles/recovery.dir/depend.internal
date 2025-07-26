@@ -11,9 +11,9 @@ src/recovery/CMakeFiles/recovery.dir/log_manager.cpp.o
  ../src/storage/buffer_pool_manager.h
  ../src/storage/disk_manager.h
  ../src/storage/page.h
- /home/gabriel/Downloads/db2025-jinluobo/src/recovery/log_defs.h
- /home/gabriel/Downloads/db2025-jinluobo/src/recovery/log_manager.cpp
- /home/gabriel/Downloads/db2025-jinluobo/src/recovery/log_manager.h
+ /home/gabriel/db2025-jinluobo/src/recovery/log_defs.h
+ /home/gabriel/db2025-jinluobo/src/recovery/log_manager.cpp
+ /home/gabriel/db2025-jinluobo/src/recovery/log_manager.h
 src/recovery/CMakeFiles/recovery.dir/log_recovery.cpp.o
  ../src/common/common.h
  ../src/common/config.h
@@ -40,7 +40,7 @@ src/recovery/CMakeFiles/recovery.dir/log_recovery.cpp.o
  ../src/transaction/concurrency/lock_manager.h
  ../src/transaction/transaction.h
  ../src/transaction/txn_defs.h
- /home/gabriel/Downloads/db2025-jinluobo/src/recovery/log_defs.h
- /home/gabriel/Downloads/db2025-jinluobo/src/recovery/log_manager.h
- /home/gabriel/Downloads/db2025-jinluobo/src/recovery/log_recovery.cpp
- /home/gabriel/Downloads/db2025-jinluobo/src/recovery/log_recovery.h
+ /home/gabriel/db2025-jinluobo/src/recovery/log_defs.h
+ /home/gabriel/db2025-jinluobo/src/recovery/log_manager.h
+ /home/gabriel/db2025-jinluobo/src/recovery/log_recovery.cpp
+ /home/gabriel/db2025-jinluobo/src/recovery/log_recovery.h

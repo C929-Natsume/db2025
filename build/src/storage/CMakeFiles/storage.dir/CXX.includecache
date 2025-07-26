@@ -70,11 +70,11 @@ common/config.h
 errors.h
 ../src/storage/errors.h
 
-/home/gabriel/Downloads/db2025-jinluobo/src/replacer/lru_replacer.cpp
+/home/gabriel/db2025-jinluobo/src/replacer/lru_replacer.cpp
 lru_replacer.h
-/home/gabriel/Downloads/db2025-jinluobo/src/replacer/lru_replacer.h
+/home/gabriel/db2025-jinluobo/src/replacer/lru_replacer.h
 
-/home/gabriel/Downloads/db2025-jinluobo/src/replacer/lru_replacer.h
+/home/gabriel/db2025-jinluobo/src/replacer/lru_replacer.h
 list
 -
 mutex
@@ -82,17 +82,17 @@ mutex
 vector
 -
 common/config.h
-/home/gabriel/Downloads/db2025-jinluobo/src/replacer/common/config.h
+/home/gabriel/db2025-jinluobo/src/replacer/common/config.h
 replacer/replacer.h
-/home/gabriel/Downloads/db2025-jinluobo/src/replacer/replacer/replacer.h
+/home/gabriel/db2025-jinluobo/src/replacer/replacer/replacer.h
 unordered_map
-/home/gabriel/Downloads/db2025-jinluobo/src/replacer/unordered_map
+/home/gabriel/db2025-jinluobo/src/replacer/unordered_map
 
-/home/gabriel/Downloads/db2025-jinluobo/src/storage/buffer_pool_manager.cpp
+/home/gabriel/db2025-jinluobo/src/storage/buffer_pool_manager.cpp
 buffer_pool_manager.h
-/home/gabriel/Downloads/db2025-jinluobo/src/storage/buffer_pool_manager.h
+/home/gabriel/db2025-jinluobo/src/storage/buffer_pool_manager.h
 
-/home/gabriel/Downloads/db2025-jinluobo/src/storage/buffer_pool_manager.h
+/home/gabriel/db2025-jinluobo/src/storage/buffer_pool_manager.h
 fcntl.h
 -
 unistd.h
@@ -106,19 +106,19 @@ unordered_map
 vector
 -
 disk_manager.h
-/home/gabriel/Downloads/db2025-jinluobo/src/storage/disk_manager.h
+/home/gabriel/db2025-jinluobo/src/storage/disk_manager.h
 errors.h
-/home/gabriel/Downloads/db2025-jinluobo/src/storage/errors.h
+/home/gabriel/db2025-jinluobo/src/storage/errors.h
 page.h
-/home/gabriel/Downloads/db2025-jinluobo/src/storage/page.h
+/home/gabriel/db2025-jinluobo/src/storage/page.h
 replacer/lru_replacer.h
-/home/gabriel/Downloads/db2025-jinluobo/src/storage/replacer/lru_replacer.h
+/home/gabriel/db2025-jinluobo/src/storage/replacer/lru_replacer.h
 replacer/replacer.h
-/home/gabriel/Downloads/db2025-jinluobo/src/storage/replacer/replacer.h
+/home/gabriel/db2025-jinluobo/src/storage/replacer/replacer.h
 
-/home/gabriel/Downloads/db2025-jinluobo/src/storage/disk_manager.cpp
+/home/gabriel/db2025-jinluobo/src/storage/disk_manager.cpp
 storage/disk_manager.h
-/home/gabriel/Downloads/db2025-jinluobo/src/storage/storage/disk_manager.h
+/home/gabriel/db2025-jinluobo/src/storage/storage/disk_manager.h
 assert.h
 -
 string.h
@@ -128,9 +128,9 @@ sys/stat.h
 unistd.h
 -
 defs.h
-/home/gabriel/Downloads/db2025-jinluobo/src/storage/defs.h
+/home/gabriel/db2025-jinluobo/src/storage/defs.h
 
-/home/gabriel/Downloads/db2025-jinluobo/src/storage/disk_manager.h
+/home/gabriel/db2025-jinluobo/src/storage/disk_manager.h
 fcntl.h
 -
 sys/stat.h
@@ -148,11 +148,11 @@ string
 unordered_map
 -
 common/config.h
-/home/gabriel/Downloads/db2025-jinluobo/src/storage/common/config.h
+/home/gabriel/db2025-jinluobo/src/storage/common/config.h
 errors.h
-/home/gabriel/Downloads/db2025-jinluobo/src/storage/errors.h
+/home/gabriel/db2025-jinluobo/src/storage/errors.h
 
-/home/gabriel/Downloads/db2025-jinluobo/src/storage/page.h
+/home/gabriel/db2025-jinluobo/src/storage/page.h
 common/config.h
-/home/gabriel/Downloads/db2025-jinluobo/src/storage/common/config.h
+/home/gabriel/db2025-jinluobo/src/storage/common/config.h
 

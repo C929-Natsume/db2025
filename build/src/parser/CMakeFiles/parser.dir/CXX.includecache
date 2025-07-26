@@ -6,11 +6,11 @@
 
 #IncludeRegexTransform: 
 
-/home/gabriel/Downloads/db2025-jinluobo/src/parser/ast.cpp
+/home/gabriel/db2025-jinluobo/src/parser/ast.cpp
 ast.h
-/home/gabriel/Downloads/db2025-jinluobo/src/parser/ast.h
+/home/gabriel/db2025-jinluobo/src/parser/ast.h
 
-/home/gabriel/Downloads/db2025-jinluobo/src/parser/ast.h
+/home/gabriel/db2025-jinluobo/src/parser/ast.h
 vector
 -
 string
@@ -18,7 +18,7 @@ string
 memory
 -
 
-/home/gabriel/Downloads/db2025-jinluobo/src/parser/lex.yy.cpp
+/home/gabriel/db2025-jinluobo/src/parser/lex.yy.cpp
 stdio.h
 -
 string.h
@@ -30,23 +30,25 @@ stdlib.h
 inttypes.h
 -
 ast.h
-/home/gabriel/Downloads/db2025-jinluobo/src/parser/ast.h
-yacc.tab.h
-/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.h
+/home/gabriel/db2025-jinluobo/src/parser/ast.h
+yacc.tab.hpp
+/home/gabriel/db2025-jinluobo/src/parser/yacc.tab.hpp
 iostream
 -
 unistd.h
 -
 
-/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.cpp
+/home/gabriel/db2025-jinluobo/src/parser/yacc.tab.cpp
 ast.h
-/home/gabriel/Downloads/db2025-jinluobo/src/parser/ast.h
+/home/gabriel/db2025-jinluobo/src/parser/ast.h
 yacc.tab.h
-/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.h
+/home/gabriel/db2025-jinluobo/src/parser/yacc.tab.h
 iostream
 -
 memory
 -
+yacc.tab.h
+/home/gabriel/db2025-jinluobo/src/parser/yacc.tab.h
 limits.h
 -
 stdint.h
@@ -68,5 +70,7 @@ stdlib.h
 stdio.h
 -
 
-/home/gabriel/Downloads/db2025-jinluobo/src/parser/yacc.tab.h
+/home/gabriel/db2025-jinluobo/src/parser/yacc.tab.h
+
+/home/gabriel/db2025-jinluobo/src/parser/yacc.tab.hpp
 
