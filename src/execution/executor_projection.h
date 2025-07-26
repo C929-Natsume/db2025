@@ -30,9 +30,10 @@ private:
     bool is_end_ = true;
 
 public:
-    ProjectionExecutor(std::unique_ptr<AbstractExecutor> prev, const std::vector<TabCol> &sel_cols)
+    ProjectionExecutor(std::unique_ptr<AbstractExecutor> prev, const std::vector<TabCol> &sel_cols, std::vector<new_name> new_names)
         : prev_(std::move(prev))
     {
+        std::cout << "new_names size: " << new_names.size() << std::endl;
         // 验证输入
         if (!prev_)
         {
@@ -62,12 +63,20 @@ public:
                 throw ColumnNotFoundError(sel_col.tab_name + "." + sel_col.col_name);
             }
 
+            int distance = std::distance(prev_cols.begin(), it);
+            std::cout << "distance: " << distance << std::endl;
             sel_idxs_.push_back(std::distance(prev_cols.begin(), it));
 
             // 创建新的列元数据
             ColMeta new_col = *it;
             new_col.offset = curr_offset;
             curr_offset += new_col.len;
+            if (new_names[distance].has_name)
+            {
+                std::cout << "第" << distance << "列有别名" << std::endl;
+                new_col.name = new_names[distance].name;
+            }
+
             cols_.push_back(new_col);
         }
         len_ = curr_offset;
