@@ -6,10 +6,6 @@
 
 #IncludeRegexTransform: 
 
-/home/gabriel/db2025-jinluobo/src/parser/ast.cpp
-ast.h
-/home/gabriel/db2025-jinluobo/src/parser/ast.h
-
 /home/gabriel/db2025-jinluobo/src/parser/ast.h
 vector
 -
@@ -37,40 +33,6 @@ iostream
 -
 unistd.h
 -
-
-/home/gabriel/db2025-jinluobo/src/parser/yacc.tab.cpp
-ast.h
-/home/gabriel/db2025-jinluobo/src/parser/ast.h
-yacc.tab.h
-/home/gabriel/db2025-jinluobo/src/parser/yacc.tab.h
-iostream
--
-memory
--
-yacc.tab.h
-/home/gabriel/db2025-jinluobo/src/parser/yacc.tab.h
-limits.h
--
-stdint.h
--
-stddef.h
--
-stddef.h
--
-libintl.h
--
-alloca.h
--
-malloc.h
--
-stdlib.h
--
-stdlib.h
--
-stdio.h
--
-
-/home/gabriel/db2025-jinluobo/src/parser/yacc.tab.h
 
 /home/gabriel/db2025-jinluobo/src/parser/yacc.tab.hpp
 
