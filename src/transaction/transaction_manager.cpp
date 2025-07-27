@@ -52,20 +52,20 @@ Transaction *TransactionManager::begin(Transaction *txn, LogManager *log_manager
  */
 void TransactionManager::commit(Transaction *txn, LogManager *log_manager)
 {
-    // // Todo:
-    // std::scoped_lock lock(latch_);
-    // if (txn == nullptr)
-    // {
-    //     return;
-    // }
-    // // 1. 如果存在未提交的写操作，提交所有的写操作
-    // auto w_recs = txn->get_write_set();
-    // while (w_recs->size() > 0)
-    // {
-    //     auto rec = w_recs->back();
-    //     w_recs->pop_back();
-    //     delete rec;
-    // }
+    // Todo:
+    std::scoped_lock lock(latch_);
+    if (txn == nullptr)
+    {
+        return;
+    }
+    // 1. 如果存在未提交的写操作，提交所有的写操作
+    auto w_recs = txn->get_write_set();
+    while (w_recs->size() > 0)
+    {
+        auto rec = w_recs->back();
+        w_recs->pop_back();
+        delete rec;
+    }
 
     // // 2. 释放所有锁
     // auto locks = txn->get_lock_set();
@@ -78,16 +78,16 @@ void TransactionManager::commit(Transaction *txn, LogManager *log_manager)
     // w_recs->clear();
     // locks->clear();
 
-    // // 4. 把事务日志刷入磁盘中
-    // CommitLogRecord *commit_log = new CommitLogRecord(txn->get_transaction_id(), txn->get_prev_lsn());
-    // log_manager->add_log_to_buffer(commit_log);
-    // txn->set_prev_lsn(commit_log->lsn_);
-    // log_manager->flush_log_to_disk();
-    // delete commit_log;
+    // 4. 把事务日志刷入磁盘中
+    CommitLogRecord *commit_log = new CommitLogRecord(txn->get_transaction_id(), txn->get_prev_lsn());
+    log_manager->add_log_to_buffer(commit_log);
+    txn->set_prev_lsn(commit_log->lsn_);
+    log_manager->flush_log_to_disk();
+    delete commit_log;
 
-    // // 5. 更新事务状态
-    // txn->set_state(TransactionState::COMMITTED);
-    // // 如果需要支持MVCC请在上述过程中添加代码
+    // 5. 更新事务状态
+    txn->set_state(TransactionState::COMMITTED);
+    // 如果需要支持MVCC请在上述过程中添加代码
 }
 
 /**
