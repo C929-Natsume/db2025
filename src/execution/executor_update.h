@@ -153,17 +153,17 @@ public:
             // 更新记录文件
             fh_->update_record(rid, rec->data, context_);
 
-            // // 添加到write_record
-            // RmRecord rec_copy{rec->size};
-            // memcpy(rec_copy.data, rec->data, rec->size);
-            // auto write_record = new WriteRecord(WType::UPDATE_TUPLE, tab_name_, rid, old_rec);
-            // context_->txn_->append_write_record(write_record);
+            // 添加到write_record
+            RmRecord rec_copy{rec->size};
+            memcpy(rec_copy.data, rec->data, rec->size);
+            auto write_record = new WriteRecord(WType::UPDATE_TUPLE, tab_name_, rid, old_rec);
+            context_->txn_->append_write_record(write_record);
 
-            // // 写日志
-            // UpdateLogRecord *update_log = new UpdateLogRecord(context_->txn_->get_transaction_id(), context_->txn_->get_prev_lsn(), old_rec, rec_copy, rid, tab_name_);
-            // context_->log_mgr_->add_log_to_buffer(update_log);
-            // context_->txn_->set_prev_lsn(update_log->lsn_);
-            // delete update_log;
+            // 写日志
+            UpdateLogRecord *update_log = new UpdateLogRecord(context_->txn_->get_transaction_id(), context_->txn_->get_prev_lsn(), old_rec, rec_copy, rid, tab_name_);
+            context_->log_mgr_->add_log_to_buffer(update_log);
+            context_->txn_->set_prev_lsn(update_log->lsn_);
+            delete update_log;
         }
         return nullptr;
     }
