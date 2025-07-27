@@ -77,6 +77,9 @@ void TransactionManager::commit(Transaction *txn, LogManager *log_manager)
     // 3. 释放事务相关资源，eg.锁集
     w_recs->clear();
     locks->clear();
+    txn->get_index_latch_page_set()->clear();
+    txn->get_index_deleted_page_set()->clear();
+    txn_map.erase(txn->get_transaction_id());
 
     // 4. 把事务日志刷入磁盘中
     CommitLogRecord *commit_log = new CommitLogRecord(txn->get_transaction_id(), txn->get_prev_lsn());
