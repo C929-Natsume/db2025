@@ -59,13 +59,13 @@ void TransactionManager::commit(Transaction *txn, LogManager *log_manager)
         return;
     }
     // 1. 如果存在未提交的写操作，提交所有的写操作
-    auto w_recs = txn->get_write_set();
-    while (w_recs->size() > 0)
-    {
-        auto rec = w_recs->back();
-        w_recs->pop_back();
-        delete rec;
-    }
+    // auto w_recs = txn->get_write_set();
+    // while (w_recs->size() > 0)
+    // {
+    //     auto rec = w_recs->back();
+    //     w_recs->pop_back();
+    //     delete rec;
+    // }
 
     // // 2. 释放所有锁
     // auto locks = txn->get_lock_set();
@@ -75,7 +75,7 @@ void TransactionManager::commit(Transaction *txn, LogManager *log_manager)
     // }
 
     // 3. 释放事务相关资源，eg.锁集
-    w_recs->clear();
+    // w_recs->clear();
     // locks->clear();
 
     // 4. 把事务日志刷入磁盘中
