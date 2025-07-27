@@ -86,7 +86,10 @@ void TransactionManager::commit(Transaction *txn, LogManager *log_manager)
     delete commit_log;
 
     // 5. 更新事务状态
-    // txn->set_state(TransactionState::COMMITTED);
+    if (txn->get_txn_mode())
+    {
+        txn->set_state(TransactionState::COMMITTED);
+    }
     // 如果需要支持MVCC请在上述过程中添加代码
 }
 
