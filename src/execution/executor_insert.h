@@ -97,14 +97,14 @@ public:
             ih->insert_entry(key, rid_, context_->txn_);
         }
 
-        // 添加到write_record
-        auto write_record = new WriteRecord(WType::INSERT_TUPLE, tab_name_, rid_);
-        context_->txn_->append_write_record(write_record);
-        // 写日志
-        InsertLogRecord *insert_log = new InsertLogRecord(context_->txn_->get_transaction_id(), context_->txn_->get_prev_lsn(), rec, rid_, tab_name_);
-        context_->log_mgr_->add_log_to_buffer(insert_log);
-        context_->txn_->set_prev_lsn(insert_log->lsn_);
-        delete insert_log;
+        // // 添加到write_record
+        // auto write_record = new WriteRecord(WType::INSERT_TUPLE, tab_name_, rid_);
+        // context_->txn_->append_write_record(write_record);
+        // // 写日志
+        // InsertLogRecord *insert_log = new InsertLogRecord(context_->txn_->get_transaction_id(), context_->txn_->get_prev_lsn(), rec, rid_, tab_name_);
+        // context_->log_mgr_->add_log_to_buffer(insert_log);
+        // context_->txn_->set_prev_lsn(insert_log->lsn_);
+        // delete insert_log;
 
         return nullptr;
     }
