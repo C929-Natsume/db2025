@@ -79,7 +79,6 @@ void TransactionManager::commit(Transaction *txn, LogManager *log_manager)
     locks->clear();
     txn->get_index_latch_page_set()->clear();
     txn->get_index_deleted_page_set()->clear();
-    txn_map.erase(txn->get_transaction_id());
 
     // 4. 把事务日志刷入磁盘中
     CommitLogRecord *commit_log = new CommitLogRecord(txn->get_transaction_id(), txn->get_prev_lsn());
@@ -91,6 +90,7 @@ void TransactionManager::commit(Transaction *txn, LogManager *log_manager)
     // 5. 更新事务状态
     txn->set_state(TransactionState::COMMITTED);
     // 如果需要支持MVCC请在上述过程中添加代码
+    // txn_map.erase(txn->get_transaction_id());
 }
 
 /**
