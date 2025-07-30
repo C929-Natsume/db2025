@@ -49,8 +49,8 @@ void RmScan::next()
 /**
  * @brief ​ 判断是否到达文件末尾
  */
+// slot_no ?
 bool RmScan::is_end() const { return rid_.page_no == RM_NO_PAGE; }
-
 
 /**
  * @brief RmScan内部存放的rid

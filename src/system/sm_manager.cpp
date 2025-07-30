@@ -118,7 +118,21 @@ void SmManager::open_db(const std::string &db_name)
     for (auto &entry : db_.tabs_)
     {
         fhs_.emplace(entry.first, rm_manager_->open_file(entry.first));
-        ihs_.emplace(entry.first, ix_manager_->open_index(entry.first, entry.second.cols));
+    }
+
+    // 打开所有的索引文件
+    for (auto &entry : db_.tabs_)
+    {
+        auto &tab = entry.second;
+        for (auto &index : tab.indexes)
+        {
+            std::vector<std::string> col_names;
+            for (auto &col : index.cols)
+            {
+                col_names.push_back(col.name);
+            }
+            ihs_.emplace(tab.name, ix_manager_->open_index(tab.name, col_names));
+        }
     }
 }
 
@@ -261,7 +275,7 @@ void SmManager::drop_table(const std::string &tab_name, Context *context)
     if (fhs_.find(tab_name) != fhs_.end())
     {
         auto rh = fhs_[tab_name].get();
-        for(int i=0;i<rh->get_file_size();i++)
+        for (int i = 0; i < rh->get_file_size(); i++)
             buffer_pool_manager_->delete_page(PageId{rh->GetFd(), i});
         rm_manager_->close_file(fhs_[tab_name].get());
         rm_manager_->destroy_file(tab_name);
@@ -284,7 +298,6 @@ void SmManager::drop_table(const std::string &tab_name, Context *context)
     flush_meta();
 }
 
-
 /**
  * @description: 创建索引
  * @param {string&} tab_name 表的名称
@@ -293,7 +306,7 @@ void SmManager::drop_table(const std::string &tab_name, Context *context)
  */
 void SmManager::create_index(const std::string &tab_name, const std::vector<std::string> &col_names, Context *context)
 {
-    if (!db_.is_table(tab_name)) 
+    if (!db_.is_table(tab_name))
         throw TableNotFoundError(tab_name);
 
     TabMeta &tab = db_.get_table(tab_name);
@@ -301,59 +314,62 @@ void SmManager::create_index(const std::string &tab_name, const std::vector<std:
     // 检查字段是否存在并获取其元数据
     std::vector<ColMeta> cols;
     size_t col_tot_len = 0;
-    for (const auto &col_name : col_names) {
+    for (const auto &col_name : col_names)
+    {
         bool found = false;
-        for (const auto &col : tab.cols) {
-            if (col.name == col_name) {
+        for (const auto &col : tab.cols)
+        {
+            if (col.name == col_name)
+            {
                 cols.push_back(col);
                 col_tot_len += col.len;
                 found = true;
                 break;
             }
         }
-        if (!found) {
+        if (!found)
+        {
             throw ColumnNotFoundError(col_name);
         }
     }
 
     // 检查是否已有相同的索引存在
-    if (ix_manager_->exists(tab_name, col_names)) 
+    if (ix_manager_->exists(tab_name, col_names))
         throw IndexExistsError(tab_name, col_names);
-
 
     // 创建索引文件
     ix_manager_->create_index(tab_name, cols);
 
     // 更新 TabMeta 中的索引信息
     IndexMeta index_meta;
-    index_meta.tab_name = tab_name;  // 索引名可选，此处为空
+    index_meta.tab_name = tab_name; // 索引名可选，此处为空
     index_meta.cols = cols;
     index_meta.col_num = cols.size();
     index_meta.col_tot_len = col_tot_len;
 
-    //打开索引文件（准备后续插入数据）
+    // 打开索引文件（准备后续插入数据）
     auto ih = ix_manager_->open_index(tab_name, cols);
     auto ix_name = ix_manager_->get_index_name(tab_name, cols);
 
-    //获取记录文件句柄
-    RmFileHandle* rfh = fhs_.at(tab_name).get();
+    // 获取记录文件句柄
+    RmFileHandle *rfh = fhs_.at(tab_name).get();
     // 创建扫描器并遍历所有记录
-    for (RmScan rm_scan(rfh); !rm_scan.is_end(); rm_scan.next()) 
+    for (RmScan rm_scan(rfh); !rm_scan.is_end(); rm_scan.next())
     {
         auto rec = rfh->get_record(rm_scan.rid(), context);
-        char* key = new char[col_tot_len];
+        char *key = new char[col_tot_len];
         int offset = 0;
-        for(size_t i = 0; i < cols.size(); ++i) 
+        for (size_t i = 0; i < cols.size(); ++i)
         {
             auto col_offset = tab.get_col(cols[i].name)->offset;
-            memcpy(key + offset , rec->data + col_offset, cols[i].len);
+            memcpy(key + offset, rec->data + col_offset, cols[i].len);
             offset += cols[i].len;
         }
         // 插入索引项
-        ih->insert_entry(key,rm_scan.rid(), nullptr);
-        std::cout<<"insert index item successfully"<<std::endl;
+        ih->insert_entry(key, rm_scan.rid(), nullptr);
+        std::cout << "insert index item successfully" << std::endl;
     }
-    
+
     ihs_.emplace(ix_name, std::move(ih));
     tab.indexes.push_back(index_meta);
 
@@ -369,26 +385,25 @@ void SmManager::create_index(const std::string &tab_name, const std::vector<std:
  */
 void SmManager::drop_index(const std::string &tab_name, const std::vector<std::string> &col_names, Context *context)
 {
-    if (!db_.is_table(tab_name)) 
+    if (!db_.is_table(tab_name))
         throw TableNotFoundError(tab_name);
 
     TabMeta &tab = db_.get_table(tab_name);
 
     // 查找是否已经存在该索引
-    if (!tab.is_index(col_names)) {
+    if (!tab.is_index(col_names))
+    {
         throw IndexNotFoundError(tab_name, col_names);
     }
-
 
     // 删除索引文件
     auto ix_name = ix_manager_->get_index_name(tab_name, col_names);
     auto ih = ihs_.at(ix_name).get();
     for (int i = 0; i < ih->get_page_num(); ++i)
-        buffer_pool_manager_->delete_page(PageId{ih->get_fd(),i});
+        buffer_pool_manager_->delete_page(PageId{ih->get_fd(), i});
     ix_manager_->close_index(ihs_[ix_name].get());
     ix_manager_->destroy_index(tab_name, col_names);
     ihs_.erase(ix_name);
-
 
     // 从表元数据中移除索引信息
     auto index_it = tab.get_index_meta(col_names);
@@ -398,31 +413,29 @@ void SmManager::drop_index(const std::string &tab_name, const std::vector<std::s
 }
 
 /**
-  * @description: 删除索引
-  * @param {string&} tab_name 表名称
-  * @param {vector<ColMeta>&} 索引包含的字段元数据
-  * @param {Context*} context
-  */
-void SmManager::drop_index(const std::string& tab_name, const std::vector<ColMeta>& cols, Context* context) 
+ * @description: 删除索引
+ * @param {string&} tab_name 表名称
+ * @param {vector<ColMeta>&} 索引包含的字段元数据
+ * @param {Context*} context
+ */
+void SmManager::drop_index(const std::string &tab_name, const std::vector<ColMeta> &cols, Context *context)
 {
     std::vector<std::string> col_names;
-	for (auto& col : cols)
-	{
-		col_names.emplace_back(col.name);
-	}
-	drop_index(tab_name, col_names, context);
+    for (auto &col : cols)
+    {
+        col_names.emplace_back(col.name);
+    }
+    drop_index(tab_name, col_names, context);
 }
-
-
 
 /**
  * @description: 显示指定表的索引信息并输出到 output.txt 文件中
  * @param {string&} tab_name 表名称
  * @param {Context*} context
  */
-void SmManager::show_index(const std::string &tab_name, Context *context) 
+void SmManager::show_index(const std::string &tab_name, Context *context)
 {
-    if (!db_.is_table(tab_name)) 
+    if (!db_.is_table(tab_name))
         throw TableNotFoundError(tab_name);
 
     TabMeta &tab = db_.get_table(tab_name);
@@ -431,13 +444,14 @@ void SmManager::show_index(const std::string &tab_name, Context *context)
     outfile.open("output.txt", std::ios::out | std::ios::app);
     RecordPrinter printer(3);
 
-    for (auto &index : tab.indexes) 
+    for (auto &index : tab.indexes)
     {
         std::string index_info = "(";
-        for (size_t i = 0; i < index.col_num-1; ++i) 
+        for (size_t i = 0; i < index.col_num - 1; ++i)
         {
             index_info += index.cols[i].name;
-            if (index.col_num>1) index_info += ",";
+            if (index.col_num > 1)
+                index_info += ",";
         }
         index_info += index.cols[index.col_num - 1].name + ")";
         outfile << "| " << tab_name << " | unique | " << index_info << " |\n";

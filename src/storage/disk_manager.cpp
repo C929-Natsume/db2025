@@ -33,7 +33,7 @@ void DiskManager::write_page(int fd, page_id_t page_no, const char *offset, int 
     lseek(fd, page_no * PAGE_SIZE, SEEK_SET);
     // 2.调用write()函数
     int num_written_bytes = write(fd, offset, num_bytes);
-    std::cout<<num_written_bytes<<std::endl;
+    std::cout << num_written_bytes << std::endl;
     // 注意write返回值与num_bytes不等时 throw InternalError("DiskManager::write_page Error");
     if (num_written_bytes != num_bytes)
     {
@@ -81,6 +81,7 @@ page_id_t DiskManager::allocate_page(int fd)
     return fd2pageno_[fd]++;
 }
 
+// 预留 回收页面
 void DiskManager::deallocate_page(__attribute__((unused)) page_id_t page_id) {}
 
 bool DiskManager::is_dir(const std::string &path)
@@ -185,6 +186,10 @@ int DiskManager::open_file(const std::string &path)
         path2fd_[path] = fd;
         fd2path_[fd] = path;
     }
+    // else
+    // {
+    //     throw FileNotClosedError(path);
+    // }
 
     return fd;
 }
