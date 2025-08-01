@@ -1,0 +1,62 @@
+failure
+| w_id | name |
+| 10 | qweruiop |
+| 534 | asdfhjkl |
+| 100 | qwerghjk |
+| 500 | bgtyhnmj |
+| 500 | bgtyhnmj |
+| 500 | bgtyhnmj |
+| 500 | bgtyhnmj |
+| 500 | bgtyhnmj |
+| 500 | bgtyhnmj |
+| 501 | bgtyhnmj |
+| w_id | name |
+| 10 | qweruiop |
+| 534 | asdfhjkl |
+| 100 | qwerghjk |
+| 500 | bgtyhnmj |
+| 500 | bgtyhnmj |
+| 500 | bgtyhnmj |
+| 500 | bgtyhnmj |
+| 500 | bgtyhnmj |
+| 500 | bgtyhnmj |
+| 501 | bgtyhnmj |
+failure
+failure
+| Tables |
+| a |
+| b |
+| warehouse |
+| max_id |
+| 3 |
+| max_id |
+| 3 |
+| min_score |
+| course | id | score |
+| DataStructure | 1 | 95.000000 |
+| DataStructure | 2 | 93.500000 |
+| DataStructure | 3 | 94.500000 |
+| ComputerNetworks | 1 | 99.000000 |
+| ComputerNetworks | 2 | 88.500000 |
+| ComputerNetworks | 3 | 92.500000 |
+| C++ | 1 | 92.000000 |
+| C++ | 2 | 89.000000 |
+| C++ | 3 | 89.500000 |
+| min_score |
+| 93.500000 |
+| id | max_score | min_score | sum_score |
+| 3 | 94.500000 | 89.500000 | 276.500000 |
+| 2 | 93.500000 | 88.500000 | 271.000000 |
+| 1 | 99.000000 | 92.000000 | 286.000000 |
+| id | max_score | min_score | sum_score |
+| 3 | 94.500000 | 89.500000 | 276.500000 |
+| 2 | 93.500000 | 88.500000 | 271.000000 |
+| 1 | 99.000000 | 92.000000 | 286.000000 |
+| id | max_score |
+| id | max_score |
+| id | max_score |
+| 1 | 100.000000 |
+| id | max_score | min_score |
+| 3 | 94.500000 | 89.500000 |
+| 2 | 93.500000 | 88.500000 |
+| 1 | 100.000000 | 92.000000 |

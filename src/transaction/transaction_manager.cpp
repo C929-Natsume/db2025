@@ -12,6 +12,7 @@ See the Mulan PSL v2 for more details. */
 #include "record/rm_file_handle.h"
 #include "system/sm_manager.h"
 
+// 全局变量
 std::unordered_map<txn_id_t, Transaction *> TransactionManager::txn_map = {};
 
 /**
@@ -86,10 +87,11 @@ void TransactionManager::commit(Transaction *txn, LogManager *log_manager)
     delete commit_log;
 
     // 5. 更新事务状态
-    if (txn->get_txn_mode())
-    {
-        txn->set_state(TransactionState::COMMITTED);
-    }
+    // if (txn->get_txn_mode())
+    // {
+    //     txn->set_state(TransactionState::COMMITTED);
+    // }
+    txn->set_state(TransactionState::COMMITTED);
     // 如果需要支持MVCC请在上述过程中添加代码
 }
 

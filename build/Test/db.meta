@@ -1,0 +1,25 @@
+Test
+4
+a
+1
+a te 0 4 0 0
+0
+
+b
+1
+b te 0 4 0 0
+0
+
+grade
+3
+grade course 2 20 0 0
+grade id 0 4 20 0
+grade score 1 4 24 0
+0
+
+warehouse
+2
+warehouse w_id 0 4 0 0
+warehouse name 2 8 4 0
+0
+
