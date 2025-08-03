@@ -60,10 +60,18 @@ void sigint_handler(int signo)
 void SetTransaction(txn_id_t *txn_id, Context *context)
 {
     context->txn_ = txn_manager->get_transaction(*txn_id);
-    std::cout << "SetTransaction: txn_id = " << *txn_id << std::endl;
+
     if (context->txn_ == nullptr || context->txn_->get_state() == TransactionState::COMMITTED ||
         context->txn_->get_state() == TransactionState::ABORTED)
     {
+        if (context->txn_ == nullptr)
+        {
+            std::cout << "-------------------State: NULL" << std::endl;
+        }
+        else
+        {
+            std::cout << "-------------------State: " << context->txn_->get_state() << std::endl;
+        }
         context->txn_ = txn_manager->begin(nullptr, context->log_mgr_);
         *txn_id = context->txn_->get_transaction_id();
         context->txn_->set_txn_mode(false);
@@ -125,8 +133,11 @@ void *client_handler(void *sock_fd)
         offset = 0;
 
         // 开启事务，初始化系统所需的上下文信息（包括事务对象指针、锁管理器指针、日志管理器指针、存放结果的buffer、记录结果长度的变量）
+        std::cout << "-------------------Begin transaction: " << txn_id << std::endl;
         Context *context = new Context(lock_manager.get(), log_manager.get(), nullptr, data_send, &offset);
         SetTransaction(&txn_id, context);
+
+        std::cout << "-------------------SetTransaction: txn_id = " << txn_id << std::endl;
 
         // 用于判断是否已经调用了yy_delete_buffer来删除buf
         bool finish_analyze = false;
@@ -200,6 +211,7 @@ void *client_handler(void *sock_fd)
         if (context->txn_->get_txn_mode() == false)
         {
             txn_manager->commit(context->txn_, context->log_mgr_);
+            std::cout << "-------------------Commit transaction: " << context->txn_->get_transaction_id() << std::endl;
         }
     }
 

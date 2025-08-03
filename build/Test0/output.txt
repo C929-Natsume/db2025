@@ -1,0 +1,161 @@
+| course | id | score |
+| DataStructure | 1 | 95.000000 |
+| DataStructure | 2 | 93.500000 |
+| DataStructure | 3 | 94.500000 |
+| ComputerNetworks | 1 | 99.000000 |
+| ComputerNetworks | 2 | 88.500000 |
+| ComputerNetworks | 3 | 92.500000 |
+| C++ | 1 | 92.000000 |
+| C++ | 2 | 89.000000 |
+| C++ | 3 | 89.500000 |
+| course | id | score |
+| DataStructure | 1 | 95.000000 |
+| DataStructure | 2 | 93.500000 |
+| DataStructure | 3 | 94.500000 |
+| ComputerNetworks | 1 | 99.000000 |
+| ComputerNetworks | 2 | 88.500000 |
+| ComputerNetworks | 3 | 92.500000 |
+| C++ | 1 | 92.000000 |
+| C++ | 2 | 89.000000 |
+| C++ | 3 | 89.500000 |
+| DataStructure | 1 | 95.000000 |
+| DataStructure | 2 | 93.500000 |
+| DataStructure | 4 | 87.000000 |
+| DataStructure | 3 | 85.000000 |
+| DB | 1 | 94.000000 |
+| DB | 2 | 74.500000 |
+| DB | 4 | 83.000000 |
+| DB | 3 | 87.000000 |
+| max_id |
+| 4 |
+| id | max_score | min_score | sum_score |
+| 3 | 94.500000 | 85.000000 | 448.500000 |
+| 2 | 93.500000 | 74.500000 | 439.000000 |
+| 4 | 87.000000 | 83.000000 | 170.000000 |
+| 1 | 99.000000 | 92.000000 | 475.000000 |
+| id | max_score | min_score | sum_score |
+| 1 | 99.000000 | 92.000000 | 475.000000 |
+| 2 | 93.500000 | 74.500000 | 439.000000 |
+| 3 | 94.500000 | 85.000000 | 448.500000 |
+| 4 | 87.000000 | 83.000000 | 170.000000 |
+| id | max_score | min_score | sum_score |
+| 1 | 100.000000 | 92.000000 | 575.000000 |
+| 2 | 93.500000 | 74.500000 | 439.000000 |
+| 3 | 94.500000 | 85.000000 | 448.500000 |
+| 4 | 87.000000 | 83.000000 | 170.000000 |
+| course | id | score |
+| ParallelCompute | 1 | 100.000000 |
+| ComputerNetworks | 1 | 99.000000 |
+| DataStructure | 1 | 95.000000 |
+| DataStructure | 1 | 95.000000 |
+| DataStructure | 3 | 94.500000 |
+| DB | 1 | 94.000000 |
+| DataStructure | 2 | 93.500000 |
+| DataStructure | 2 | 93.500000 |
+| ComputerNetworks | 3 | 92.500000 |
+| C++ | 1 | 92.000000 |
+| C++ | 3 | 89.500000 |
+| C++ | 2 | 89.000000 |
+| ComputerNetworks | 2 | 88.500000 |
+| DataStructure | 4 | 87.000000 |
+| DB | 3 | 87.000000 |
+| DataStructure | 3 | 85.000000 |
+| DB | 4 | 83.000000 |
+| DB | 2 | 74.500000 |
+| course | id | score |
+| DataStructure | 1 | 95.000000 |
+| DataStructure | 2 | 93.500000 |
+| DataStructure | 3 | 94.500000 |
+| ComputerNetworks | 1 | 99.000000 |
+| ComputerNetworks | 2 | 88.500000 |
+| ComputerNetworks | 3 | 92.500000 |
+| C++ | 1 | 92.000000 |
+| C++ | 2 | 89.000000 |
+| C++ | 3 | 89.500000 |
+| DataStructure | 1 | 95.000000 |
+| DataStructure | 2 | 93.500000 |
+| DataStructure | 4 | 87.000000 |
+| DataStructure | 3 | 85.000000 |
+| DB | 1 | 94.000000 |
+| DB | 2 | 74.500000 |
+| DB | 4 | 83.000000 |
+| DB | 3 | 87.000000 |
+| ParallelCompute | 1 | 100.000000 |
+| course | id | score |
+| DataStructure | 1 | 95.000000 |
+| DataStructure | 2 | 93.500000 |
+| DataStructure | 3 | 94.500000 |
+| ComputerNetworks | 1 | 99.000000 |
+| ComputerNetworks | 2 | 88.500000 |
+| ComputerNetworks | 3 | 92.500000 |
+| C++ | 1 | 92.000000 |
+| C++ | 2 | 89.000000 |
+| C++ | 3 | 89.500000 |
+| course | id | score |
+| DataStructure | 1 | 95.000000 |
+| DataStructure | 2 | 93.500000 |
+| DataStructure | 3 | 94.500000 |
+| ComputerNetworks | 1 | 99.000000 |
+| ComputerNetworks | 2 | 88.500000 |
+| ComputerNetworks | 3 | 92.500000 |
+| C++ | 1 | 66.000000 |
+| C++ | 2 | 89.000000 |
+| C++ | 3 | 89.500000 |
+| course | id | score |
+| DataStructure | 1 | 95.000000 |
+| DataStructure | 2 | 93.500000 |
+| DataStructure | 3 | 94.500000 |
+| ComputerNetworks | 1 | 99.000000 |
+| ComputerNetworks | 2 | 88.500000 |
+| ComputerNetworks | 3 | 92.500000 |
+| C++ | 1 | 66.000000 |
+| C++ | 2 | 89.000000 |
+| C++ | 3 | 89.500000 |
+| Tables |
+| grade |
+| sss |
+| name | id | price |
+| Coco | 1 | 149.000000 |
+| Coco | 2 | 725.000000 |
+| Coco | 3 | 929.000000 |
+| Nono | 4 | 119.000000 |
+| Nono | 5 | 99.900002 |
+| Ss | 6 | 0.000000 |
+| name | id | price |
+| Coco | 1 | 149.000000 |
+| Coco | 2 | 725.000000 |
+| Coco | 3 | 929.000000 |
+| Nono | 4 | 119.000000 |
+| Nono | 5 | 99.500000 |
+| Ss | 6 | 0.000000 |
+failure
+| name | course | id | id |
+| Coco | DataStructure | 1 | 1 |
+| Coco | DataStructure | 2 | 2 |
+| Coco | DataStructure | 3 | 3 |
+| Coco | ComputerNetworks | 1 | 1 |
+| Coco | ComputerNetworks | 2 | 2 |
+| Coco | ComputerNetworks | 3 | 3 |
+| Coco | C++ | 1 | 1 |
+| Coco | C++ | 2 | 2 |
+| Coco | C++ | 3 | 3 |
+failure
+| Tables |
+| grade |
+| sss |
+failure
+failure
+| course | id | cnt |
+| Physics | 1 | 1 |
+| English | 1 | 1 |
+| Math | 1 | 1 |
+| Physics | 2 | 1 |
+| English | 2 | 1 |
+| Math | 2 | 1 |
+| Physics | 3 | 1 |
+| English | 3 | 1 |
+| Math | 3 | 1 |
+| English | 4 | 1 |
+| Math | 4 | 1 |
+| course | id | score |
+failure

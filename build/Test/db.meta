@@ -1,25 +1,29 @@
 Test
 4
-a
-1
-a te 0 4 0 0
+empty_table
+2
+empty_table id 0 4 0 0
+empty_table score 1 4 4 0
 0
 
-b
-1
-b te 0 4 0 0
+ftable
+2
+ftable f 1 4 0 0
+ftable v 0 4 4 0
 0
 
 grade
 3
-grade course 2 20 0 0
-grade id 0 4 20 0
-grade score 1 4 24 0
+grade course 2 32 0 0
+grade id 0 4 32 0
+grade score 1 4 36 0
 0
 
-warehouse
-2
-warehouse w_id 0 4 0 0
-warehouse name 2 8 4 0
+mixed
+4
+mixed i 0 4 0 0
+mixed f 1 4 4 0
+mixed c 2 10 8 0
+mixed val 0 4 18 0
 0
 
