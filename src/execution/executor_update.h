@@ -28,7 +28,7 @@ private:
     TransactionManager *txn_mgr_;
 
 public:
-    UpdateExecutor(SmManager *sm_manager,TransactionManager *txn_mgr,const std::string &tab_name, std::vector<SetClause> set_clauses,
+    UpdateExecutor(SmManager *sm_manager, TransactionManager *txn_mgr, const std::string &tab_name, std::vector<SetClause> set_clauses,
                    std::vector<Condition> conds, std::vector<Rid> rids, Context *context)
     {
         sm_manager_ = sm_manager;
@@ -58,65 +58,105 @@ public:
             {
                 auto col = tab_.get_col(clause.lhs.col_name);
                 auto val = clause.rhs_val;
-                if(clause.flag == true)
+                if (clause.flag == true)
                 {
                     auto right_col = tab_.get_col(clause.rhs.col_name);
                     auto op = clause.op_;
                     switch (op)
                     {
-                        case OP_ADD:
-                            if (right_col->type == TYPE_INT && val.type == TYPE_INT) 
-                                val.set_int(*(int*)(rec->data + right_col->offset) + val.int_val);
-                            else if (right_col->type == TYPE_FLOAT && val.type == TYPE_FLOAT) 
-                                val.set_float(*(float*)(rec->data + right_col->offset) + val.float_val);
-                            else if (right_col->type == TYPE_INT && val.type == TYPE_FLOAT)
-                                val.set_float(*(int*)(rec->data + right_col->offset) + val.float_val);
-                            else if (right_col->type == TYPE_FLOAT && val.type == TYPE_INT) 
-                                val.set_float(*(float*)(rec->data + right_col->offset) + val.int_val);
-                            break;
-                        case OP_SUB:
-                            if (right_col->type == TYPE_INT && val.type == TYPE_INT) 
-                                val.set_int(*(int*)(rec->data + right_col->offset) - val.int_val);
-                            else if (right_col->type == TYPE_FLOAT && val.type == TYPE_FLOAT) 
-                                val.set_float(*(float*)(rec->data + right_col->offset) - val.float_val);
-                            else if (right_col->type == TYPE_INT && val.type == TYPE_FLOAT) 
-                                val.set_float(*(int*)(rec->data + right_col->offset) - val.float_val);
-                            else if (right_col->type == TYPE_FLOAT && val.type == TYPE_INT) 
-                                val.set_float(*(float*)(rec->data + right_col->offset) - val.int_val);
-                            break;
-                        case OP_MUL:
-                            if (right_col->type == TYPE_INT && val.type == TYPE_INT) 
-                                val.set_int(*(int*)(rec->data + right_col->offset) * val.int_val);
-                            else if (right_col->type == TYPE_FLOAT && val.type == TYPE_FLOAT) 
-                                val.set_float(*(float*)(rec->data + right_col->offset) * val.float_val);
-                            else if (right_col->type == TYPE_INT && val.type == TYPE_FLOAT) 
-                                val.set_float(*(int*)(rec->data + right_col->offset) * val.float_val);
-                            else if (right_col->type == TYPE_FLOAT && val.type == TYPE_INT) 
-                                val.set_float(*(float*)(rec->data + right_col->offset) * val.int_val);
-                            break;
-                        case OP_DIV:
-                            if (right_col->type == TYPE_INT && val.type == TYPE_INT) 
-                            {
-                                if (val.int_val == 0) throw DivisionByZeroError();
-                                val.set_int(*(int*)(rec->data + right_col->offset) / val.int_val);
-                            } 
-                            else if (right_col->type == TYPE_FLOAT && val.type == TYPE_FLOAT) 
-                            {
-                                if (val.float_val == 0) throw DivisionByZeroError();
-                                val.set_float(*(float*)(rec->data + right_col->offset) / val.float_val);
-                            } 
-                            else if (right_col->type == TYPE_INT && val.type == TYPE_FLOAT) 
-                            {
-                                if (val.float_val == 0) throw DivisionByZeroError();
-                                val.set_float(*(int*)(rec->data + right_col->offset) / val.float_val);
-                            } 
-                            else if (right_col->type == TYPE_FLOAT && val.type == TYPE_INT) 
-                            {
-                                if (val.int_val == 0) throw DivisionByZeroError();
-                                val.set_float(*(float*)(rec->data + right_col->offset) / val.int_val);
-                            }
-                            break;
+                    case OP_ADD:
+                        if (right_col->type == TYPE_INT && val.type == TYPE_INT)
+                            val.set_int(*(int *)(rec->data + right_col->offset) + val.int_val);
+                        else if (right_col->type == TYPE_FLOAT && val.type == TYPE_FLOAT)
+                            val.set_float(*(float *)(rec->data + right_col->offset) + val.float_val);
+                        else if (right_col->type == TYPE_INT && val.type == TYPE_FLOAT)
+                            val.set_float(*(int *)(rec->data + right_col->offset) + val.float_val);
+                        else if (right_col->type == TYPE_FLOAT && val.type == TYPE_INT)
+                            val.set_float(*(float *)(rec->data + right_col->offset) + val.int_val);
+                        break;
+                    case OP_SUB:
+                        if (right_col->type == TYPE_INT && val.type == TYPE_INT)
+                            val.set_int(*(int *)(rec->data + right_col->offset) - val.int_val);
+                        else if (right_col->type == TYPE_FLOAT && val.type == TYPE_FLOAT)
+                            val.set_float(*(float *)(rec->data + right_col->offset) - val.float_val);
+                        else if (right_col->type == TYPE_INT && val.type == TYPE_FLOAT)
+                            val.set_float(*(int *)(rec->data + right_col->offset) - val.float_val);
+                        else if (right_col->type == TYPE_FLOAT && val.type == TYPE_INT)
+                            val.set_float(*(float *)(rec->data + right_col->offset) - val.int_val);
+                        break;
+                    case OP_MUL:
+                        if (right_col->type == TYPE_INT && val.type == TYPE_INT)
+                            val.set_int(*(int *)(rec->data + right_col->offset) * val.int_val);
+                        else if (right_col->type == TYPE_FLOAT && val.type == TYPE_FLOAT)
+                            val.set_float(*(float *)(rec->data + right_col->offset) * val.float_val);
+                        else if (right_col->type == TYPE_INT && val.type == TYPE_FLOAT)
+                            val.set_float(*(int *)(rec->data + right_col->offset) * val.float_val);
+                        else if (right_col->type == TYPE_FLOAT && val.type == TYPE_INT)
+                            val.set_float(*(float *)(rec->data + right_col->offset) * val.int_val);
+                        break;
+                    case OP_DIV:
+                        if (right_col->type == TYPE_INT && val.type == TYPE_INT)
+                        {
+                            if (val.int_val == 0)
+                                throw DivisionByZeroError();
+                            val.set_int(*(int *)(rec->data + right_col->offset) / val.int_val);
+                        }
+                        else if (right_col->type == TYPE_FLOAT && val.type == TYPE_FLOAT)
+                        {
+                            if (val.float_val == 0)
+                                throw DivisionByZeroError();
+                            val.set_float(*(float *)(rec->data + right_col->offset) / val.float_val);
+                        }
+                        else if (right_col->type == TYPE_INT && val.type == TYPE_FLOAT)
+                        {
+                            if (val.float_val == 0)
+                                throw DivisionByZeroError();
+                            val.set_float(*(int *)(rec->data + right_col->offset) / val.float_val);
+                        }
+                        else if (right_col->type == TYPE_FLOAT && val.type == TYPE_INT)
+                        {
+                            if (val.int_val == 0)
+                                throw DivisionByZeroError();
+                            val.set_float(*(float *)(rec->data + right_col->offset) / val.int_val);
+                        }
+                        break;
                     }
+                    if (col->type != val.type)
+                    {
+                        if (col->type == TYPE_INT && val.type == TYPE_FLOAT)
+                        {
+                            val.int_val = static_cast<int>(val.float_val);
+                            if (val.float_val != val.int_val) // 检查是否有精度损失
+                                throw IncompatibleTypeError(coltype2str(col->type), coltype2str(val.type));
+                        }
+                        else if (col->type == TYPE_FLOAT && val.type == TYPE_INT)
+                            val.float_val = static_cast<float>(val.int_val);
+                        else
+                            throw IncompatibleTypeError(coltype2str(col->type), coltype2str(val.type));
+                    }
+
+                    // 更新记录
+                    if (col->type == TYPE_INT)
+                        *(int *)(rec->data + col->offset) = val.int_val;
+                    else if (col->type == TYPE_FLOAT)
+                        *(float *)(rec->data + col->offset) = val.float_val;
+                    else if (col->type == TYPE_STRING)
+                        memcpy(rec->data + col->offset, val.str_val.c_str(), col->len);
+                    else
+                        throw IncompatibleTypeError(coltype2str(col->type), coltype2str(val.type));
+                }
+                else if (clause.flag2)
+                {
+                    auto right_col = tab_.get_col(clause.rhs.col_name);
+                    if (right_col->type == TYPE_INT && val.type == TYPE_INT)
+                        val.set_int(*(int *)(rec->data + right_col->offset) + val.int_val);
+                    else if (right_col->type == TYPE_FLOAT && val.type == TYPE_FLOAT)
+                        val.set_float(*(float *)(rec->data + right_col->offset) + val.float_val);
+                    else if (right_col->type == TYPE_INT && val.type == TYPE_FLOAT)
+                        val.set_float(*(int *)(rec->data + right_col->offset) + val.float_val);
+                    else if (right_col->type == TYPE_FLOAT && val.type == TYPE_INT)
+                        val.set_float(*(float *)(rec->data + right_col->offset) + val.int_val);
+
                     if (col->type != val.type)
                     {
                         if (col->type == TYPE_INT && val.type == TYPE_FLOAT)
@@ -165,57 +205,57 @@ public:
                     else if (col->type == TYPE_STRING)
                         memcpy(rec->data + col->offset, val.str_val.c_str(), col->len);
                     else
-                        throw IncompatibleTypeError(coltype2str(col->type), coltype2str(val.type));                    
+                        throw IncompatibleTypeError(coltype2str(col->type), coltype2str(val.type));
                 }
             }
-            
+
             auto new_rec = *rec;
 
-            std::cout<<"begin update mvcc"<<std::endl;
+            std::cout << "begin update mvcc" << std::endl;
             // MVCC实现：创建撤销日志并维护版本链
             // 1. 创建撤销日志
             UndoLog undo_log;
             undo_log.is_deleted_ = false;
             undo_log.tab_name_ = tab_name_;
-            if (context_->txn_->get_state() != TransactionState::COMMITTED) 
+            if (context_->txn_->get_state() != TransactionState::COMMITTED)
             {
-                undo_log.ts_ = 1000000000;  // 设置为最大值，表示事务未提交
-            } 
-            else 
+                undo_log.ts_ = 1000000000; // 设置为最大值，表示事务未提交
+            }
+            else
             {
-                undo_log.ts_ = context_->txn_->get_commit_ts();  // 如果已提交则使用提交时间
+                undo_log.ts_ = context_->txn_->get_commit_ts(); // 如果已提交则使用提交时间
             }
             undo_log.tuple_test_ = new RmRecord(new_rec);
             undo_log.modified_fields_.resize(tab_.cols.size(), false);
             undo_log.tuple_.resize(tab_.cols.size());
-            
 
             // 只标记在SET子句中被修改的字段
             for (const auto &clause : set_clauses_)
             {
                 auto col = tab_.get_col(clause.lhs.col_name);
                 // 找到该列在表中的索引位置
-                for (size_t i = 0; i < tab_.cols.size(); ++i) 
+                for (size_t i = 0; i < tab_.cols.size(); ++i)
                 {
-                    if (tab_.cols[i].name == col->name) {
+                    if (tab_.cols[i].name == col->name)
+                    {
                         undo_log.modified_fields_[i] = true;
-                        std::cout<<"原记录第"<<i<<"列发生修改"<<std::endl;
+                        std::cout << "原记录第" << i << "列发生修改" << std::endl;
                         // 保存新值
                         Value val;
                         val.type = col->type;
-                        switch (col->type) 
+                        switch (col->type)
                         {
-                            case TYPE_INT:
-                                val.int_val = *reinterpret_cast<int*>(new_rec.data + col->offset);
-                                std::cout<<"记录第"<<i<<"列新值为"<<val.int_val<<std::endl;
-                                break;
-                            case TYPE_FLOAT:
-                                val.float_val = *reinterpret_cast<float*>(new_rec.data + col->offset);
-                                std::cout<<"记录第"<<i<<"列新值为"<<val.float_val<<std::endl;
-                                break;
-                            case TYPE_STRING:
-                                val.str_val = std::string(new_rec.data + col->offset, col->len);
-                                break;
+                        case TYPE_INT:
+                            val.int_val = *reinterpret_cast<int *>(new_rec.data + col->offset);
+                            std::cout << "记录第" << i << "列新值为" << val.int_val << std::endl;
+                            break;
+                        case TYPE_FLOAT:
+                            val.float_val = *reinterpret_cast<float *>(new_rec.data + col->offset);
+                            std::cout << "记录第" << i << "列新值为" << val.float_val << std::endl;
+                            break;
+                        case TYPE_STRING:
+                            val.str_val = std::string(new_rec.data + col->offset, col->len);
+                            break;
                         }
                         val.raw = std::make_shared<RmRecord>(col->len);
                         memcpy(val.raw->data, new_rec.data + col->offset, col->len);
@@ -224,28 +264,28 @@ public:
                     }
                 }
             }
-                      
+
             // 2. 获取当前记录的旧版本链接
             auto old_version_link = txn_mgr_->GetVersionLink(rid);
-            
+
             // 3. 设置新撤销日志的前一个版本链接
             undo_log.prev_version_ = old_version_link.has_value() ? old_version_link->prev_ : UndoLink{};
-            
+
             // 4.将撤销日志添加到当前事务中
             auto undo_link = context_->txn_->AppendUndoLog(undo_log);
 
             // 5. 更新事务中的撤销日志（添加前一个版本链接信息）
             context_->txn_->ModifyUndoLog(undo_link.prev_log_idx_, undo_log);
-            
+
             // 6. 创建新的版本链接
-            std::cout<<"开始创建新版本链接"<<std::endl;
+            std::cout << "开始创建新版本链接" << std::endl;
             VersionUndoLink new_version_link;
             new_version_link.prev_ = undo_link;
             new_version_link.in_progress_ = false; // 更新操作不是进行中的插入操作
-            
+
             // 7. 更新版本链接信息
             txn_mgr_->UpdateVersionLink(rid, new_version_link);
-           
+
             // 检查索引
             for (auto &index : tab_.indexes)
             {

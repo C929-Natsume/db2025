@@ -378,6 +378,10 @@ setClause:
     {
         $$ = std::make_shared<SetClause>($1, $3);
     }
+    |   colName '=' colName value
+    {
+        $$ = std::make_shared<SetClause>($1, $3, $4);
+    }
     |   colName '=' colName '+' value
     {
         $$ = std::make_shared<SetClause>($1, $3, SV_OP_ADD, $5);
@@ -393,6 +397,15 @@ setClause:
     |   colName '=' colName '/' value
     {
         $$ = std::make_shared<SetClause>($1, $3, SV_OP_DIV, $5);
+    }
+    
+    |   colName '=' value '+' colName
+    {
+        $$ = std::make_shared<SetClause>($1, $5, SV_OP_ADD, $3);
+    }
+    |   colName '=' value '*' colName
+    {
+        $$ = std::make_shared<SetClause>($1, $5, SV_OP_MUL, $3);
     }
     ;
 

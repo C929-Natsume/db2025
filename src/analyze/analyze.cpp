@@ -20,7 +20,7 @@ std::shared_ptr<Query> Analyze::do_analyze(std::shared_ptr<ast::TreeNode> parse)
     std::shared_ptr<Query> query = std::make_shared<Query>();
     if (auto x = std::dynamic_pointer_cast<ast::SelectStmt>(parse))
     {
-        std::cout<<"begin to analyze parse"<<std::endl;
+        std::cout << "begin to analyze parse" << std::endl;
         // 处理表名
         query->tables = std::move(x->tabs);
         /** TODO: 检查表是否存在 */
@@ -32,53 +32,53 @@ std::shared_ptr<Query> Analyze::do_analyze(std::shared_ptr<ast::TreeNode> parse)
             }
         }
         std::vector<ColMeta> all_cols;
-        //记录非聚集列
+        // 记录非聚集列
         std::vector<TabCol> non_aggr_cols;
         get_all_cols(query->tables, all_cols);
         // 处理target list，再target list中添加上表名，例如 a.id
         for (auto &sv_sel_col : x->agg_cols)
         {
-            if(sv_sel_col->type == ast::ALL)
+            if (sv_sel_col->type == ast::ALL)
             {
                 for (auto &col : all_cols)
                 {
                     TabCol sel_col = {.tab_name = col.tab_name, .col_name = col.name};
                     query->cols.push_back(sel_col);
-                    query->new_names.push_back({.has_name = false,.name = ""});
+                    query->new_names.push_back({.has_name = false, .name = ""});
                     non_aggr_cols.push_back(sel_col);
                 }
             }
-            else if(sv_sel_col->type == ast::NONE)
+            else if (sv_sel_col->type == ast::NONE)
             {
                 TabCol sel_col = {.tab_name = sv_sel_col->col->tab_name, .col_name = sv_sel_col->col->col_name};
                 sel_col = check_column(all_cols, sel_col);
                 query->cols.push_back(sel_col);
-                if(sv_sel_col->has_name)
-                    query->new_names.push_back({.has_name = true,.name = sv_sel_col->name});
+                if (sv_sel_col->has_name)
+                    query->new_names.push_back({.has_name = true, .name = sv_sel_col->name});
                 else
-                    query->new_names.push_back({.has_name = false,.name = ""});
+                    query->new_names.push_back({.has_name = false, .name = ""});
                 non_aggr_cols.push_back(sel_col);
             }
-            else if(sv_sel_col->type == ast::COUNT_ALL)
+            else if (sv_sel_col->type == ast::COUNT_ALL)
             {
                 Aggr aggr_col;
                 aggr_col.name = sv_sel_col->name;
                 aggr_col.type = convert_sv_type(sv_sel_col->type);
                 query->cols.push_back({"", aggr_col.name});
-                query->new_names.push_back({.has_name = false,.name = ""});
+                query->new_names.push_back({.has_name = false, .name = ""});
                 query->aggrs.push_back(aggr_col);
             }
             else
             {
                 Aggr aggr_col;
                 aggr_col.name = sv_sel_col->name;
-                std::printf("aggr_col name is %s\n",aggr_col.name);
+                std::printf("aggr_col name is %s\n", aggr_col.name);
                 aggr_col.type = convert_sv_type(sv_sel_col->type);
                 aggr_col.col = {.tab_name = sv_sel_col->col->tab_name, .col_name = sv_sel_col->col->col_name};
-                std::printf("aggr_col.col name is %s\n",aggr_col.col.col_name);
+                std::printf("aggr_col.col name is %s\n", aggr_col.col.col_name);
                 aggr_col.col = check_column(all_cols, aggr_col.col);
-                query->cols.push_back({sv_sel_col->col->tab_name,aggr_col.name});
-                query->new_names.push_back({.has_name = false,.name = ""});
+                query->cols.push_back({sv_sel_col->col->tab_name, aggr_col.name});
+                query->new_names.push_back({.has_name = false, .name = ""});
                 query->aggrs.push_back(aggr_col);
             }
         }
@@ -101,7 +101,7 @@ std::shared_ptr<Query> Analyze::do_analyze(std::shared_ptr<ast::TreeNode> parse)
         //     }
         // }
 
-        for(auto &aggr_cond : x->aggr_conds)
+        for (auto &aggr_cond : x->aggr_conds)
         {
             if (aggr_cond->lhs->type != ast::NONE)
                 throw InternalError("Aggregate function can't be used in WHERE clause");
@@ -110,7 +110,7 @@ std::shared_ptr<Query> Analyze::do_analyze(std::shared_ptr<ast::TreeNode> parse)
         get_clause(x->conds, query->conds);
         check_clause(query->tables, query->conds);
         // 处理group by
-        for(auto& col:x->group_bys_)
+        for (auto &col : x->group_bys_)
         {
             TabCol sel_col = {.tab_name = col->tab_name, .col_name = col->col_name};
             sel_col = check_column(all_cols, sel_col);
@@ -119,38 +119,39 @@ std::shared_ptr<Query> Analyze::do_analyze(std::shared_ptr<ast::TreeNode> parse)
 
         // 健壮性检查
         // 检查列表中是否有出现没有在 GROUP BY 子句中的非聚集列
-        if (!x->group_bys_.empty()) 
+        if (!x->group_bys_.empty())
         {
-            for (auto& col: non_aggr_cols) {
+            for (auto &col : non_aggr_cols)
+            {
                 auto it = std::find(query->group_by_.begin(), query->group_by_.end(), col);
-                if (it == query->group_by_.end()) 
+                if (it == query->group_by_.end())
                     throw Select_GroupByError();
             }
         }
 
         // 处理having_conds
-        for(auto& cond:x->havings)
+        for (auto &cond : x->havings)
         {
-            std::cout<<"begin to analyze having_conds"<<std::endl;
+            std::cout << "begin to analyze having_conds" << std::endl;
             auto lhs = cond->lhs_;
-            if(lhs->type == ast::NONE)
+            if (lhs->type == ast::NONE)
             {
                 TabCol sel_col = {.tab_name = lhs->col->tab_name, .col_name = lhs->col->col_name};
                 Condition cond_;
                 cond_.lhs_col = check_column(all_cols, sel_col);
-                if (std::find(query->group_by_.begin(), query->group_by_.end(), cond_.lhs_col) == query->group_by_.end()) 
-                   throw InternalError("NO_aggregate_column can't be used in HAVING clause");
+                if (std::find(query->group_by_.begin(), query->group_by_.end(), cond_.lhs_col) == query->group_by_.end())
+                    throw InternalError("NO_aggregate_column can't be used in HAVING clause");
                 cond_.op = convert_sv_comp_op(cond->op);
                 cond_.is_rhs_val = true;
                 cond_.rhs_val = convert_sv_value(cond->rhs_);
                 query->conds.push_back(cond_);
             }
-            else if(lhs->type == ast::COUNT_ALL)
+            else if (lhs->type == ast::COUNT_ALL)
             {
                 aggr_conds aggr_cond;
                 Aggr aggr_col;
                 aggr_col.type = convert_sv_type(lhs->type);
-                aggr_cond.lhs= aggr_col;
+                aggr_cond.lhs = aggr_col;
                 aggr_cond.op = convert_sv_comp_op(cond->op);
                 aggr_cond.rhs = convert_sv_value(cond->rhs_);
                 query->having_conds_.push_back(aggr_cond);
@@ -185,11 +186,16 @@ std::shared_ptr<Query> Analyze::do_analyze(std::shared_ptr<ast::TreeNode> parse)
         for (auto &sv_set_clause : x->set_clauses)
         {
             set_clause.lhs = {.tab_name = x->tab_name, .col_name = sv_set_clause->col_name};
-            if(sv_set_clause->flag == true)
+            if (sv_set_clause->flag == true)
             {
                 set_clause.rhs = {.tab_name = x->tab_name, .col_name = sv_set_clause->col_name};
                 set_clause.op_ = convert_sv_op_(sv_set_clause->op_);
                 set_clause.flag = true;
+            }
+            if (sv_set_clause->flag2 == true)
+            {
+                set_clause.rhs = {.tab_name = x->tab_name, .col_name = sv_set_clause->col_name};
+                set_clause.flag2 = true;
             }
             set_clause.rhs_val = convert_sv_value(sv_set_clause->val);
             query->set_clauses.push_back(set_clause);
@@ -200,7 +206,7 @@ std::shared_ptr<Query> Analyze::do_analyze(std::shared_ptr<ast::TreeNode> parse)
         for (auto &set_clause : query->set_clauses)
         {
             set_clause.lhs = check_column(all_cols, set_clause.lhs);
-            if(set_clause.flag == true)
+            if (set_clause.flag == true)
                 set_clause.rhs = check_column(all_cols, set_clause.rhs);
         }
 
@@ -235,7 +241,7 @@ std::shared_ptr<Query> Analyze::do_analyze(std::shared_ptr<ast::TreeNode> parse)
 
 TabCol Analyze::check_column(const std::vector<ColMeta> &all_cols, TabCol target)
 {
-    std::cout<<"check_column"<<std::endl;
+    std::cout << "check_column" << std::endl;
     if (target.tab_name.empty())
     {
         // Table name not specified, infer table name from column name
@@ -269,7 +275,7 @@ TabCol Analyze::check_column(const std::vector<ColMeta> &all_cols, TabCol target
         }
         throw ColumnNotFoundError(target.tab_name + "." + target.col_name);
     }
-    std::cout<<"check_column end"<<std::endl;
+    std::cout << "check_column end" << std::endl;
     return target;
 }
 
@@ -288,7 +294,7 @@ void Analyze::get_clause(const std::vector<std::shared_ptr<ast::BinaryExpr>> &sv
     conds.clear();
     for (auto &expr : sv_conds)
     {
-        if(expr->lhs->type != ast::NONE)
+        if (expr->lhs->type != ast::NONE)
             throw InternalError("AGGR_type can't be used in WHERE clause");
         Condition cond;
         cond.lhs_col = {.tab_name = expr->lhs->col->tab_name, .col_name = expr->lhs->col->col_name};
@@ -388,41 +394,44 @@ CompOp Analyze::convert_sv_comp_op(ast::SvCompOp op)
     return m.at(op);
 }
 
-
-AggrType Analyze::convert_sv_type(ast::AggrType aggr_type) {
-    switch (aggr_type) {
-        case ast::COUNT_col:
-            return AGGR_COUNT_col;
-        case ast::MAX_:
-            return AGGR_MAX;
-        case ast::MIN_:
-            return AGGR_MIN;
-        case ast::SUM_:
-            return AGGR_SUM;
-        case ast::AVG_:
-            return AGGR_AVG;
-        case ast::COUNT_ALL:
-            return AGGR_COUNT_ALL;
-        case ast::NONE:
-            return AGGR_NONE;
-        case ast::ALL:
-            return AGGR_ALL;
-        default:
-            break;
+AggrType Analyze::convert_sv_type(ast::AggrType aggr_type)
+{
+    switch (aggr_type)
+    {
+    case ast::COUNT_col:
+        return AGGR_COUNT_col;
+    case ast::MAX_:
+        return AGGR_MAX;
+    case ast::MIN_:
+        return AGGR_MIN;
+    case ast::SUM_:
+        return AGGR_SUM;
+    case ast::AVG_:
+        return AGGR_AVG;
+    case ast::COUNT_ALL:
+        return AGGR_COUNT_ALL;
+    case ast::NONE:
+        return AGGR_NONE;
+    case ast::ALL:
+        return AGGR_ALL;
+    default:
+        break;
     }
 }
 
-Arithop Analyze::convert_sv_op_(ast::SvArithOp op) {
-    switch (op) {
-        case ast::SV_OP_ADD:
-            return OP_ADD;
-        case ast::SV_OP_DIV:
-            return OP_DIV;
-        case ast::SV_OP_MUL:
-            return OP_MUL;
-        case ast::SV_OP_SUB:
-            return OP_SUB;
-        default:
-            break;
+Arithop Analyze::convert_sv_op_(ast::SvArithOp op)
+{
+    switch (op)
+    {
+    case ast::SV_OP_ADD:
+        return OP_ADD;
+    case ast::SV_OP_DIV:
+        return OP_DIV;
+    case ast::SV_OP_MUL:
+        return OP_MUL;
+    case ast::SV_OP_SUB:
+        return OP_SUB;
+    default:
+        break;
     }
 }
