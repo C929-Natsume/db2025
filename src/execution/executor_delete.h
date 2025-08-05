@@ -48,7 +48,7 @@ public:
         for (auto &rid : rids_)
         { 
             if(Is_Write_Write_Conflict(rid))
-                throw WriteWriteConflictError();              
+                continue;              
 
             auto rec = fh_->get_record(rid, context_);
 

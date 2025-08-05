@@ -50,7 +50,7 @@ public:
         for (auto &rid : rids_)
         {
             if(Is_Write_Write_Conflict(rid))
-                throw WriteWriteConflictError(); 
+                continue; 
             std::unique_ptr<RmRecord> rec = fh_->get_record(rid, context_);
             auto old_rec = *rec;
             if (!rec)
