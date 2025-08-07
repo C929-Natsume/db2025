@@ -27,7 +27,7 @@ private:
     TransactionManager *txn_mgr_;
 
 public:
-    DeleteExecutor(SmManager *sm_manager,TransactionManager *txn_mgr,const std::string &tab_name, std::vector<Condition> conds,
+    DeleteExecutor(SmManager *sm_manager, TransactionManager *txn_mgr, const std::string &tab_name, std::vector<Condition> conds,
                    std::vector<Rid> rids, Context *context)
     {
         sm_manager_ = sm_manager;
@@ -53,43 +53,43 @@ public:
             UndoLog undo_log;
             undo_log.is_deleted_ = true;
             undo_log.tab_name_ = tab_name_;
-            if (context_->txn_->get_state() != TransactionState::COMMITTED) 
+            if (context_->txn_->get_state() != TransactionState::COMMITTED)
             {
-                undo_log.ts_ = 1000000000;  // 设置为最大值，表示事务未提交
-            } 
-            else 
+                undo_log.ts_ = 1000000000; // 设置为最大值，表示事务未提交
+            }
+            else
             {
-                undo_log.ts_ = context_->txn_->get_commit_ts();  // 如果已提交则使用提交时间
+                undo_log.ts_ = context_->txn_->get_commit_ts(); // 如果已提交则使用提交时间
             }
             undo_log.modified_fields_.resize(tab_.cols.size(), true);
             undo_log.tuple_.resize(tab_.cols.size());
 
             // 填充旧记录的值到撤销日志
-            for (size_t i = 0; i < tab_.cols.size(); ++i) 
+            for (size_t i = 0; i < tab_.cols.size(); ++i)
             {
-                auto& col = tab_.cols[i];
+                auto &col = tab_.cols[i];
                 Value val;
                 val.type = col.type;
-                switch (col.type) 
+                switch (col.type)
                 {
-                    case TYPE_INT:
-                        val.int_val = *reinterpret_cast<int*>(rec->data + col.offset);
-                        break;
-                    case TYPE_FLOAT:
-                        val.float_val = *reinterpret_cast<float*>(rec->data + col.offset);
-                        break;
-                    case TYPE_STRING:
-                        val.str_val = std::string(rec->data + col.offset, col.len);
-                        break;
+                case TYPE_INT:
+                    val.int_val = *reinterpret_cast<int *>(rec->data + col.offset);
+                    break;
+                case TYPE_FLOAT:
+                    val.float_val = *reinterpret_cast<float *>(rec->data + col.offset);
+                    break;
+                case TYPE_STRING:
+                    val.str_val = std::string(rec->data + col.offset, col.len);
+                    break;
                 }
                 val.raw = std::make_shared<RmRecord>(col.len);
                 memcpy(val.raw->data, rec->data + col.offset, col.len);
                 undo_log.tuple_[i] = val;
             }
-                      
+
             // 获取当前记录的旧版本链接
             auto old_version_link = txn_mgr_->GetVersionLink(rid);
-            
+
             // 设置新撤销日志的前一个版本链接
             undo_log.prev_version_ = old_version_link.has_value() ? old_version_link->prev_ : UndoLink{};
 
@@ -98,12 +98,12 @@ public:
 
             // 更新事务中的撤销日志（添加前一个版本链接信息）
             context_->txn_->ModifyUndoLog(undo_link.prev_log_idx_, undo_log);
-            
+
             // 创建新的版本链接
             VersionUndoLink new_version_link;
             new_version_link.prev_ = undo_link;
             new_version_link.in_progress_ = false;
-            
+
             // 更新版本链接信息
             txn_mgr_->UpdateVersionLink(rid, new_version_link);
 
@@ -135,6 +135,10 @@ public:
             DeleteLogRecord *delete_log = new DeleteLogRecord(context_->txn_->get_transaction_id(), context_->txn_->get_prev_lsn(), rec_copy, rid, tab_name_);
             context_->log_mgr_->add_log_to_buffer(delete_log);
             context_->txn_->set_prev_lsn(delete_log->lsn_);
+
+            auto page_handle = fh_->fetch_page_handle(rid.page_no);
+            page_handle.page->set_page_lsn(delete_log->lsn_);
+
             delete delete_log;
         }
         return nullptr;

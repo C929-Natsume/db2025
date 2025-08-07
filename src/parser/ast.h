@@ -124,6 +124,10 @@ namespace ast
         ColDef(std::string col_name_, std::shared_ptr<TypeLen> type_len_) : col_name(std::move(col_name_)), type_len(std::move(type_len_)) {}
     };
 
+    struct CreateCheckpoint : public TreeNode
+    {
+    };
+
     struct CreateTable : public TreeNode
     {
         std::string tab_name;

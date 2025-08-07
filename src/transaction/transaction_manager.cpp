@@ -22,7 +22,7 @@ std::unordered_map<txn_id_t, Transaction *> TransactionManager::txn_map = {};
  */
 Transaction *TransactionManager::begin(Transaction *txn, LogManager *log_manager)
 {
-    std::cout<<"开始新事务"<<std::endl;
+    std::cout << "开始新事务" << std::endl;
     // Todo:
     std::scoped_lock lock(latch_);
     // 1. 判断传入事务参数是否为空指针
@@ -35,7 +35,6 @@ Transaction *TransactionManager::begin(Transaction *txn, LogManager *log_manager
     txn->set_start_ts(next_timestamp_++);
 
     txn->set_read_ts(last_commit_ts_.load());
-    
 
     // 将事务添加到运行中的事务水印中
     running_txns_.AddTxn(txn->get_read_ts());
@@ -48,8 +47,8 @@ Transaction *TransactionManager::begin(Transaction *txn, LogManager *log_manager
     txn->set_prev_lsn(begin_log->lsn_);
     delete begin_log;
 
-    std::cout<<"新事务事务id为"<<txn->get_transaction_id()<<std::endl;
-    std::cout<<"事务开始时间戳为"<<txn->get_start_ts()<<std::endl;
+    std::cout << "新事务事务id为" << txn->get_transaction_id() << std::endl;
+    std::cout << "事务开始时间戳为" << txn->get_start_ts() << std::endl;
     // 4. 返回当前事务指针
     return txn;
     // 如果需要支持MVCC请在上述过程中添加代码
@@ -62,12 +61,11 @@ Transaction *TransactionManager::begin(Transaction *txn, LogManager *log_manager
  */
 void TransactionManager::commit(Transaction *txn, LogManager *log_manager)
 {
-    std::cout<<"准备进行事务"<<txn->get_transaction_id()<<"的提交"<<std::endl;
+    std::cout << "准备进行事务" << txn->get_transaction_id() << "的提交" << std::endl;
     // Todo:
     std::scoped_lock lock(latch_);
     if (txn == nullptr)
         return;
-
 
     auto commit_ts = next_timestamp_++;
     txn->set_commit_ts(commit_ts);
@@ -75,20 +73,21 @@ void TransactionManager::commit(Transaction *txn, LogManager *log_manager)
     // 更新最后提交时间戳
     auto expected_last_commit_ts = last_commit_ts_.load();
     // 循环直到成功更新最后提交时间戳
-    while (expected_last_commit_ts < commit_ts && 
+    while (expected_last_commit_ts < commit_ts &&
            !last_commit_ts_.compare_exchange_weak(expected_last_commit_ts, commit_ts))
-        {}
- 
+    {
+    }
+
     // 更新水印中的提交时间戳并移除该事务
     running_txns_.UpdateCommitTs(commit_ts);
     running_txns_.RemoveTxn(txn->get_read_ts());
 
     // MVCC支持：更新该事务所有撤销日志的时间戳为提交时间
-    for (size_t i = 0; i < txn->GetUndoLogNum(); ++i) 
+    for (size_t i = 0; i < txn->GetUndoLogNum(); ++i)
     {
         UndoLog log = txn->GetUndoLog(i);
         // 如果时间戳是最大值，说明是未提交的事务的日志，需要更新为提交时间
-        if (log.ts_ == 1000000000) 
+        if (log.ts_ == 1000000000)
         {
             log.ts_ = commit_ts;
             txn->ModifyUndoLog(i, log);
@@ -124,8 +123,10 @@ void TransactionManager::commit(Transaction *txn, LogManager *log_manager)
 
     // 5. 更新事务状态
     txn->set_state(TransactionState::COMMITTED);
-    
-    std::cout<<"事务"<<txn->get_transaction_id()<<"已提交"<<std::endl;
+
+    std::cout << "事务" << txn->get_transaction_id() << "已提交" << std::endl;
+
+    cv_.notify_all(); // 通知等待的checkpoint线程
 
     return;
     // 如果需要支持MVCC请在上述过程中添加代码
@@ -138,7 +139,7 @@ void TransactionManager::commit(Transaction *txn, LogManager *log_manager)
  */
 void TransactionManager::abort(Transaction *txn, LogManager *log_manager)
 {
-    std::cout<<"准备进行事务"<<txn->get_transaction_id()<<"的回滚"<<std::endl;
+    std::cout << "准备进行事务" << txn->get_transaction_id() << "的回滚" << std::endl;
     // Todo:
     // std::scoped_lock lock(latch_);
     if (txn == nullptr)
@@ -156,51 +157,52 @@ void TransactionManager::abort(Transaction *txn, LogManager *log_manager)
         auto rid = rec->GetRid();
         auto context = std::make_shared<Context>(lock_manager_, log_manager, txn);
         auto tab_meta = sm_manager_->db_.get_table(tab_name);
-                                                                                                        
+
         // 根据具体的写操作类型进行回滚处理
         if (rec->GetWriteType() == WType::INSERT_TUPLE)
         {
             // 恢复mvcc版本信息
-            if(version_info_.find(rid.page_no)==version_info_.end())
+            if (version_info_.find(rid.page_no) == version_info_.end())
             {
-                std::cout<<"发生错误，在回滚时找不到插入的版本信息！"<<std::endl;
+                std::cout << "发生错误，在回滚时找不到插入的版本信息！" << std::endl;
             }
             else
             {
                 auto &page_info = version_info_[rid.page_no]->prev_version_;
-                if(page_info.find(rid.slot_no)==page_info.end())
+                if (page_info.find(rid.slot_no) == page_info.end())
                 {
-                    std::cout<<"发生错误，在回滚时找不到插入的槽位信息！"<<std::endl;
+                    std::cout << "发生错误，在回滚时找不到插入的槽位信息！" << std::endl;
                 }
                 else
                 {
                     auto slot_version_undolink = page_info[rid.slot_no];
                     auto current_link = slot_version_undolink.prev_;
-                    if(!current_link.IsValid()) std::cout<<"恢复插入版本信息时发生错误，当前链表为空！"<<std::endl;
+                    if (!current_link.IsValid())
+                        std::cout << "恢复插入版本信息时发生错误，当前链表为空！" << std::endl;
                     else
                     {
                         auto undo_log_optional = GetUndoLogOptional(current_link);
-                        if(!undo_log_optional.has_value())
-                            std::cout<<"错误！回滚时找不到对应的插入撤销日志！"<<std::endl;
+                        if (!undo_log_optional.has_value())
+                            std::cout << "错误！回滚时找不到对应的插入撤销日志！" << std::endl;
                         else
                         {
                             auto undo_log = *undo_log_optional;
                             auto next_undo_log_optional = GetUndoLogOptional(undo_log.prev_version_);
-                            if(!next_undo_log_optional.has_value())
+                            if (!next_undo_log_optional.has_value())
                             {
                                 page_info.erase(rid.slot_no);
-                                std::cout<<"插入版本信息回滚成功"<<std::endl;
-                                std::cout<<"第"<<rid.page_no<<"页"<<rid.slot_no<<"号slot已无版本信息"<<std::endl;
+                                std::cout << "插入版本信息回滚成功" << std::endl;
+                                std::cout << "第" << rid.page_no << "页" << rid.slot_no << "号slot已无版本信息" << std::endl;
                             }
                             else
                             {
                                 page_info[rid.slot_no] = VersionUndoLink(undo_log.prev_version_);
-                                std::cout<<"插入版本信息回滚成功"<<std::endl;
+                                std::cout << "插入版本信息回滚成功" << std::endl;
                             }
                         }
-                    }    
+                    }
                 }
-            }            
+            }
             auto del_rec = sm_manager_->fhs_.at(tab_name).get()->get_record(rid, context.get());
             // 删除索引
             for (auto &index : tab_meta.indexes)
@@ -215,7 +217,7 @@ void TransactionManager::abort(Transaction *txn, LogManager *log_manager)
                 }
                 ih->delete_entry(key, txn);
             }
-            
+
             // 删除记录
             sm_manager_->fhs_.at(tab_name).get()->delete_record(rid, context.get());
             // 写日志
@@ -229,39 +231,41 @@ void TransactionManager::abort(Transaction *txn, LogManager *log_manager)
             auto insert_rec = rec->GetRecord();
 
             // 恢复mvcc版本信息
-            if(version_info_.find(rid.page_no)==version_info_.end())
+            if (version_info_.find(rid.page_no) == version_info_.end())
             {
-                std::cout<<"发生错误，在回滚时找不到删除的版本信息！"<<std::endl;
+                std::cout << "发生错误，在回滚时找不到删除的版本信息！" << std::endl;
             }
             else
             {
                 auto &page_info = version_info_[rid.page_no]->prev_version_;
-                if(page_info.find(rid.slot_no)==page_info.end())
+                if (page_info.find(rid.slot_no) == page_info.end())
                 {
-                    std::cout<<"发生错误，在回滚时找不到删除的槽位信息！"<<std::endl;
+                    std::cout << "发生错误，在回滚时找不到删除的槽位信息！" << std::endl;
                 }
                 else
                 {
                     auto slot_version_undolink = page_info[rid.slot_no];
                     auto current_link = slot_version_undolink.prev_;
-                    if(!current_link.IsValid()) std::cout<<"恢复删除的版本信息时发生错误，当前链表为空！"<<std::endl;
+                    if (!current_link.IsValid())
+                        std::cout << "恢复删除的版本信息时发生错误，当前链表为空！" << std::endl;
                     else
                     {
                         auto undo_log_optional = GetUndoLogOptional(current_link);
-                        if(!undo_log_optional.has_value())
-                            std::cout<<"错误！回滚时找不到对应的删除撤销日志！"<<std::endl;
+                        if (!undo_log_optional.has_value())
+                            std::cout << "错误！回滚时找不到对应的删除撤销日志！" << std::endl;
                         else
                         {
                             auto undo_log = *undo_log_optional;
-                            if(undo_log.is_deleted_==true)
+                            if (undo_log.is_deleted_ == true)
                             {
                                 page_info[rid.slot_no] = VersionUndoLink(undo_log.prev_version_);
-                                std::cout<<"删除版本信息回滚成功"<<std::endl;
-                                std::cout<<"现在第"<<rid.page_no<<"页的"<<rid.slot_no<<"号slot的undo_log属于事务"<<page_info[rid.slot_no].prev_.prev_txn_<<"的第"<<page_info[rid.slot_no].prev_.prev_log_idx_<<"条日志"<<std::endl;
+                                std::cout << "删除版本信息回滚成功" << std::endl;
+                                std::cout << "现在第" << rid.page_no << "页的" << rid.slot_no << "号slot的undo_log属于事务" << page_info[rid.slot_no].prev_.prev_txn_ << "的第" << page_info[rid.slot_no].prev_.prev_log_idx_ << "条日志" << std::endl;
                             }
-                            else std::cout<<"恢复版本信息时发生错误，当前版本应当为删除操作。"<<std::endl;
+                            else
+                                std::cout << "恢复版本信息时发生错误，当前版本应当为删除操作。" << std::endl;
                         }
-                    }    
+                    }
                 }
             }
             // 恢复记录
@@ -306,45 +310,46 @@ void TransactionManager::abort(Transaction *txn, LogManager *log_manager)
         else if (rec->GetWriteType() == WType::UPDATE_TUPLE)
         {
             // 恢复mvcc版本信息
-            if(version_info_.find(rid.page_no)==version_info_.end())
+            if (version_info_.find(rid.page_no) == version_info_.end())
             {
-                std::cout<<"发生错误，在回滚时找不到更改前的版本信息！"<<std::endl;
+                std::cout << "发生错误，在回滚时找不到更改前的版本信息！" << std::endl;
             }
             else
             {
                 auto &page_info = version_info_[rid.page_no]->prev_version_;
-                if(page_info.find(rid.slot_no)==page_info.end())
+                if (page_info.find(rid.slot_no) == page_info.end())
                 {
-                    std::cout<<"发生错误，在回滚时找不到更改前的槽位信息！"<<std::endl;
+                    std::cout << "发生错误，在回滚时找不到更改前的槽位信息！" << std::endl;
                 }
                 else
                 {
                     auto slot_version_undolink = page_info[rid.slot_no];
                     auto current_link = slot_version_undolink.prev_;
-                    if(!current_link.IsValid()) std::cout<<"恢复更新版本信息时发生错误，当前链表为空！"<<std::endl;
+                    if (!current_link.IsValid())
+                        std::cout << "恢复更新版本信息时发生错误，当前链表为空！" << std::endl;
                     else
                     {
                         auto undo_log_optional = GetUndoLogOptional(current_link);
-                        if(!undo_log_optional.has_value())
-                            std::cout<<"错误！回滚时找不到对应的更新撤销日志！"<<std::endl;
+                        if (!undo_log_optional.has_value())
+                            std::cout << "错误！回滚时找不到对应的更新撤销日志！" << std::endl;
                         else
                         {
                             auto undo_log = *undo_log_optional;
                             auto next_undo_log_optional = GetUndoLogOptional(undo_log.prev_version_);
-                            if(!next_undo_log_optional.has_value())
+                            if (!next_undo_log_optional.has_value())
                             {
-                                std::cout<<"错误！更新前版本信息丢失"<<std::endl;
+                                std::cout << "错误！更新前版本信息丢失" << std::endl;
                             }
                             else
                             {
                                 page_info[rid.slot_no] = VersionUndoLink(undo_log.prev_version_);
-                                std::cout<<"更新版本信息回滚成功"<<std::endl;
-                                std::cout<<"现在第"<<rid.page_no<<"页的"<<rid.slot_no<<"号slot的undo_log属于事务"<<page_info[rid.slot_no].prev_.prev_txn_<<"的第"<<page_info[rid.slot_no].prev_.prev_log_idx_<<"条日志"<<std::endl;
+                                std::cout << "更新版本信息回滚成功" << std::endl;
+                                std::cout << "现在第" << rid.page_no << "页的" << rid.slot_no << "号slot的undo_log属于事务" << page_info[rid.slot_no].prev_.prev_txn_ << "的第" << page_info[rid.slot_no].prev_.prev_log_idx_ << "条日志" << std::endl;
                             }
                         }
-                    }    
+                    }
                 }
-            }                    
+            }
             auto old_rec = rec->GetRecord();
             auto new_rec = sm_manager_->fhs_.at(tab_name).get()->get_record(rid, context.get());
             // 复原索引
@@ -429,19 +434,20 @@ void TransactionManager::abort(Transaction *txn, LogManager *log_manager)
     txn->set_state(TransactionState::ABORTED);
 
     // 如果需要支持MVCC请在上述过程中添加代码
+    cv_.notify_all(); // 通知等待的checkpoint线程
 }
 
-
-timestamp_t TransactionManager::GetWatermark() {
+timestamp_t TransactionManager::GetWatermark()
+{
     return running_txns_.GetWatermark();
 }
 
 bool TransactionManager::UpdateUndoLink(Rid rid, std::optional<UndoLink> prev_link,
-                        std::function<bool(std::optional<UndoLink>)> &&check) 
+                                        std::function<bool(std::optional<UndoLink>)> &&check)
 {
     // 获取页面版本信息
     std::unique_lock<std::shared_mutex> version_lock(version_info_mutex_);
-    if (version_info_.find(rid.page_no) == version_info_.end()) 
+    if (version_info_.find(rid.page_no) == version_info_.end())
         version_info_[rid.page_no] = std::make_shared<PageVersionInfo>();
     auto page_version_info = version_info_[rid.page_no];
 
@@ -449,41 +455,40 @@ bool TransactionManager::UpdateUndoLink(Rid rid, std::optional<UndoLink> prev_li
 
     // 更新特定槽位的版本链接
     std::unique_lock<std::shared_mutex> page_lock(page_version_info->mutex_);
-    
+
     // 如果提供了检查函数，则先检查
-    if (check) 
+    if (check)
     {
         std::optional<UndoLink> current_link;
         auto it = page_version_info->prev_version_.find(rid.slot_no);
-        if (it != page_version_info->prev_version_.end()) 
+        if (it != page_version_info->prev_version_.end())
             current_link = it->second.prev_;
-        
-        if (!check(current_link)) 
+
+        if (!check(current_link))
             return false;
     }
-    
+
     // 更新链接
-    if (prev_link.has_value()) 
+    if (prev_link.has_value())
         page_version_info->prev_version_[rid.slot_no] = VersionUndoLink{*prev_link};
-    else 
+    else
         page_version_info->prev_version_.erase(rid.slot_no);
-    
+
     return true;
 }
-
 
 /**
  * @brief 更新一个版本链接
  */
 bool TransactionManager::UpdateVersionLink(Rid rid, std::optional<VersionUndoLink> prev_version,
-                           std::function<bool(std::optional<VersionUndoLink>)> &&check) 
+                                           std::function<bool(std::optional<VersionUndoLink>)> &&check)
 {
     // 获取页面版本信息
-    std::cout<<"开始为第"<<rid.page_no<<"页第"<<rid.slot_no<<"槽位更新版本信息"<<std::endl;
+    std::cout << "开始为第" << rid.page_no << "页第" << rid.slot_no << "槽位更新版本信息" << std::endl;
     std::unique_lock<std::shared_mutex> version_lock(version_info_mutex_);
-    if (version_info_.find(rid.page_no) == version_info_.end()) 
+    if (version_info_.find(rid.page_no) == version_info_.end())
     {
-        std::cout<<"创建第"<<rid.page_no<<"页的版本信息"<<std::endl;
+        std::cout << "创建第" << rid.page_no << "页的版本信息" << std::endl;
         version_info_[rid.page_no] = std::make_shared<PageVersionInfo>();
     }
     auto page_version_info = version_info_[rid.page_no];
@@ -492,45 +497,44 @@ bool TransactionManager::UpdateVersionLink(Rid rid, std::optional<VersionUndoLin
 
     // 更新特定槽位的版本链接
     std::unique_lock<std::shared_mutex> page_lock(page_version_info->mutex_);
-    
+
     // 如果提供了检查函数，则先检查
-    if (check) 
+    if (check)
     {
         std::optional<VersionUndoLink> current_link;
         auto it = page_version_info->prev_version_.find(rid.slot_no);
-        if (it != page_version_info->prev_version_.end()) 
+        if (it != page_version_info->prev_version_.end())
             current_link = it->second;
-        
-        if (!check(current_link)) 
+
+        if (!check(current_link))
             return false;
     }
-    
+
     // 更新链接
     if (prev_version.has_value())
     {
-        std::cout<<"上个版本存在值，更新版本链"<<std::endl;
-        std::cout<<"为第"<<rid.page_no<<"页第"<<rid.slot_no<<"槽位更新版本信息"<<std::endl;
+        std::cout << "上个版本存在值，更新版本链" << std::endl;
+        std::cout << "为第" << rid.page_no << "页第" << rid.slot_no << "槽位更新版本信息" << std::endl;
         page_version_info->prev_version_[rid.slot_no] = *prev_version;
-    } 
+    }
     else
     {
-        std::cout<<"上个版本不存在值，删除版本链"<<std::endl;
+        std::cout << "上个版本不存在值，删除版本链" << std::endl;
         page_version_info->prev_version_.erase(rid.slot_no);
     }
 
-    
     return true;
 }
 
 /**
  * @brief 获取表堆元组的第一个撤销日志链接
  */
-std::optional<UndoLink> TransactionManager::GetUndoLink(Rid rid) 
+std::optional<UndoLink> TransactionManager::GetUndoLink(Rid rid)
 {
     // 获取页面版本信息
     std::shared_lock<std::shared_mutex> version_lock(version_info_mutex_);
     auto version_info_it = version_info_.find(rid.page_no);
-    if (version_info_it == version_info_.end()) 
+    if (version_info_it == version_info_.end())
         return std::nullopt;
 
     auto page_version_info = version_info_it->second;
@@ -539,25 +543,24 @@ std::optional<UndoLink> TransactionManager::GetUndoLink(Rid rid)
     // 获取特定槽位的版本链接
     std::shared_lock<std::shared_mutex> page_lock(page_version_info->mutex_);
     auto it = page_version_info->prev_version_.find(rid.slot_no);
-    if (it == page_version_info->prev_version_.end()) 
+    if (it == page_version_info->prev_version_.end())
         return std::nullopt;
-    
+
     return it->second.prev_;
 }
-
 
 /**
  * @brief 获取表堆元组的第一个版本链接
  */
-std::optional<VersionUndoLink> TransactionManager::GetVersionLink(Rid rid) 
+std::optional<VersionUndoLink> TransactionManager::GetVersionLink(Rid rid)
 {
     // 获取页面版本信息
-    std::cout<<"开始寻找第"<<rid.page_no<<"页"<<"第"<<rid.slot_no<<"槽位的版本信息"<<std::endl;
+    std::cout << "开始寻找第" << rid.page_no << "页" << "第" << rid.slot_no << "槽位的版本信息" << std::endl;
     std::shared_lock<std::shared_mutex> version_lock(version_info_mutex_);
     auto version_info_it = version_info_.find(rid.page_no);
-    if (version_info_it == version_info_.end()) 
+    if (version_info_it == version_info_.end())
     {
-        std::cout<<"未找到该页的版本信息"<<std::endl;
+        std::cout << "未找到该页的版本信息" << std::endl;
         return std::nullopt;
     }
 
@@ -569,32 +572,31 @@ std::optional<VersionUndoLink> TransactionManager::GetVersionLink(Rid rid)
     auto it = page_version_info->prev_version_.find(rid.slot_no);
     if (it == page_version_info->prev_version_.end())
     {
-        std::cout<<"未找到该槽位的版本信息"<<std::endl;
+        std::cout << "未找到该槽位的版本信息" << std::endl;
         return std::nullopt;
-    } 
-    std::cout<<"旧版本链接获取成功"<<std::endl;
+    }
+    std::cout << "旧版本链接获取成功" << std::endl;
     return it->second;
 }
-
 
 /**
  * @brief 访问事务撤销日志缓冲区并获取撤销日志。如果事务不存在，返回 nullopt。
  */
-std::optional<UndoLog> TransactionManager::GetUndoLogOptional(UndoLink link) 
+std::optional<UndoLog> TransactionManager::GetUndoLogOptional(UndoLink link)
 {
-    if (link.prev_txn_ == INVALID_TXN_ID) 
+    if (link.prev_txn_ == INVALID_TXN_ID)
         return std::nullopt;
 
     // 获取事务
     std::unique_lock<std::mutex> lock(latch_);
     auto txn_it = txn_map.find(link.prev_txn_);
-    if (txn_it == txn_map.end()) 
+    if (txn_it == txn_map.end())
         return std::nullopt;
     lock.unlock();
 
     // 获取撤销日志
     auto txn = txn_it->second;
-    if (link.prev_log_idx_ >= static_cast<int>(txn->GetUndoLogNum())) 
+    if (link.prev_log_idx_ >= static_cast<int>(txn->GetUndoLogNum()))
         throw LogIndexOutOfBoundError();
 
     return txn->GetUndoLog(link.prev_log_idx_);
@@ -603,21 +605,21 @@ std::optional<UndoLog> TransactionManager::GetUndoLogOptional(UndoLink link)
 /**
  * @brief 访问事务撤销日志缓冲区并获取撤销日志
  */
-UndoLog TransactionManager::GetUndoLog(UndoLink link) 
+UndoLog TransactionManager::GetUndoLog(UndoLink link)
 {
-    if (link.prev_txn_ == INVALID_TXN_ID) 
+    if (link.prev_txn_ == INVALID_TXN_ID)
         throw UndoLinkNotFoundError();
 
     // 获取事务
     std::unique_lock<std::mutex> lock(latch_);
     auto txn_it = txn_map.find(link.prev_txn_);
-    if (txn_it == txn_map.end()) 
+    if (txn_it == txn_map.end())
         throw UndoLinkNotFoundError();
     lock.unlock();
 
     // 获取撤销日志
     auto txn = txn_it->second;
-    if (link.prev_log_idx_ >= static_cast<int>(txn->GetUndoLogNum())) 
+    if (link.prev_log_idx_ >= static_cast<int>(txn->GetUndoLogNum()))
         throw LogIndexOutOfBoundError();
 
     return txn->GetUndoLog(link.prev_log_idx_);
@@ -628,68 +630,68 @@ UndoLog TransactionManager::GetUndoLog(UndoLink link)
  */
 void TransactionManager::GarbageCollection(LogManager *log_manager)
 {
-    std::cout<<"开始垃圾回收"<<std::endl;
+    std::cout << "开始垃圾回收" << std::endl;
     // 获取当前最低读时间戳（水印）
     timestamp_t watermark = GetWatermark();
-    std::cout<<"当前水印为"<<watermark<<std::endl;
-    
+    std::cout << "当前水印为" << watermark << std::endl;
+
     // 遍历所有页面的版本信息
     std::unique_lock<std::shared_mutex> version_lock(version_info_mutex_);
 
     // std::cout<<"check"<<std::endl;
-    for (auto page_it = version_info_.begin(); page_it != version_info_.end();) 
+    for (auto page_it = version_info_.begin(); page_it != version_info_.end();)
     {
-        std::cout<<"开始遍历版本信息"<<std::endl;
+        std::cout << "开始遍历版本信息" << std::endl;
         auto page_version_info = page_it->second;
-        
+
         // 锁定当前页面的版本信息
         std::unique_lock<std::shared_mutex> page_lock(page_version_info->mutex_);
         // std::cout<<"check"<<std::endl;
         // 遍历该页面的所有槽位版本信息
-        for (auto slot_it = page_version_info->prev_version_.begin(); 
-            slot_it != page_version_info->prev_version_.end();) 
+        for (auto slot_it = page_version_info->prev_version_.begin();
+             slot_it != page_version_info->prev_version_.end();)
         {
             // std::cout<<"开始遍历槽位版本信息"<<std::endl;
             auto version_link = slot_it->second;
             auto current_link = version_link.prev_;
             // 检查该版本链路是否可以被清理
             bool can_remove = false;
-            
+
             // 如果链接无效，可以直接移除
-            if (!current_link.IsValid()) 
+            if (!current_link.IsValid())
             {
-                slot_it=page_version_info->prev_version_.erase(slot_it);
+                slot_it = page_version_info->prev_version_.erase(slot_it);
                 continue;
             }
-            else 
+            else
             {
                 // std::cout<<"开始检查版本链接"<<std::endl;
                 // 检查链接指向的事务是否仍然存在
-                //std::unique_lock<std::mutex> txn_lock(latch_);
-                //std::cout<<"开始锁定事务"<<std::endl;
-                std::cout<<"当前访问的是第"<<page_it->first<<"页"<<slot_it->first<<"号槽位的版本信息"<<std::endl;
-                std::cout<<"当前版本所属事务ID为"<<current_link.prev_txn_<<std::endl;
-                std::cout<<"当前版本处于事务的第"<<current_link.prev_log_idx_<<"个undo log"<<std::endl;
+                // std::unique_lock<std::mutex> txn_lock(latch_);
+                // std::cout<<"开始锁定事务"<<std::endl;
+                std::cout << "当前访问的是第" << page_it->first << "页" << slot_it->first << "号槽位的版本信息" << std::endl;
+                std::cout << "当前版本所属事务ID为" << current_link.prev_txn_ << std::endl;
+                std::cout << "当前版本处于事务的第" << current_link.prev_log_idx_ << "个undo log" << std::endl;
                 auto undo_log_optional = GetUndoLogOptional(current_link);
-                //std::cout<<"check"<<std::endl;
-                //std::cout<<"开始检查事务"<<std::endl;
-                if(!undo_log_optional.has_value())
+                // std::cout<<"check"<<std::endl;
+                // std::cout<<"开始检查事务"<<std::endl;
+                if (!undo_log_optional.has_value())
                 {
-                    std::cout<<"错误！当前版本信息已丢失"<<std::endl;
+                    std::cout << "错误！当前版本信息已丢失" << std::endl;
                     can_remove = true;
                 }
                 else
                 {
                     auto undo_log = *undo_log_optional;
-                    if(!undo_log.prev_version_.IsValid())
+                    if (!undo_log.prev_version_.IsValid())
                     {
-                        std::cout<<"该槽位不存在先前版本"<<std::endl;
+                        std::cout << "该槽位不存在先前版本" << std::endl;
                         slot_it++;
                         continue;
                     }
-                    if(undo_log.is_deleted_)
+                    if (undo_log.is_deleted_)
                     {
-                        std::cout<<"当前槽位版本已被删除，准备删除元组物理信息"<<std::endl;
+                        std::cout << "当前槽位版本已被删除，准备删除元组物理信息" << std::endl;
                         Rid rid;
                         rid.page_no = page_it->first;
                         rid.slot_no = slot_it->first;
@@ -700,11 +702,11 @@ void TransactionManager::GarbageCollection(LogManager *log_manager)
                         continue;
                     }
                     auto next_link = undo_log.prev_version_;
-                    std::cout<<"上一个版本链路为"<<next_link.prev_txn_<<"事务的第"<<next_link.prev_log_idx_<<"个undo log"<<std::endl;
+                    std::cout << "上一个版本链路为" << next_link.prev_txn_ << "事务的第" << next_link.prev_log_idx_ << "个undo log" << std::endl;
                     auto next_undo_log_optional = GetUndoLogOptional(next_link);
-                    if(!next_undo_log_optional.has_value())
+                    if (!next_undo_log_optional.has_value())
                     {
-                        std::cout<<"错误！上一个版本信息已丢失"<<std::endl;
+                        std::cout << "错误！上一个版本信息已丢失" << std::endl;
                         undo_log.prev_version_ = UndoLink();
                         auto txn_it = txn_map.find(current_link.prev_txn_);
                         auto txn = txn_it->second;
@@ -713,40 +715,40 @@ void TransactionManager::GarbageCollection(LogManager *log_manager)
                         continue;
                     }
                     auto next_undo_log = *next_undo_log_optional;
-                    if(next_undo_log.ts_ <= watermark)
+                    if (next_undo_log.ts_ <= watermark)
                     {
-                        std::cout<<"上一个在"<<next_undo_log.ts_<<"时刻提交的版本链路已被清除"<<std::endl;
+                        std::cout << "上一个在" << next_undo_log.ts_ << "时刻提交的版本链路已被清除" << std::endl;
                         undo_log.prev_version_ = UndoLink();
                         auto txn_it = txn_map.find(current_link.prev_txn_);
                         auto txn = txn_it->second;
                         txn->ModifyUndoLog(current_link.prev_log_idx_, undo_log);
                     }
                 }
-                //txn_lock.unlock();
+                // txn_lock.unlock();
             }
-            
+
             // 根据判断结果决定是否移除该版本链接
-            if (can_remove) 
-                slot_it=page_version_info->prev_version_.erase(slot_it);
-            else 
+            if (can_remove)
+                slot_it = page_version_info->prev_version_.erase(slot_it);
+            else
                 slot_it++;
         }
-        //std::cout<<"槽位信息遍历结束"<<std::endl;
-        // 如果页面没有任何版本信息了，可以移除该页面条目
-        if (page_version_info->prev_version_.empty()) 
+        // std::cout<<"槽位信息遍历结束"<<std::endl;
+        //  如果页面没有任何版本信息了，可以移除该页面条目
+        if (page_version_info->prev_version_.empty())
             page_it = version_info_.erase(page_it);
-        else 
+        else
             page_it++;
     }
 
     // 释放所有已提交事务的undo logs内存
     // std::unique_lock<std::mutex> txn_map_lock(latch_);
-    // for (auto &txn_pair : txn_map) 
+    // for (auto &txn_pair : txn_map)
     // {
     //     std::cout<<"开始释放undo_logs内存"<<std::endl;
     //     auto *txn = txn_pair.second;
     //     // 只有当事务已提交且其提交时间早于水印时，才能释放其undo logs内存
-    //     if (txn->get_state() == TransactionState::COMMITTED && txn->get_commit_ts() <= watermark) 
+    //     if (txn->get_state() == TransactionState::COMMITTED && txn->get_commit_ts() <= watermark)
     //     {
     //         // 释放undo logs内存
     //         {
@@ -760,3 +762,19 @@ void TransactionManager::GarbageCollection(LogManager *log_manager)
     // txn_map_lock.unlock();
 }
 
+void TransactionManager::checkpoint(Context *context, SmManager *sm_manager)
+{
+    std::scoped_lock lock(latch_);
+    this->commit(context->txn_, context->log_mgr_);
+    // 等待现有事务完成
+    std::mutex mtx;
+    std::unique_lock<std::mutex> lck(mtx);
+    cv_.wait(lck, [&]()
+             { return std::all_of(txn_map.begin(), txn_map.end(), [&](const auto &pair)
+                                  { return pair.second->get_state() == TransactionState::COMMITTED || pair.second->get_state() == TransactionState::ABORTED; }); });
+    // 刷新磁盘
+    sm_manager->flush_all_pages();
+    // 添加日志
+    CheckpointLogRecord *log_record;
+    context->log_mgr_->add_checkpoint_log(log_record);
+}

@@ -52,9 +52,9 @@ void BufferPoolManager::update_page(Page *page, PageId new_page_id, frame_id_t n
     }
     // 2 更新page table
     page_table_.erase(page->get_page_id());
-    std::cout<<"page id.fd: "<<page->get_page_id().fd<<"page id.page_no "<<page->get_page_id().page_no<<"被从缓冲区移除"<<std::endl;
+    std::cout << "page id.fd: " << page->get_page_id().fd << "page id.page_no " << page->get_page_id().page_no << "被从缓冲区移除" << std::endl;
     page_table_[new_page_id] = new_frame_id;
-    std::cout<<"page id.fd: "<<new_page_id.fd<<"page id.page_no "<<new_page_id.page_no<<"被加入缓冲区"<<"对应帧号为:"<<new_frame_id<<std::endl;
+    std::cout << "page id.fd: " << new_page_id.fd << "page id.page_no " << new_page_id.page_no << "被加入缓冲区" << "对应帧号为:" << new_frame_id << std::endl;
     // 3 重置page的data，更新page id
     page->reset_memory();
     page->id_ = new_page_id;
@@ -76,71 +76,78 @@ Page *BufferPoolManager::fetch_page(PageId page_id)
     std::scoped_lock lock{latch_};
 
     Page *targetPage = nullptr;
-    //Todo:
-    // 1.     从page_table_中搜寻目标页
-    // 1.1    若目标页有被page_table_记录，则将其所在frame固定(pin)，并返回目标页。
-    if(page_table_.count(page_id) > 0){
+    // Todo:
+    //  1.     从page_table_中搜寻目标页
+    //  1.1    若目标页有被page_table_记录，则将其所在frame固定(pin)，并返回目标页。
+    if (page_table_.count(page_id) > 0)
+    {
         frame_id_t fid = page_table_[page_id];
         replacer_->pin(fid);
 
-        //返回目标页
+        // 返回目标页
         targetPage = &(pages_[fid]);
         targetPage->pin_count_++;
-        std::cout<<"pageid.fd"<<page_id.fd<<"page_id.page_no"<<page_id.page_no<<"pincount加一,当前pincount为"<<targetPage->pin_count_<<std::endl;
+        std::cout << "pageid.fd" << page_id.fd << "page_id.page_no" << page_id.page_no << "pincount加一,当前pincount为" << targetPage->pin_count_ << std::endl;
 
         return targetPage;
     }
     // 1.2    否则，尝试调用find_victim_page获得一个可用的frame，若失败则返回nullptr
-    else{
-        //为了防止并发冲突，将find_victim_page展开
+    else
+    {
+        // 为了防止并发冲突，将find_victim_page展开
         frame_id_t fid(INVALID_FRAME_ID);
         bool found = false;
         // 1 使用BufferPoolManager::free_list_判断缓冲池是否已满需要淘汰页面
         // 1.1 未满获得frame
         bool is_empty = free_list_.empty();
-        if(is_empty == false){
+        if (is_empty == false)
+        {
             fid = free_list_.front();
             free_list_.pop_front();
             Page *p = &pages_[fid];
             found = true;
         }
-        else{
+        else
+        {
             // 1.2 已满使用lru_replacer中的方法选择淘汰页面
             found = replacer_->victim(&fid);
         }
-        if(found == false){
+        if (found == false)
+        {
             return nullptr;
         }
         targetPage = &(pages_[fid]);
 
         // 2.调用updata_page修改页面信息，并在旧页面脏的情况下将其写回磁盘
-        //原本此处调用update_page()函数，但调用需要临时解锁操作，会带来并发冲突问题，因此将update_page()剥离出来
+        // 原本此处调用update_page()函数，但调用需要临时解锁操作，会带来并发冲突问题，因此将update_page()剥离出来
         // 2.1 如果是脏页，写回磁盘，并且把dirty置为false
-        if(targetPage->is_dirty()){
-            //原本此处调用flush_page()函数，但调用需要临时解锁操作，会带来并发冲突问题
-            //为了解决此问题，将flush_page()函数展开
+        if (targetPage->is_dirty())
+        {
+            // 原本此处调用flush_page()函数，但调用需要临时解锁操作，会带来并发冲突问题
+            // 为了解决此问题，将flush_page()函数展开
             PageId old_page_id = targetPage->get_page_id();
-            if(page_table_.count(old_page_id) > 0){
+            if (page_table_.count(old_page_id) > 0)
+            {
                 frame_id_t fid = page_table_[old_page_id];
-                disk_manager_->write_page(old_page_id.fd, old_page_id.page_no, targetPage->data_,PAGE_SIZE);   
+                disk_manager_->write_page(old_page_id.fd, old_page_id.page_no, targetPage->data_, PAGE_SIZE);
             }
             targetPage->is_dirty_ = false;
         }
         // 2.2 更新page table
         page_table_.erase(targetPage->get_page_id());
-        std::cout<<"page id.fd: "<<targetPage->get_page_id().fd<<"page id.page_no "<<targetPage->get_page_id().page_no<<"被从缓冲区移除"<<std::endl;
-        page_table_.insert(std::make_pair(page_id,fid));
-         std::cout<<"page id.fd: "<<page_id.fd<<"page id.page_no "<<page_id.page_no<<"被加入缓冲区"<<"对应帧号为:"<<fid<<std::endl;
+        std::cout << "page id.fd: " << targetPage->get_page_id().fd << "page id.page_no " << targetPage->get_page_id().page_no << "被从缓冲区移除" << std::endl;
+        page_table_.insert(std::make_pair(page_id, fid));
+        std::cout << "page id.fd: " << page_id.fd << "page id.page_no " << page_id.page_no << "被加入缓冲区" << "对应帧号为:" << fid << std::endl;
         // 2.3 重置page的data，更新page id
         targetPage->reset_memory();
         targetPage->id_ = page_id;
-        
+
         // 3.调用disk_manager_的read_page读取目标页到frame
         disk_manager_->read_page(page_id.fd, page_id.page_no, targetPage->data_, PAGE_SIZE);
         // 4.固定目标页，更新pin_count_
         replacer_->pin(fid);
-        targetPage->pin_count_ ++;
-        std::cout<<"pageid.fd"<<page_id.fd<<"page_id.page_no"<<page_id.page_no<<"pincount加一,当前pincount为"<<targetPage->pin_count_<<std::endl;
+        targetPage->pin_count_++;
+        std::cout << "pageid.fd" << page_id.fd << "page_id.page_no" << page_id.page_no << "pincount加一,当前pincount为" << targetPage->pin_count_ << std::endl;
         // 5.返回目标页
         return targetPage;
     }
@@ -160,20 +167,23 @@ bool BufferPoolManager::unpin_page(PageId page_id, bool is_dirty)
     std::scoped_lock lock(latch_);
     // 1. 尝试在page_table_中搜寻page_id对应的页P
     // 1.1 P在页表中不存在 return false
-    if(page_table_.find(page_id) == page_table_.end()) return false;
-    
+    if (page_table_.find(page_id) == page_table_.end())
+        return false;
+
     // 1.2 P在页表中存在，获取其pin_count_
     frame_id_t fid = page_table_[page_id];
-    Page *targetPage = &(pages_[fid]);  
+    Page *targetPage = &(pages_[fid]);
     // 2.1 若pin_count_已经等于0，则返回false
-    if(targetPage->pin_count_ <= 0) return false;
+    if (targetPage->pin_count_ <= 0)
+        return false;
     // 2.2 若pin_count_大于0，则pin_count_自减一
-    if(!--targetPage->pin_count_)
+    if (!--targetPage->pin_count_)
         // 2.2.1 若自减后等于0，则调用replacer_的Unpin
         replacer_->unpin(fid);
-    std::cout<<"pageid.fd"<<page_id.fd<<"page_id.page_no"<<page_id.page_no<<"pincount减一,当前pincount为"<<targetPage->pin_count_<<std::endl;
+    std::cout << "pageid.fd" << page_id.fd << "page_id.page_no" << page_id.page_no << "pincount减一,当前pincount为" << targetPage->pin_count_ << std::endl;
     // 3 根据参数is_dirty，更改P的is_dirty_
-    if(is_dirty) targetPage->is_dirty_=true;
+    if (is_dirty)
+        targetPage->is_dirty_ = true;
 
     return true;
 }
@@ -220,46 +230,50 @@ Page *BufferPoolManager::new_page(PageId *page_id)
     // 1.   获得一个可用的frame，若无法获得则返回nullptr
     frame_id_t *frame_id = new frame_id_t(INVALID_FRAME_ID);
     bool found = false;
-    //为了防止并发冲突，将find_victim_page展开
-    // 1.1 使用BufferPoolManager::free_list_判断缓冲池是否已满需要淘汰页面
-    // 1.2 未满获得frame
+    // 为了防止并发冲突，将find_victim_page展开
+    //  1.1 使用BufferPoolManager::free_list_判断缓冲池是否已满需要淘汰页面
+    //  1.2 未满获得frame
     bool is_empty = free_list_.empty();
-    if(is_empty == false){
+    if (is_empty == false)
+    {
         *frame_id = free_list_.front();
         free_list_.pop_front();
         Page *p = &pages_[*frame_id];
         found = true;
     }
-    else{
+    else
+    {
         // 1.3 已满使用lru_replacer中的方法选择淘汰页面
         found = replacer_->victim(frame_id);
     }
-    if(found == false){
+    if (found == false)
+    {
         return nullptr;
-    } 
+    }
     // 2.   在fd对应的文件分配一个新的page_id
     page_id->page_no = disk_manager_->allocate_page(page_id->fd);
     // 3.   将frame的数据写回磁盘
     Page *page = &(pages_[*frame_id]);
-    if(page->is_dirty() == true){
-        //原本此处调用update_page()函数，但调用需要临时解锁操作，会带来并发冲突问题
-        //为了解决此问题，将update_page()函数剥离出来
-        disk_manager_->write_page(page->get_page_id().fd, page->get_page_id().page_no, page->data_,PAGE_SIZE);
+    if (page->is_dirty() == true)
+    {
+        // 原本此处调用update_page()函数，但调用需要临时解锁操作，会带来并发冲突问题
+        // 为了解决此问题，将update_page()函数剥离出来
+        disk_manager_->write_page(page->get_page_id().fd, page->get_page_id().page_no, page->data_, PAGE_SIZE);
         page->is_dirty_ = false;
     }
     // 4.   更新page_table_
     page_table_.erase(page->id_);
-    std::cout<<"page id.fd: "<<page->get_page_id().fd<<"page id.page_no "<<page->get_page_id().page_no<<"被从缓冲区移除"<<std::endl;
+    std::cout << "page id.fd: " << page->get_page_id().fd << "page id.page_no " << page->get_page_id().page_no << "被从缓冲区移除" << std::endl;
     page_table_.insert(std::make_pair(*page_id, *frame_id));
-    std::cout<<"page id.fd: "<<page_id->fd<<"page id.page_no "<<page_id->page_no<<"被加入缓冲区"<<"对应帧号为:"<<*frame_id<<std::endl;
+    std::cout << "page id.fd: " << page_id->fd << "page id.page_no " << page_id->page_no << "被加入缓冲区" << "对应帧号为:" << *frame_id << std::endl;
     // 5.   固定frame，更新pin_count_
     replacer_->pin(*frame_id);
     page->pin_count_++;
-    std::cout<<"page id.fd: "<<page->get_page_id().fd<<"page id.page_no "<<page->get_page_id().page_no<<"pincount加一,当前pincount为"<<page->pin_count_<<std::endl;
+    std::cout << "page id.fd: " << page->get_page_id().fd << "page id.page_no " << page->get_page_id().page_no << "pincount加一,当前pincount为" << page->pin_count_ << std::endl;
     // 6.   更新page_id
-    page->id_.fd =  page_id->fd;
+    page->id_.fd = page_id->fd;
     page->id_.page_no = page_id->page_no;
-    //7.    修改其元数据
+    // 7.    修改其元数据
     page->reset_memory();
 
     // 8.   返回获得的page
@@ -275,32 +289,32 @@ bool BufferPoolManager::delete_page(PageId page_id)
 {
     std::scoped_lock lock(latch_);
     // 1.   在page_table_中查找目标页，若不存在返回true
-    std::cout<<"begin delete page:Page_id.fd:"<<page_id.fd<<"page_id.pageno"<<page_id.page_no<<std::endl;
+    std::cout << "begin delete page:Page_id.fd:" << page_id.fd << "page_id.pageno" << page_id.page_no << std::endl;
     if (!page_table_.count(page_id))
     {
         return true;
     }
     // 2.   若目标页的pin_count不为0，则返回false
     frame_id_t fid = page_table_[page_id];
-    //replacer_->pin(fid);
+    // replacer_->pin(fid);
     Page *page = &(pages_[fid]);
     if (page->pin_count_ > 0)
     {
-        std::cout<<"pin_count_:"<<page->pin_count_<<std::endl;
-        std::cout<<"未完全解锁"<<std::endl;
-       // replacer_->unpin(fid);
+        std::cout << "pin_count_:" << page->pin_count_ << std::endl;
+        std::cout << "未完全解锁" << std::endl;
+        // replacer_->unpin(fid);
         return false;
     }
     // 3.   将目标页数据写回磁盘，从页表中删除目标页，重置其元数据，将其加入free_list_，返回true
-    std::cout<<"开始删除缓冲池页面"<<std::endl;
+    std::cout << "开始删除缓冲池页面" << std::endl;
     disk_manager_->write_page(page_id.fd, page_id.page_no, page->data_, PAGE_SIZE);
     page->is_dirty_ = false;
     page_table_.erase(page_id);
-    std::cout<<"page id.fd: "<<page->get_page_id().fd<<"page id.page_no "<<page->get_page_id().page_no<<"被从缓冲区移除"<<std::endl;
+    std::cout << "page id.fd: " << page->get_page_id().fd << "page id.page_no " << page->get_page_id().page_no << "被从缓冲区移除" << std::endl;
     page->reset_memory();
     page->pin_count_ = 0;
     free_list_.emplace_back(fid);
-    
+
     return true;
 }
 
@@ -317,6 +331,20 @@ void BufferPoolManager::flush_all_pages(int fd)
         if (page->get_page_id().fd == fd && page->get_page_id().page_no != INVALID_PAGE_ID)
         {
             disk_manager_->write_page(page->get_page_id().fd, page->get_page_id().page_no, page->get_data(), PAGE_SIZE);
+            page->is_dirty_ = false;
+        }
+    }
+}
+
+void BufferPoolManager::flush_all_pages()
+{
+    std::scoped_lock lock{latch_};
+    for (auto &it : page_table_)
+    {
+        Page *page = &pages_[it.second];
+        if (page->is_dirty_)
+        {
+            disk_manager_->write_page(page->id_.fd, page->id_.page_no, page->data_, PAGE_SIZE);
             page->is_dirty_ = false;
         }
     }

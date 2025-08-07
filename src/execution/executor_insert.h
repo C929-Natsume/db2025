@@ -27,7 +27,7 @@ private:
     TransactionManager *txn_mgr_;
 
 public:
-    InsertExecutor(SmManager *sm_manager,TransactionManager *txn_manager,const std::string &tab_name, std::vector<Value> values, Context *context)
+    InsertExecutor(SmManager *sm_manager, TransactionManager *txn_manager, const std::string &tab_name, std::vector<Value> values, Context *context)
     {
         sm_manager_ = sm_manager;
         txn_mgr_ = txn_manager;
@@ -83,53 +83,54 @@ public:
         // Insert into record file
         std::cout << "ready to insert into record file" << std::endl;
         rid_ = fh_->insert_record(rec.data, context_);
-        
+
         // 为MVCC创建初始版本链接
         UndoLog undo_log;
-        undo_log.is_deleted_ = false;  // 不是删除操作
+        undo_log.is_deleted_ = false; // 不是删除操作
         undo_log.tab_name_ = tab_name_;
-        if (context_->txn_->get_state() != TransactionState::COMMITTED) 
+        if (context_->txn_->get_state() != TransactionState::COMMITTED)
         {
-            undo_log.ts_ = 1000000000;  // 设置为最大值，表示事务未提交
-        } 
-        else 
-        {
-            undo_log.ts_ = context_->txn_->get_commit_ts();  // 如果已提交则使用提交时间
+            undo_log.ts_ = 1000000000; // 设置为最大值，表示事务未提交
         }
-        undo_log.tuple_test_ = new RmRecord(rec);  // 保存插入的记录
-        undo_log.modified_fields_.resize(tab_.cols.size(), true);  // 所有字段都被"修改"（初始化）
-        undo_log.tuple_.resize(tab_.cols.size());
-        
-        // 记录所有字段的值
-        for (size_t i = 0; i < tab_.cols.size(); ++i) 
+        else
         {
-            const auto& col = tab_.cols[i];
+            undo_log.ts_ = context_->txn_->get_commit_ts(); // 如果已提交则使用提交时间
+        }
+        undo_log.tuple_test_ = new RmRecord(rec);                 // 保存插入的记录
+        undo_log.modified_fields_.resize(tab_.cols.size(), true); // 所有字段都被"修改"（初始化）
+        undo_log.tuple_.resize(tab_.cols.size());
+
+        // 记录所有字段的值
+        for (size_t i = 0; i < tab_.cols.size(); ++i)
+        {
+            const auto &col = tab_.cols[i];
             Value val;
             val.type = col.type;
-            switch (col.type) {
-                case TYPE_INT:
-                    val.int_val = *reinterpret_cast<int*>(rec.data + col.offset);
-                    break;
-                case TYPE_FLOAT:
-                    val.float_val = *reinterpret_cast<float*>(rec.data + col.offset);
-                    break;
-                case TYPE_STRING:
-                    val.str_val = std::string(rec.data + col.offset, col.len);
-                    break;
+            switch (col.type)
+            {
+            case TYPE_INT:
+                val.int_val = *reinterpret_cast<int *>(rec.data + col.offset);
+                break;
+            case TYPE_FLOAT:
+                val.float_val = *reinterpret_cast<float *>(rec.data + col.offset);
+                break;
+            case TYPE_STRING:
+                val.str_val = std::string(rec.data + col.offset, col.len);
+                break;
             }
             val.raw = std::make_shared<RmRecord>(col.len);
             memcpy(val.raw->data, rec.data + col.offset, col.len);
             undo_log.tuple_[i] = val;
         }
-        
+
         // 将撤销日志添加到当前事务中
         auto undo_link = context_->txn_->AppendUndoLog(undo_log);
-        std::cout<<"undolink.txn_id:"<<undo_link.prev_txn_<<" undolink.prev_log_idx_: "<<undo_link.prev_log_idx_<<std::endl;
+        std::cout << "undolink.txn_id:" << undo_link.prev_txn_ << " undolink.prev_log_idx_: " << undo_link.prev_log_idx_ << std::endl;
         // 创建版本链接
         VersionUndoLink version_link;
         version_link.prev_ = undo_link;
-        version_link.in_progress_ = false;  // 插入已完成
-        
+        version_link.in_progress_ = false; // 插入已完成
+
         // 更新版本链接信息
         txn_mgr_->UpdateVersionLink(rid_, version_link);
 
@@ -156,6 +157,10 @@ public:
         InsertLogRecord *insert_log = new InsertLogRecord(context_->txn_->get_transaction_id(), context_->txn_->get_prev_lsn(), rec, rid_, tab_name_);
         context_->log_mgr_->add_log_to_buffer(insert_log);
         context_->txn_->set_prev_lsn(insert_log->lsn_);
+
+        auto page_handle = fh_->fetch_page_handle(rid_.page_no);
+        page_handle.page->set_page_lsn(insert_log->lsn_); // 设置页面的LSN
+
         delete insert_log;
 
         return nullptr;

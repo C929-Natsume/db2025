@@ -348,6 +348,10 @@ public:
             UpdateLogRecord *update_log = new UpdateLogRecord(context_->txn_->get_transaction_id(), context_->txn_->get_prev_lsn(), old_rec, rec_copy, rid, tab_name_);
             context_->log_mgr_->add_log_to_buffer(update_log);
             context_->txn_->set_prev_lsn(update_log->lsn_);
+
+            auto page_handle = fh_->fetch_page_handle(rid.page_no);
+            page_handle.page->set_page_lsn(update_log->lsn_); // 更新页面的LSN
+
             delete update_log;
         }
         return nullptr;

@@ -306,3 +306,33 @@ void DiskManager::write_log(char *log_data, int size)
         throw UnixError();
     }
 }
+
+void DiskManager::write_checkpoint(int offset)
+{
+    if (checkpoint_fd_ == -1)
+    {
+        checkpoint_fd_ = open_file(CHECKPOINT_FILE_NAME);
+    }
+    lseek(checkpoint_fd_, 0, SEEK_SET);
+    ssize_t bytes_write = write(checkpoint_fd_, &offset, sizeof(offset));
+    if (bytes_write != sizeof(offset))
+    {
+        throw UnixError();
+    }
+}
+
+int DiskManager::get_checkpoint_offset()
+{
+    if (checkpoint_fd_ == -1)
+    {
+        checkpoint_fd_ = open_file(CHECKPOINT_FILE_NAME);
+    }
+    int offset = 0;
+    lseek(checkpoint_fd_, 0, SEEK_SET);
+    ssize_t bytes_read = read(checkpoint_fd_, &offset, sizeof(offset));
+    if (bytes_read != sizeof(offset))
+    {
+        throw UnixError();
+    }
+    return offset;
+}

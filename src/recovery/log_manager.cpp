@@ -16,11 +16,11 @@ See the Mulan PSL v2 for more details. */
  * @param {LogRecord*} log_record 要写入缓冲区的日志记录
  * @return {lsn_t} 返回该日志的日志记录号
  */
-lsn_t LogManager::add_log_to_buffer(LogRecord* log_record) 
+lsn_t LogManager::add_log_to_buffer(LogRecord *log_record)
 {
     std::unique_lock<std::mutex> lock(latch_);
 
-    if (log_buffer_.is_full(log_record->log_tot_len_)) 
+    if (log_buffer_.is_full(log_record->log_tot_len_))
         flush_log_to_disk();
     log_buffer_.insert_log(log_record);
     log_record->lsn_ = global_lsn_.fetch_add(1);
@@ -30,11 +30,30 @@ lsn_t LogManager::add_log_to_buffer(LogRecord* log_record)
 /**
  * @description: 把日志缓冲区的内容刷到磁盘中，由于目前只设置了一个缓冲区，因此需要阻塞其他日志操作
  */
-void LogManager::flush_log_to_disk() 
+void LogManager::flush_log_to_disk()
 {
     std::unique_lock<std::mutex> lock(latch_);
     disk_manager_->write_log(log_buffer_.buffer_, log_buffer_.offset_);
     persist_lsn_ = global_lsn_ - 1;
     memset(log_buffer_.buffer_, 0, log_buffer_.offset_);
     log_buffer_.offset_ = 0;
+}
+
+void LogManager::add_checkpoint_log(CheckpointLogRecord *log_record)
+{
+    std::unique_lock<std::mutex> lock(latch_);
+    log_record->lsn_ = global_lsn_.fetch_add(1);
+    if (log_buffer_.is_full(log_record->log_tot_len_))
+    {
+        disk_manager_->write_log(log_buffer_.buffer_, log_buffer_.offset_);
+        persist_lsn_ = global_lsn_ - 1;
+        log_buffer_.offset_ = 0;
+    }
+    log_record->serialize(log_buffer_.buffer_ + log_buffer_.offset_);
+    log_buffer_.offset_ += log_record->log_tot_len_;
+    disk_manager_->write_log(log_buffer_.buffer_, log_buffer_.offset_);
+    persist_lsn_ = global_lsn_ - 1;
+    log_buffer_.offset_ = 0;
+    int offset = disk_manager_->get_file_size(LOG_FILE_NAME);
+    disk_manager_->write_checkpoint(offset);
 }

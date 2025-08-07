@@ -25,7 +25,8 @@ enum LogType : int
     DELETE,
     begin,
     commit,
-    ABORT
+    ABORT,
+    CHECKPOINT
 };
 static std::string LogTypeStr[] = {
     "UPDATE",
@@ -33,7 +34,8 @@ static std::string LogTypeStr[] = {
     "DELETE",
     "BEGIN",
     "COMMIT",
-    "ABORT"};
+    "ABORT",
+    "CHECKPOINT"};
 
 class LogRecord
 {
@@ -72,6 +74,34 @@ public:
         printf("log_tot_len: %d\n", log_tot_len_);
         printf("log_tid: %d\n", log_tid_);
         printf("prev_lsn: %d\n", prev_lsn_);
+    }
+};
+
+class CheckpointLogRecord : public LogRecord
+{
+public:
+    CheckpointLogRecord()
+    {
+        log_type_ = LogType::CHECKPOINT;
+        lsn_ = INVALID_LSN;
+        log_tot_len_ = LOG_HEADER_SIZE;
+        log_tid_ = INVALID_TXN_ID;
+        prev_lsn_ = INVALID_LSN;
+    }
+    // 序列化Checkpoint日志记录到dest中
+    void serialize(char *dest) const override
+    {
+        LogRecord::serialize(dest);
+    }
+    // 从src中反序列化出一条Checkpoint日志记录
+    void deserialize(const char *src) override
+    {
+        LogRecord::deserialize(src);
+    }
+    virtual void format_print() override
+    {
+        std::cout << "log type in son_function: " << LogTypeStr[log_type_] << "\n";
+        LogRecord::format_print();
     }
 };
 
@@ -447,9 +477,9 @@ public:
         return false;
     }
 
-    bool insert_log(LogRecord* log_record)
+    bool insert_log(LogRecord *log_record)
     {
-        if(is_full(log_record->log_tot_len_))
+        if (is_full(log_record->log_tot_len_))
             return false;
         log_record->serialize(buffer_ + offset_);
         offset_ += log_record->log_tot_len_;
@@ -470,6 +500,10 @@ public:
     void flush_log_to_disk();
 
     LogBuffer *get_log_buffer() { return &log_buffer_; }
+
+    void add_checkpoint_log(CheckpointLogRecord *log_record);
+
+    lsn_t get_global_lsn() { return global_lsn_.load(); }
 
 private:
     std::atomic<lsn_t> global_lsn_{0}; // 全局lsn，递增，用于为每条记录分发lsn
