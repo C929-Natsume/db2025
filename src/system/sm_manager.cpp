@@ -105,7 +105,7 @@ void SmManager::open_db(const std::string &db_name)
     {
         throw UnixError();
     }
-
+    std::cout << "Open database: " << db_name << std::endl;
     // 读取元数据
     std::ifstream ifs(DB_META_NAME);
     if (!ifs.is_open())

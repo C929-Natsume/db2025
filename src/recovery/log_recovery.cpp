@@ -16,9 +16,11 @@ See the Mulan PSL v2 for more details. */
 void RecoveryManager::analyze()
 {
         int offset = disk_manager_->get_checkpoint_offset();
+        std::cout << "Analyze phase starts at offset: " << offset << std::endl;
         last_offset_ = offset;
         LogRecord *log_rec = nullptr;
         int size = disk_manager_->read_log(buffer_.buffer_, LOG_BUFFER_SIZE, offset);
+        std::cout << "Log size: " << size << std::endl;
         buffer_.offset_ = 0;
 
         while (true)

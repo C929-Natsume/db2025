@@ -320,9 +320,10 @@ int main(int argc, char **argv)
         }
         // Open database
         sm_manager->open_db(db_name);
-
+        std::cout << "Database opened successfully." << std::endl;
         // recovery database
         recovery->analyze();
+        std::cout << "Recovery database...analyze finish" << std::endl;
         recovery->redo();
         recovery->undo();
 

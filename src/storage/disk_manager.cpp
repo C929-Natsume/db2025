@@ -330,9 +330,5 @@ int DiskManager::get_checkpoint_offset()
     int offset = 0;
     lseek(checkpoint_fd_, 0, SEEK_SET);
     ssize_t bytes_read = read(checkpoint_fd_, &offset, sizeof(offset));
-    if (bytes_read != sizeof(offset))
-    {
-        throw UnixError();
-    }
     return offset;
 }
