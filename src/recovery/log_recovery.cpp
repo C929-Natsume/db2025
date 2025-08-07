@@ -18,7 +18,7 @@ void RecoveryManager::analyze()
         int offset = disk_manager_->get_checkpoint_offset();
         std::cout << "Analyze phase starts at offset: " << offset << std::endl;
         last_offset_ = offset;
-        LogRecord *log_rec = nullptr;
+        LogRecord log_rec;
         int size = disk_manager_->read_log(buffer_.buffer_, LOG_BUFFER_SIZE, offset);
         std::cout << "Log size: " << size << std::endl;
         buffer_.offset_ = 0;
@@ -35,27 +35,30 @@ void RecoveryManager::analyze()
                         }
                         buffer_.offset_ = 0;
                 }
-                log_rec->deserialize(buffer_.buffer_ + buffer_.offset_);
+                std::cout << "Reading log at offset: " << offset << std::endl;
+                std::cout << "Buffer offset: " << buffer_.buffer_ << std::endl;
+                log_rec.deserialize(buffer_.buffer_ + buffer_.offset_);
+                std::cout << "Log type: " << LogTypeStr[static_cast<int>(log_rec.log_type_)] << ", LSN: " << log_rec.lsn_ << ", TID: " << log_rec.log_tid_ << std::endl;
                 // 读取判断
-                if (buffer_.offset_ + log_rec->log_tot_len_ > size)
+                if (buffer_.offset_ + log_rec.log_tot_len_ > size)
                 {
                         size = disk_manager_->read_log(buffer_.buffer_, LOG_BUFFER_SIZE, offset);
-                        if (size < log_rec->log_tot_len_)
+                        if (size < log_rec.log_tot_len_)
                         {
                                 break;
                         }
                         buffer_.offset_ = 0;
                 }
-                offset += log_rec->log_tot_len_;
+                offset += log_rec.log_tot_len_;
 
                 // undo redo事务 ATT 顺序存储记录
-                if (log_rec->log_type_ == LogType::CHECKPOINT)
+                if (log_rec.log_type_ == LogType::CHECKPOINT)
                 {
                         std::shared_ptr<CheckpointLogRecord> checkpoint_log = std::make_shared<CheckpointLogRecord>();
                         checkpoint_log->deserialize(buffer_.buffer_ + buffer_.offset_);
                         log_map_.emplace(checkpoint_log->lsn_, checkpoint_log);
                 }
-                else if (log_rec->log_type_ == LogType::begin)
+                else if (log_rec.log_type_ == LogType::begin)
                 {
                         std::shared_ptr<BeginLogRecord> begin_log = std::make_shared<BeginLogRecord>();
                         begin_log->deserialize(buffer_.buffer_ + buffer_.offset_);
@@ -63,7 +66,7 @@ void RecoveryManager::analyze()
                         txn_list_.push_back(begin_log->log_tid_);
                         undo_txn_[begin_log->log_tid_] = begin_log->lsn_;
                 }
-                else if (log_rec->log_type_ == LogType::commit)
+                else if (log_rec.log_type_ == LogType::commit)
                 {
                         std::shared_ptr<CommitLogRecord> commit_log = std::make_shared<CommitLogRecord>();
                         commit_log->deserialize(buffer_.buffer_ + buffer_.offset_);
@@ -71,28 +74,28 @@ void RecoveryManager::analyze()
                         redo_txn_[commit_log->log_tid_] = commit_log->lsn_;
                         undo_txn_.erase(commit_log->log_tid_);
                 }
-                else if (log_rec->log_type_ == LogType::ABORT)
+                else if (log_rec.log_type_ == LogType::ABORT)
                 {
                         std::shared_ptr<AbortLogRecord> abort_log = std::make_shared<AbortLogRecord>();
                         abort_log->deserialize(buffer_.buffer_ + buffer_.offset_);
                         log_map_.emplace(abort_log->lsn_, abort_log);
                         undo_txn_[abort_log->log_tid_] = abort_log->lsn_;
                 }
-                else if (log_rec->log_type_ == LogType::UPDATE)
+                else if (log_rec.log_type_ == LogType::UPDATE)
                 {
                         std::shared_ptr<UpdateLogRecord> update_log = std::make_shared<UpdateLogRecord>();
                         update_log->deserialize(buffer_.buffer_ + buffer_.offset_);
                         log_map_.emplace(update_log->lsn_, update_log);
                         undo_txn_[update_log->log_tid_] = update_log->lsn_;
                 }
-                else if (log_rec->log_type_ == LogType::INSERT)
+                else if (log_rec.log_type_ == LogType::INSERT)
                 {
                         std::shared_ptr<InsertLogRecord> insert_log = std::make_shared<InsertLogRecord>();
                         insert_log->deserialize(buffer_.buffer_ + buffer_.offset_);
                         log_map_.emplace(insert_log->lsn_, insert_log);
                         undo_txn_[insert_log->log_tid_] = insert_log->lsn_;
                 }
-                else if (log_rec->log_type_ == LogType::DELETE)
+                else if (log_rec.log_type_ == LogType::DELETE)
                 {
                         std::shared_ptr<DeleteLogRecord> delete_log = std::make_shared<DeleteLogRecord>();
                         delete_log->deserialize(buffer_.buffer_ + buffer_.offset_);
@@ -103,8 +106,9 @@ void RecoveryManager::analyze()
                 {
                         throw InternalError("Unknown log type in analyze phase");
                 }
-                buffer_.offset_ += log_rec->log_tot_len_;
+                buffer_.offset_ += log_rec.log_tot_len_;
         }
+        std::cout << "Analyze phase ends at offset: " << offset << std::endl;
 
         // DPT
         for (auto it = log_map_.begin(); it != log_map_.end(); ++it)
