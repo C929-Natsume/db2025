@@ -88,6 +88,7 @@ Page *BufferPoolManager::fetch_page(PageId page_id)
         targetPage = &(pages_[fid]);
         targetPage->pin_count_++;
         std::cout << "pageid.fd" << page_id.fd << "page_id.page_no" << page_id.page_no << "pincount加一,当前pincount为" << targetPage->pin_count_ << std::endl;
+        std::cout << "finished fetch_page, page_id: " << page_id.toString() << std::endl;
 
         return targetPage;
     }

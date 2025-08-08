@@ -156,7 +156,9 @@ public:
         // 写日志
         InsertLogRecord *insert_log = new InsertLogRecord(context_->txn_->get_transaction_id(), context_->txn_->get_prev_lsn(), rec, rid_, tab_name_);
         context_->log_mgr_->add_log_to_buffer(insert_log);
+        insert_log->format_print();
         context_->txn_->set_prev_lsn(insert_log->lsn_);
+        std::cout << "Pagefd: " << fh_->GetFd() << std::endl;
 
         auto page_handle = fh_->fetch_page_handle(rid_.page_no);
         page_handle.page->set_page_lsn(insert_log->lsn_); // 设置页面的LSN

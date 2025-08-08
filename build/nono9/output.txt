@@ -1,0 +1,8 @@
+failure
+| Tables |
+| t1 |
+| id | num |
+| id | num |
+failure
+| id | num |
+failure

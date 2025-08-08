@@ -22,8 +22,8 @@ lsn_t LogManager::add_log_to_buffer(LogRecord *log_record)
 
     if (log_buffer_.is_full(log_record->log_tot_len_))
         flush_log_to_disk();
-    log_buffer_.insert_log(log_record);
     log_record->lsn_ = global_lsn_.fetch_add(1);
+    log_buffer_.insert_log(log_record);
     return log_record->lsn_;
 }
 

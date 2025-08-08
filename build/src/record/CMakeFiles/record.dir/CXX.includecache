@@ -222,13 +222,3 @@ common/context.h
 rm_defs.h
 /home/gabriel/db2025-jinluobo/src/record/rm_defs.h
 
-/home/gabriel/db2025-jinluobo/src/record/rm_scan.cpp
-rm_scan.h
-/home/gabriel/db2025-jinluobo/src/record/rm_scan.h
-rm_file_handle.h
-/home/gabriel/db2025-jinluobo/src/record/rm_file_handle.h
-
-/home/gabriel/db2025-jinluobo/src/record/rm_scan.h
-rm_defs.h
-/home/gabriel/db2025-jinluobo/src/record/rm_defs.h
-

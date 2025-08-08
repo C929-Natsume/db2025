@@ -27,7 +27,7 @@ std::unique_ptr<RmRecord> RmFileHandle::get_record(const Rid &rid, Context *cont
     std::unique_ptr<RmRecord> record_ptr(new RmRecord(size_, data_));
     if (Bitmap::is_set(tmp_page_handle.bitmap, rid.slot_no))
     {
-        std::cout<<"ready to unpin"<<std::endl;
+        std::cout << "ready to unpin" << std::endl;
         // 记录存在，返回记录指针
         buffer_pool_manager_->unpin_page(tmp_page_handle.page->get_page_id(), false);
         return record_ptr;
@@ -54,7 +54,7 @@ Rid RmFileHandle::insert_record(char *buf, Context *context)
     // 3. 将buf复制到空闲slot位置
     // 4. 更新page_handle.page_hdr中的数据结构
     // 注意考虑插入一条记录后页面已满的情况，需要更新file_hdr_.first_free_page_no
-    RmPageHandle insertpage_handle =create_page_handle();
+    RmPageHandle insertpage_handle = create_page_handle();
     Rid rid_;
     int slot_no = Bitmap::first_bit(false, insertpage_handle.bitmap, file_hdr_.num_records_per_page);
     if (slot_no != file_hdr_.num_records_per_page)
@@ -84,8 +84,9 @@ void RmFileHandle::insert_record(const Rid &rid, char *buf)
 
     if (rid.page_no < file_hdr_.num_pages)
     {
-        std::cout<<"ready to create new page_handle"<<std::endl;
+        std::cout << "ready to create new page_handle" << std::endl;
         create_new_page_handle();
+        std::cout << "create new page_handle success" << std::endl;
     }
 
     RmPageHandle page_handle = fetch_page_handle(rid.page_no);
@@ -182,7 +183,7 @@ RmPageHandle RmFileHandle::fetch_page_handle(int page_no) const
     PageId page_id;
     page_id.fd = fd_;
     page_id.page_no = page_no;
-    std::cout << "page_id.fd:"<<page_id.fd<<"page_no:"<<page_id.page_no<<std::endl;
+    std::cout << "page_id.fd:" << page_id.fd << "page_no:" << page_id.page_no << std::endl;
     Page *fetch_page = buffer_pool_manager_->fetch_page(page_id);
     if (fetch_page == nullptr)
     {

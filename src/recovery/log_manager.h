@@ -276,7 +276,11 @@ public:
         LogRecord::format_print();
         printf("insert_value: %s\n", insert_value_.data);
         printf("insert rid: %d, %d\n", rid_.page_no, rid_.slot_no);
-        printf("table name: %s\n", table_name_);
+        for (size_t i = 0; i < table_name_size_; ++i)
+        {
+            printf("%c", table_name_[i]);
+        }
+        printf("\n");
     }
 
     RmRecord insert_value_;  // 插入的记录

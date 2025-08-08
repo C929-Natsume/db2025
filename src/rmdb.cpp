@@ -325,6 +325,7 @@ int main(int argc, char **argv)
         recovery->analyze();
         std::cout << "Recovery database...analyze finish" << std::endl;
         recovery->redo();
+        std::cout << "Recovery database...redo finish" << std::endl;
         recovery->undo();
 
         // 开启服务端，开始接受客户端连接

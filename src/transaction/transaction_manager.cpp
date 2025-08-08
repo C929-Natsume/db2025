@@ -63,20 +63,24 @@ void TransactionManager::commit(Transaction *txn, LogManager *log_manager)
 {
     std::cout << "准备进行事务" << txn->get_transaction_id() << "的提交" << std::endl;
     // Todo:
-    std::scoped_lock lock(latch_);
+    // std::scoped_lock lock(latch_);
     if (txn == nullptr)
+    {
+        std::cout << "事务指针为空，无法提交" << std::endl;
         return;
-
+    }
     auto commit_ts = next_timestamp_++;
     txn->set_commit_ts(commit_ts);
 
     // 更新最后提交时间戳
     auto expected_last_commit_ts = last_commit_ts_.load();
+    std::cout << "当前最后提交时间戳: " << expected_last_commit_ts << std::endl;
     // 循环直到成功更新最后提交时间戳
     while (expected_last_commit_ts < commit_ts &&
            !last_commit_ts_.compare_exchange_weak(expected_last_commit_ts, commit_ts))
     {
     }
+    std::cout << "更新最后提交时间戳为: " << commit_ts << std::endl;
 
     // 更新水印中的提交时间戳并移除该事务
     running_txns_.UpdateCommitTs(commit_ts);
@@ -774,7 +778,8 @@ void TransactionManager::checkpoint(Context *context, SmManager *sm_manager)
                                   { return pair.second->get_state() == TransactionState::COMMITTED || pair.second->get_state() == TransactionState::ABORTED; }); });
     // 刷新磁盘
     sm_manager->flush_all_pages();
+    std::cout << "finish flush all pages" << std::endl;
     // 添加日志
-    CheckpointLogRecord *log_record;
-    context->log_mgr_->add_checkpoint_log(log_record);
+    CheckpointLogRecord log_record;
+    context->log_mgr_->add_checkpoint_log(&log_record);
 }

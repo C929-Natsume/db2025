@@ -109,6 +109,7 @@ void RecoveryManager::analyze()
                 buffer_.offset_ += log_rec.log_tot_len_;
         }
         std::cout << "Analyze phase ends at offset: " << offset << std::endl;
+        std::cout << "Total logs read: " << log_map_.size() << std::endl;
 
         // DPT
         for (auto it = log_map_.begin(); it != log_map_.end(); ++it)
@@ -116,6 +117,7 @@ void RecoveryManager::analyze()
                 auto log_record = it->second;
                 PageId page_id;
                 std::string table_name;
+                // log_record->format_print();
                 if (log_record->log_type_ == LogType::CHECKPOINT || log_record->log_type_ == LogType::begin || log_record->log_type_ == LogType::commit || log_record->log_type_ == LogType::ABORT)
                 {
                         continue;
@@ -132,6 +134,7 @@ void RecoveryManager::analyze()
                         std::shared_ptr<InsertLogRecord> insert_log = std::dynamic_pointer_cast<InsertLogRecord>(log_record);
                         page_id.page_no = insert_log->rid_.page_no;
                         table_name = std::string(insert_log->table_name_, insert_log->table_name_size_);
+                        std::cout << "Insert log table name: " << table_name << std::endl;
                         page_id.fd = sm_manager_->fhs_.at(table_name)->GetFd();
                 }
                 else if (log_record->log_type_ == LogType::DELETE)
@@ -152,6 +155,8 @@ void RecoveryManager::analyze()
                         redo_map_[page_id] = redo_logs;
                 }
                 redo_map_[page_id].redo_logs_.push_back(log_record->lsn_);
+                std::cout << "Page ID: " << page_id.fd << ", " << page_id.page_no << " has log: " << log_record->lsn_ << std::endl;
+                std::cout << "Table name: " << table_name << std::endl;
         }
 }
 
@@ -160,14 +165,17 @@ void RecoveryManager::analyze()
  */
 void RecoveryManager::redo()
 {
+        std::cout << "redo_map_ size: " << redo_map_.size() << std::endl;
         // 物理恢复
         for (auto &redo_page : redo_map_)
         {
                 auto &redo_logs = redo_page.second.redo_logs_;
                 auto &table_file = redo_page.second.table_file_;
+                std::cout << "Redoing page: " << redo_page.first.fd << " " << redo_page.first.page_no << std::endl;
                 for (auto &redo_log : redo_logs)
                 {
                         auto log_record = log_map_[redo_log];
+                        std::cout << "Redoing log: " << log_record->lsn_ << ", type: " << LogTypeStr[static_cast<int>(log_record->log_type_)] << std::endl;
                         if (log_record->log_type_ == LogType::UPDATE)
                         {
                                 std::shared_ptr<UpdateLogRecord> update_log = std::dynamic_pointer_cast<UpdateLogRecord>(log_record);
@@ -176,6 +184,15 @@ void RecoveryManager::redo()
                         else if (log_record->log_type_ == LogType::INSERT)
                         {
                                 std::shared_ptr<InsertLogRecord> insert_log = std::dynamic_pointer_cast<InsertLogRecord>(log_record);
+                                std::cout << "Inserting record at rid: " << insert_log->rid_.page_no << ", " << insert_log->rid_.slot_no << std::endl;
+                                std::cout << "Record data: " << insert_log->insert_value_.data << std::endl;
+                                std::cout << "Record size: " << insert_log->insert_value_.size << std::endl;
+                                for (size_t i = 0; i < insert_log->table_name_size_; ++i)
+                                {
+                                        std::cout << insert_log->table_name_[i];
+                                }
+                                std::cout << std::endl;
+                                std::cout << "Table name size: " << insert_log->table_name_size_ << std::endl;
                                 table_file->insert_record(insert_log->rid_, insert_log->insert_value_.data);
                         }
                         else if (log_record->log_type_ == LogType::DELETE)
