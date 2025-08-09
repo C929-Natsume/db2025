@@ -63,11 +63,11 @@ void DiskManager::read_page(int fd, page_id_t page_no, char *offset, int num_byt
     int num_read_bytes = read(fd, offset, num_bytes);
     std::cout << "fd: " << fd << ", page_no: " << page_no << ", num_bytes: " << num_bytes << std::endl;
     std::cout << "num_read_bytes:" << num_read_bytes << std::endl;
-    if (num_read_bytes == 0)
-    {
-        std::cout << "Read 0 bytes, possibly end of file reached." << std::endl;
-        return;
-    }
+    // if (num_read_bytes == 0)
+    // {
+    //     std::cout << "Read 0 bytes, possibly end of file reached." << std::endl;
+    //     return;
+    // }
     // 注意read返回值与num_bytes不等时，throw InternalError("DiskManager::read_page Error");
     if (num_read_bytes != num_bytes)
     {

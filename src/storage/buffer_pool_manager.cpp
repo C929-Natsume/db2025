@@ -253,6 +253,7 @@ Page *BufferPoolManager::new_page(PageId *page_id)
     }
     // 2.   在fd对应的文件分配一个新的page_id
     page_id->page_no = disk_manager_->allocate_page(page_id->fd);
+    disk_manager_->write_page(page_id->fd, page_id->page_no, pages_[*frame_id].data_, PAGE_SIZE);
     // 3.   将frame的数据写回磁盘
     Page *page = &(pages_[*frame_id]);
     if (page->is_dirty() == true)
