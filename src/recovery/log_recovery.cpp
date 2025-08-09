@@ -127,7 +127,15 @@ void RecoveryManager::analyze()
                         std::shared_ptr<UpdateLogRecord> update_log = std::dynamic_pointer_cast<UpdateLogRecord>(log_record);
                         page_id.page_no = update_log->rid_.page_no;
                         table_name = std::string(update_log->table_name_, update_log->table_name_size_);
-                        page_id.fd = sm_manager_->fhs_.at(table_name)->GetFd();
+                        if (sm_manager_->fhs_.find(table_name) != sm_manager_->fhs_.end())
+                        {
+                                page_id.fd = sm_manager_->fhs_.at(table_name)->GetFd();
+                        }
+                        else
+                        {
+                                std::cout << "Table name not found in sm_manager_: " << table_name << std::endl;
+                                continue;
+                        }
                 }
                 else if (log_record->log_type_ == LogType::INSERT)
                 {
@@ -135,14 +143,30 @@ void RecoveryManager::analyze()
                         page_id.page_no = insert_log->rid_.page_no;
                         table_name = std::string(insert_log->table_name_, insert_log->table_name_size_);
                         std::cout << "Insert log table name: " << table_name << std::endl;
-                        page_id.fd = sm_manager_->fhs_.at(table_name)->GetFd();
+                        if (sm_manager_->fhs_.find(table_name) != sm_manager_->fhs_.end())
+                        {
+                                page_id.fd = sm_manager_->fhs_.at(table_name)->GetFd();
+                        }
+                        else
+                        {
+                                std::cout << "Table name not found in sm_manager_: " << table_name << std::endl;
+                                continue;
+                        }
                 }
                 else if (log_record->log_type_ == LogType::DELETE)
                 {
                         std::shared_ptr<DeleteLogRecord> delete_log = std::dynamic_pointer_cast<DeleteLogRecord>(log_record);
                         page_id.page_no = delete_log->rid_.page_no;
                         table_name = std::string(delete_log->table_name_, delete_log->table_name_size_);
-                        page_id.fd = sm_manager_->fhs_.at(table_name)->GetFd();
+                        if (sm_manager_->fhs_.find(table_name) != sm_manager_->fhs_.end())
+                        {
+                                page_id.fd = sm_manager_->fhs_.at(table_name)->GetFd();
+                        }
+                        else
+                        {
+                                std::cout << "Table name not found in sm_manager_: " << table_name << std::endl;
+                                continue;
+                        }
                 }
                 else
                 {
