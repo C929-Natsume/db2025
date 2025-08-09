@@ -508,6 +508,7 @@ public:
     void add_checkpoint_log(CheckpointLogRecord *log_record);
 
     lsn_t get_global_lsn() { return global_lsn_.load(); }
+    void set_global_lsn(lsn_t lsn) { global_lsn_.store(lsn); }
 
 private:
     std::atomic<lsn_t> global_lsn_{0}; // 全局lsn，递增，用于为每条记录分发lsn

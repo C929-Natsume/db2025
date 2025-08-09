@@ -327,6 +327,7 @@ int main(int argc, char **argv)
         recovery->redo();
         std::cout << "Recovery database...redo finish" << std::endl;
         recovery->undo();
+        log_manager->set_global_lsn(recovery->get_last_lsn());
 
         // 开启服务端，开始接受客户端连接
         start_server();

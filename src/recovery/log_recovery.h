@@ -38,6 +38,13 @@ public:
     void redo();
     void undo();
 
+    lsn_t get_last_lsn() const
+    {
+        if (log_map_.empty())
+            return 0;
+        return log_map_.rbegin()->first; // 返回最后一个日志的lsn
+    }
+
 private:
     LogBuffer buffer_;                       // 读入日志
     DiskManager *disk_manager_;              // 用来读写文件
