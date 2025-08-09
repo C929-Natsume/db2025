@@ -195,9 +195,26 @@ void RecoveryManager::redo()
         {
                 auto &redo_logs = redo_page.second.redo_logs_;
                 auto &table_file = redo_page.second.table_file_;
+                if (table_file->fetch_page_handle(redo_page.first.page_no).page->get_page_lsn() > log_map_.rbegin()->first)
+                {
+                        // 如果页面的LSN大于最新的日志LSN，说明该页面已经被重做过了
+                        std::cout << "Page LSN is greater than latest log LSN, skipping redo for page: " << redo_page.first.fd << " " << redo_page.first.page_no << std::endl;
+                        continue;
+                }
+                {
+                        // 如果页面的LSN大于redo日志的LSN，说明该页面已经被重做过了
+                        std::cout << "Page LSN is greater than redo log LSN, skipping redo for page: " << redo_page.first.fd << " " << redo_page.first.page_no << std::endl;
+                        continue;
+                }
+                {
+                        std::cout << "Page LSN is greater than redo log LSN, skipping redo for log: " << std::endl;
+                        continue;
+                }
+
                 std::cout << "Redoing page: " << redo_page.first.fd << " " << redo_page.first.page_no << std::endl;
                 for (auto &redo_log : redo_logs)
                 {
+
                         auto log_record = log_map_[redo_log];
                         std::cout << "Redoing log: " << log_record->lsn_ << ", type: " << LogTypeStr[static_cast<int>(log_record->log_type_)] << std::endl;
                         if (log_record->log_type_ == LogType::UPDATE)
