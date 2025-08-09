@@ -324,10 +324,11 @@ int main(int argc, char **argv)
         // recovery database
         recovery->analyze();
         std::cout << "Recovery database...analyze finish" << std::endl;
+        log_manager->set_global_lsn((recovery->get_last_lsn() + 1));
+        std::cout << "Set global lsn to: " << log_manager->get_global_lsn() + 1 << std::endl;
         recovery->redo();
         std::cout << "Recovery database...redo finish" << std::endl;
         recovery->undo();
-        log_manager->set_global_lsn(recovery->get_last_lsn());
 
         // 开启服务端，开始接受客户端连接
         start_server();
