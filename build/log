@@ -1,0 +1,207 @@
+==5885== Memcheck, a memory error detector
+==5885== Copyright (C) 2002-2017, and GNU GPL'd, by Julian Seward et al.
+==5885== Using Valgrind-3.15.0 and LibVEX; rerun with -h for copyright info
+==5885== Command: ./bin/rmdb test0
+==5885== Parent PID: 4163
+==5885== 
+==5885== Warning: set address range perms: large range [0x51c1040, 0x152c1040) (undefined)
+==5885== Warning: set address range perms: large range [0x51c1028, 0x152c1058) (noaccess)
+==5885== 
+==5885== HEAP SUMMARY:
+==5885==     in use at exit: 10,985 bytes in 20 blocks
+==5885==   total heap usage: 65,699 allocs, 65,679 frees, 279,602,975 bytes allocated
+==5885== 
+==5885== 4 bytes in 1 blocks are definitely lost in loss record 1 of 18
+==5885==    at 0x483C583: operator new[](unsigned long) (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x11C3D4: InsertLogRecord::deserialize(char const*) (log_manager.h:270)
+==5885==    by 0x1F8245: RecoveryManager::analyze() (log_recovery.cpp:94)
+==5885==    by 0x11783D: main (rmdb.cpp:325)
+==5885== 
+==5885== 8 bytes in 1 blocks are still reachable in loss record 2 of 18
+==5885==    at 0x483B7F3: malloc (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x1AC02E: yyalloc(unsigned long) (lex.yy.cpp:2284)
+==5885==    by 0x1ABAED: yyensure_buffer_stack() (lex.yy.cpp:1983)
+==5885==    by 0x1AB4B5: yy_switch_to_buffer(yy_buffer_state*) (lex.yy.cpp:1781)
+==5885==    by 0x1ABCEE: yy_scan_buffer(char*, unsigned long) (lex.yy.cpp:2044)
+==5885==    by 0x1ABDD0: yy_scan_bytes(char const*, int) (lex.yy.cpp:2088)
+==5885==    by 0x1ABD20: yy_scan_string(char const*) (lex.yy.cpp:2060)
+==5885==    by 0x116B52: client_handler(void*) (rmdb.cpp:133)
+==5885==    by 0x4863608: start_thread (pthread_create.c:477)
+==5885==    by 0x4B9A352: clone (clone.S:95)
+==5885== 
+==5885== 8 bytes in 1 blocks are definitely lost in loss record 3 of 18
+==5885==    at 0x483C583: operator new[](unsigned long) (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x11AA64: RmRecord::Deserialize(char const*) (rm_defs.h:93)
+==5885==    by 0x11C375: InsertLogRecord::deserialize(char const*) (log_manager.h:264)
+==5885==    by 0x1F8245: RecoveryManager::analyze() (log_recovery.cpp:94)
+==5885==    by 0x11783D: main (rmdb.cpp:325)
+==5885== 
+==5885== 40 bytes in 1 blocks are still reachable in loss record 4 of 18
+==5885==    at 0x483B7F3: malloc (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x117367: start_server() (rmdb.cpp:214)
+==5885==    by 0x117936: main (rmdb.cpp:334)
+==5885== 
+==5885== 40 bytes in 1 blocks are still reachable in loss record 5 of 18
+==5885==    at 0x483B7F3: malloc (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x117378: start_server() (rmdb.cpp:215)
+==5885==    by 0x117936: main (rmdb.cpp:334)
+==5885== 
+==5885== 48 bytes in 1 blocks are still reachable in loss record 6 of 18
+==5885==    at 0x483BE63: operator new(unsigned long) (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x116A9A: client_handler(void*) (rmdb.cpp:127)
+==5885==    by 0x4863608: start_thread (pthread_create.c:477)
+==5885==    by 0x4B9A352: clone (clone.S:95)
+==5885== 
+==5885== 64 bytes in 1 blocks are still reachable in loss record 7 of 18
+==5885==    at 0x483BE63: operator new(unsigned long) (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x16CCA5: __gnu_cxx::new_allocator<WriteRecord**>::allocate(unsigned long, void const*) (new_allocator.h:114)
+==5885==    by 0x168276: std::allocator_traits<std::allocator<WriteRecord**> >::allocate(std::allocator<WriteRecord**>&, unsigned long) (alloc_traits.h:443)
+==5885==    by 0x161047: std::_Deque_base<WriteRecord*, std::allocator<WriteRecord*> >::_M_allocate_map(unsigned long) (stl_deque.h:634)
+==5885==    by 0x1F38BF: std::_Deque_base<WriteRecord*, std::allocator<WriteRecord*> >::_M_initialize_map(unsigned long) (stl_deque.h:707)
+==5885==    by 0x1F3565: std::_Deque_base<WriteRecord*, std::allocator<WriteRecord*> >::_Deque_base() (stl_deque.h:510)
+==5885==    by 0x1F3315: std::deque<WriteRecord*, std::allocator<WriteRecord*> >::deque() (stl_deque.h:915)
+==5885==    by 0x1F296E: void __gnu_cxx::new_allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >::construct<std::deque<WriteRecord*, std::allocator<WriteRecord*> >>(std::deque<WriteRecord*, std::allocator<WriteRecord*> >*) (new_allocator.h:146)
+==5885==    by 0x1F1D58: void std::allocator_traits<std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > > >::construct<std::deque<WriteRecord*, std::allocator<WriteRecord*> >>(std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >&, std::deque<WriteRecord*, std::allocator<WriteRecord*> >*) (alloc_traits.h:483)
+==5885==    by 0x1F0BDF: std::_Sp_counted_ptr_inplace<std::deque<WriteRecord*, std::allocator<WriteRecord*> >, std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >, (__gnu_cxx::_Lock_policy)2>::_Sp_counted_ptr_inplace<>(std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >) (shared_ptr_base.h:548)
+==5885==    by 0x1EF5CF: std::__shared_count<(__gnu_cxx::_Lock_policy)2>::__shared_count<std::deque<WriteRecord*, std::allocator<WriteRecord*> >, std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >>(std::deque<WriteRecord*, std::allocator<WriteRecord*> >*&, std::_Sp_alloc_shared_tag<std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > > >) (shared_ptr_base.h:679)
+==5885==    by 0x1EE17F: std::__shared_ptr<std::deque<WriteRecord*, std::allocator<WriteRecord*> >, (__gnu_cxx::_Lock_policy)2>::__shared_ptr<std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >>(std::_Sp_alloc_shared_tag<std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > > >) (shared_ptr_base.h:1344)
+==5885== 
+==5885== 72 bytes in 1 blocks are still reachable in loss record 8 of 18
+==5885==    at 0x483BE63: operator new(unsigned long) (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x1F29F9: __gnu_cxx::new_allocator<std::_Sp_counted_ptr_inplace<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> >, std::allocator<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> > >, (__gnu_cxx::_Lock_policy)2> >::allocate(unsigned long, void const*) (new_allocator.h:114)
+==5885==    by 0x1F1DC4: std::allocator_traits<std::allocator<std::_Sp_counted_ptr_inplace<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> >, std::allocator<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> > >, (__gnu_cxx::_Lock_policy)2> > >::allocate(std::allocator<std::_Sp_counted_ptr_inplace<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> >, std::allocator<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> > >, (__gnu_cxx::_Lock_policy)2> >&, unsigned long) (alloc_traits.h:443)
+==5885==    by 0x1F0CD7: std::__allocated_ptr<std::allocator<std::_Sp_counted_ptr_inplace<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> >, std::allocator<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> > >, (__gnu_cxx::_Lock_policy)2> > > std::__allocate_guarded<std::allocator<std::_Sp_counted_ptr_inplace<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> >, std::allocator<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> > >, (__gnu_cxx::_Lock_policy)2> > >(std::allocator<std::_Sp_counted_ptr_inplace<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> >, std::allocator<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> > >, (__gnu_cxx::_Lock_policy)2> >&) (allocated_ptr.h:97)
+==5885==    by 0x1EF6F9: std::__shared_count<(__gnu_cxx::_Lock_policy)2>::__shared_count<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> >, std::allocator<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> > >>(std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> >*&, std::_Sp_alloc_shared_tag<std::allocator<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> > > >) (shared_ptr_base.h:677)
+==5885==    by 0x1EE25D: std::__shared_ptr<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> >, (__gnu_cxx::_Lock_policy)2>::__shared_ptr<std::allocator<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> > >>(std::_Sp_alloc_shared_tag<std::allocator<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> > > >) (shared_ptr_base.h:1344)
+==5885==    by 0x1ECD56: std::shared_ptr<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> > >::shared_ptr<std::allocator<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> > >>(std::_Sp_alloc_shared_tag<std::allocator<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> > > >) (shared_ptr.h:359)
+==5885==    by 0x1EBA1B: std::shared_ptr<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> > > std::allocate_shared<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> >, std::allocator<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> > >>(std::allocator<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> > > const&) (shared_ptr.h:702)
+==5885==    by 0x1EA8C1: std::shared_ptr<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> > > std::make_shared<std::unordered_set<LockDataId, std::hash<LockDataId>, std::equal_to<LockDataId>, std::allocator<LockDataId> >>() (shared_ptr.h:718)
+==5885==    by 0x1E9742: Transaction::Transaction(long, IsolationLevel) (transaction.h:63)
+==5885==    by 0x1E32B3: TransactionManager::begin(Transaction*, LogManager*) (transaction_manager.cpp:32)
+==5885==    by 0x116730: SetTransaction(long*, Context*) (rmdb.cpp:66)
+==5885== 
+==5885== 77 bytes in 1 blocks are still reachable in loss record 9 of 18
+==5885==    at 0x483BE63: operator new(unsigned long) (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x49C138D: std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_mutate(unsigned long, unsigned long, char const*, unsigned long) (in /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.28)
+==5885==    by 0x49C2B82: std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >::_M_append(char const*, unsigned long) (in /usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.28)
+==5885==    by 0x1359D2: std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > std::operator+<char, std::char_traits<char>, std::allocator<char> >(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >&&, char const*) (basic_string.h:6126)
+==5885==    by 0x116841: client_handler(void*) (rmdb.cpp:87)
+==5885==    by 0x4863608: start_thread (pthread_create.c:477)
+==5885==    by 0x4B9A352: clone (clone.S:95)
+==5885== 
+==5885== 96 bytes in 1 blocks are still reachable in loss record 10 of 18
+==5885==    at 0x483BE63: operator new(unsigned long) (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x1F28D4: __gnu_cxx::new_allocator<std::_Sp_counted_ptr_inplace<std::deque<WriteRecord*, std::allocator<WriteRecord*> >, std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >, (__gnu_cxx::_Lock_policy)2> >::allocate(unsigned long, void const*) (new_allocator.h:114)
+==5885==    by 0x1F1C72: std::allocator_traits<std::allocator<std::_Sp_counted_ptr_inplace<std::deque<WriteRecord*, std::allocator<WriteRecord*> >, std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >, (__gnu_cxx::_Lock_policy)2> > >::allocate(std::allocator<std::_Sp_counted_ptr_inplace<std::deque<WriteRecord*, std::allocator<WriteRecord*> >, std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >, (__gnu_cxx::_Lock_policy)2> >&, unsigned long) (alloc_traits.h:443)
+==5885==    by 0x1F0A65: std::__allocated_ptr<std::allocator<std::_Sp_counted_ptr_inplace<std::deque<WriteRecord*, std::allocator<WriteRecord*> >, std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >, (__gnu_cxx::_Lock_policy)2> > > std::__allocate_guarded<std::allocator<std::_Sp_counted_ptr_inplace<std::deque<WriteRecord*, std::allocator<WriteRecord*> >, std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >, (__gnu_cxx::_Lock_policy)2> > >(std::allocator<std::_Sp_counted_ptr_inplace<std::deque<WriteRecord*, std::allocator<WriteRecord*> >, std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >, (__gnu_cxx::_Lock_policy)2> >&) (allocated_ptr.h:97)
+==5885==    by 0x1EF589: std::__shared_count<(__gnu_cxx::_Lock_policy)2>::__shared_count<std::deque<WriteRecord*, std::allocator<WriteRecord*> >, std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >>(std::deque<WriteRecord*, std::allocator<WriteRecord*> >*&, std::_Sp_alloc_shared_tag<std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > > >) (shared_ptr_base.h:677)
+==5885==    by 0x1EE17F: std::__shared_ptr<std::deque<WriteRecord*, std::allocator<WriteRecord*> >, (__gnu_cxx::_Lock_policy)2>::__shared_ptr<std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >>(std::_Sp_alloc_shared_tag<std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > > >) (shared_ptr_base.h:1344)
+==5885==    by 0x1ECC58: std::shared_ptr<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >::shared_ptr<std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >>(std::_Sp_alloc_shared_tag<std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > > >) (shared_ptr.h:359)
+==5885==    by 0x1EB923: std::shared_ptr<std::deque<WriteRecord*, std::allocator<WriteRecord*> > > std::allocate_shared<std::deque<WriteRecord*, std::allocator<WriteRecord*> >, std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >>(std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > > const&) (shared_ptr.h:702)
+==5885==    by 0x1EA7FC: std::shared_ptr<std::deque<WriteRecord*, std::allocator<WriteRecord*> > > std::make_shared<std::deque<WriteRecord*, std::allocator<WriteRecord*> >>() (shared_ptr.h:718)
+==5885==    by 0x1E9713: Transaction::Transaction(long, IsolationLevel) (transaction.h:62)
+==5885==    by 0x1E32B3: TransactionManager::begin(Transaction*, LogManager*) (transaction_manager.cpp:32)
+==5885==    by 0x116730: SetTransaction(long*, Context*) (rmdb.cpp:66)
+==5885== 
+==5885== 96 bytes in 1 blocks are still reachable in loss record 11 of 18
+==5885==    at 0x483BE63: operator new(unsigned long) (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x1F2C40: __gnu_cxx::new_allocator<std::_Sp_counted_ptr_inplace<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >, (__gnu_cxx::_Lock_policy)2> >::allocate(unsigned long, void const*) (new_allocator.h:114)
+==5885==    by 0x1F1F16: std::allocator_traits<std::allocator<std::_Sp_counted_ptr_inplace<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >, (__gnu_cxx::_Lock_policy)2> > >::allocate(std::allocator<std::_Sp_counted_ptr_inplace<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >, (__gnu_cxx::_Lock_policy)2> >&, unsigned long) (alloc_traits.h:443)
+==5885==    by 0x1F0F19: std::__allocated_ptr<std::allocator<std::_Sp_counted_ptr_inplace<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >, (__gnu_cxx::_Lock_policy)2> > > std::__allocate_guarded<std::allocator<std::_Sp_counted_ptr_inplace<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >, (__gnu_cxx::_Lock_policy)2> > >(std::allocator<std::_Sp_counted_ptr_inplace<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >, (__gnu_cxx::_Lock_policy)2> >&) (allocated_ptr.h:97)
+==5885==    by 0x1EF83B: std::__shared_count<(__gnu_cxx::_Lock_policy)2>::__shared_count<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >>(std::deque<Page*, std::allocator<Page*> >*&, std::_Sp_alloc_shared_tag<std::allocator<std::deque<Page*, std::allocator<Page*> > > >) (shared_ptr_base.h:677)
+==5885==    by 0x1EE33B: std::__shared_ptr<std::deque<Page*, std::allocator<Page*> >, (__gnu_cxx::_Lock_policy)2>::__shared_ptr<std::allocator<std::deque<Page*, std::allocator<Page*> > >>(std::_Sp_alloc_shared_tag<std::allocator<std::deque<Page*, std::allocator<Page*> > > >) (shared_ptr_base.h:1344)
+==5885==    by 0x1ECE54: std::shared_ptr<std::deque<Page*, std::allocator<Page*> > >::shared_ptr<std::allocator<std::deque<Page*, std::allocator<Page*> > >>(std::_Sp_alloc_shared_tag<std::allocator<std::deque<Page*, std::allocator<Page*> > > >) (shared_ptr.h:359)
+==5885==    by 0x1EBB13: std::shared_ptr<std::deque<Page*, std::allocator<Page*> > > std::allocate_shared<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >>(std::allocator<std::deque<Page*, std::allocator<Page*> > > const&) (shared_ptr.h:702)
+==5885==    by 0x1EA987: std::shared_ptr<std::deque<Page*, std::allocator<Page*> > > std::make_shared<std::deque<Page*, std::allocator<Page*> >>() (shared_ptr.h:718)
+==5885==    by 0x1E9771: Transaction::Transaction(long, IsolationLevel) (transaction.h:64)
+==5885==    by 0x1E32B3: TransactionManager::begin(Transaction*, LogManager*) (transaction_manager.cpp:32)
+==5885==    by 0x116730: SetTransaction(long*, Context*) (rmdb.cpp:66)
+==5885== 
+==5885== 96 bytes in 1 blocks are still reachable in loss record 12 of 18
+==5885==    at 0x483BE63: operator new(unsigned long) (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x1F2C40: __gnu_cxx::new_allocator<std::_Sp_counted_ptr_inplace<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >, (__gnu_cxx::_Lock_policy)2> >::allocate(unsigned long, void const*) (new_allocator.h:114)
+==5885==    by 0x1F1F16: std::allocator_traits<std::allocator<std::_Sp_counted_ptr_inplace<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >, (__gnu_cxx::_Lock_policy)2> > >::allocate(std::allocator<std::_Sp_counted_ptr_inplace<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >, (__gnu_cxx::_Lock_policy)2> >&, unsigned long) (alloc_traits.h:443)
+==5885==    by 0x1F0F19: std::__allocated_ptr<std::allocator<std::_Sp_counted_ptr_inplace<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >, (__gnu_cxx::_Lock_policy)2> > > std::__allocate_guarded<std::allocator<std::_Sp_counted_ptr_inplace<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >, (__gnu_cxx::_Lock_policy)2> > >(std::allocator<std::_Sp_counted_ptr_inplace<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >, (__gnu_cxx::_Lock_policy)2> >&) (allocated_ptr.h:97)
+==5885==    by 0x1EF83B: std::__shared_count<(__gnu_cxx::_Lock_policy)2>::__shared_count<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >>(std::deque<Page*, std::allocator<Page*> >*&, std::_Sp_alloc_shared_tag<std::allocator<std::deque<Page*, std::allocator<Page*> > > >) (shared_ptr_base.h:677)
+==5885==    by 0x1EE33B: std::__shared_ptr<std::deque<Page*, std::allocator<Page*> >, (__gnu_cxx::_Lock_policy)2>::__shared_ptr<std::allocator<std::deque<Page*, std::allocator<Page*> > >>(std::_Sp_alloc_shared_tag<std::allocator<std::deque<Page*, std::allocator<Page*> > > >) (shared_ptr_base.h:1344)
+==5885==    by 0x1ECE54: std::shared_ptr<std::deque<Page*, std::allocator<Page*> > >::shared_ptr<std::allocator<std::deque<Page*, std::allocator<Page*> > >>(std::_Sp_alloc_shared_tag<std::allocator<std::deque<Page*, std::allocator<Page*> > > >) (shared_ptr.h:359)
+==5885==    by 0x1EBB13: std::shared_ptr<std::deque<Page*, std::allocator<Page*> > > std::allocate_shared<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >>(std::allocator<std::deque<Page*, std::allocator<Page*> > > const&) (shared_ptr.h:702)
+==5885==    by 0x1EA987: std::shared_ptr<std::deque<Page*, std::allocator<Page*> > > std::make_shared<std::deque<Page*, std::allocator<Page*> >>() (shared_ptr.h:718)
+==5885==    by 0x1E97A0: Transaction::Transaction(long, IsolationLevel) (transaction.h:65)
+==5885==    by 0x1E32B3: TransactionManager::begin(Transaction*, LogManager*) (transaction_manager.cpp:32)
+==5885==    by 0x116730: SetTransaction(long*, Context*) (rmdb.cpp:66)
+==5885== 
+==5885== 128 bytes in 2 blocks are still reachable in loss record 13 of 18
+==5885==    at 0x483BE63: operator new(unsigned long) (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x1F2095: __gnu_cxx::new_allocator<Page**>::allocate(unsigned long, void const*) (new_allocator.h:114)
+==5885==    by 0x1F11BE: std::allocator_traits<std::allocator<Page**> >::allocate(std::allocator<Page**>&, unsigned long) (alloc_traits.h:443)
+==5885==    by 0x1EF9CB: std::_Deque_base<Page*, std::allocator<Page*> >::_M_allocate_map(unsigned long) (stl_deque.h:634)
+==5885==    by 0x1F3B59: std::_Deque_base<Page*, std::allocator<Page*> >::_M_initialize_map(unsigned long) (stl_deque.h:707)
+==5885==    by 0x1F3699: std::_Deque_base<Page*, std::allocator<Page*> >::_Deque_base() (stl_deque.h:510)
+==5885==    by 0x1F33DD: std::deque<Page*, std::allocator<Page*> >::deque() (stl_deque.h:915)
+==5885==    by 0x1F2CDA: void __gnu_cxx::new_allocator<std::deque<Page*, std::allocator<Page*> > >::construct<std::deque<Page*, std::allocator<Page*> >>(std::deque<Page*, std::allocator<Page*> >*) (new_allocator.h:146)
+==5885==    by 0x1F1FFC: void std::allocator_traits<std::allocator<std::deque<Page*, std::allocator<Page*> > > >::construct<std::deque<Page*, std::allocator<Page*> >>(std::allocator<std::deque<Page*, std::allocator<Page*> > >&, std::deque<Page*, std::allocator<Page*> >*) (alloc_traits.h:483)
+==5885==    by 0x1F1093: std::_Sp_counted_ptr_inplace<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >, (__gnu_cxx::_Lock_policy)2>::_Sp_counted_ptr_inplace<>(std::allocator<std::deque<Page*, std::allocator<Page*> > >) (shared_ptr_base.h:548)
+==5885==    by 0x1EF881: std::__shared_count<(__gnu_cxx::_Lock_policy)2>::__shared_count<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >>(std::deque<Page*, std::allocator<Page*> >*&, std::_Sp_alloc_shared_tag<std::allocator<std::deque<Page*, std::allocator<Page*> > > >) (shared_ptr_base.h:679)
+==5885==    by 0x1EE33B: std::__shared_ptr<std::deque<Page*, std::allocator<Page*> >, (__gnu_cxx::_Lock_policy)2>::__shared_ptr<std::allocator<std::deque<Page*, std::allocator<Page*> > >>(std::_Sp_alloc_shared_tag<std::allocator<std::deque<Page*, std::allocator<Page*> > > >) (shared_ptr_base.h:1344)
+==5885== 
+==5885== 192 bytes in 1 blocks are still reachable in loss record 14 of 18
+==5885==    at 0x483BE63: operator new(unsigned long) (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x1E32A0: TransactionManager::begin(Transaction*, LogManager*) (transaction_manager.cpp:32)
+==5885==    by 0x116730: SetTransaction(long*, Context*) (rmdb.cpp:66)
+==5885==    by 0x116AE4: client_handler(void*) (rmdb.cpp:128)
+==5885==    by 0x4863608: start_thread (pthread_create.c:477)
+==5885==    by 0x4B9A352: clone (clone.S:95)
+==5885== 
+==5885== 288 bytes in 1 blocks are possibly lost in loss record 15 of 18
+==5885==    at 0x483DD99: calloc (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x40149DA: allocate_dtv (dl-tls.c:286)
+==5885==    by 0x40149DA: _dl_allocate_tls (dl-tls.c:532)
+==5885==    by 0x4864322: allocate_stack (allocatestack.c:622)
+==5885==    by 0x4864322: pthread_create@@GLIBC_2.2.5 (pthread_create.c:660)
+==5885==    by 0x1175E8: start_server() (rmdb.cpp:271)
+==5885==    by 0x117936: main (rmdb.cpp:334)
+==5885== 
+==5885== 512 bytes in 1 blocks are still reachable in loss record 16 of 18
+==5885==    at 0x483BE63: operator new(unsigned long) (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x16114D: __gnu_cxx::new_allocator<WriteRecord*>::allocate(unsigned long, void const*) (new_allocator.h:114)
+==5885==    by 0x15911D: std::allocator_traits<std::allocator<WriteRecord*> >::allocate(std::allocator<WriteRecord*>&, unsigned long) (alloc_traits.h:443)
+==5885==    by 0x14E03F: std::_Deque_base<WriteRecord*, std::allocator<WriteRecord*> >::_M_allocate_node() (stl_deque.h:620)
+==5885==    by 0x1F3DDE: std::_Deque_base<WriteRecord*, std::allocator<WriteRecord*> >::_M_create_nodes(WriteRecord***, WriteRecord***) (stl_deque.h:745)
+==5885==    by 0x1F3915: std::_Deque_base<WriteRecord*, std::allocator<WriteRecord*> >::_M_initialize_map(unsigned long) (stl_deque.h:719)
+==5885==    by 0x1F3565: std::_Deque_base<WriteRecord*, std::allocator<WriteRecord*> >::_Deque_base() (stl_deque.h:510)
+==5885==    by 0x1F3315: std::deque<WriteRecord*, std::allocator<WriteRecord*> >::deque() (stl_deque.h:915)
+==5885==    by 0x1F296E: void __gnu_cxx::new_allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >::construct<std::deque<WriteRecord*, std::allocator<WriteRecord*> >>(std::deque<WriteRecord*, std::allocator<WriteRecord*> >*) (new_allocator.h:146)
+==5885==    by 0x1F1D58: void std::allocator_traits<std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > > >::construct<std::deque<WriteRecord*, std::allocator<WriteRecord*> >>(std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >&, std::deque<WriteRecord*, std::allocator<WriteRecord*> >*) (alloc_traits.h:483)
+==5885==    by 0x1F0BDF: std::_Sp_counted_ptr_inplace<std::deque<WriteRecord*, std::allocator<WriteRecord*> >, std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >, (__gnu_cxx::_Lock_policy)2>::_Sp_counted_ptr_inplace<>(std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >) (shared_ptr_base.h:548)
+==5885==    by 0x1EF5CF: std::__shared_count<(__gnu_cxx::_Lock_policy)2>::__shared_count<std::deque<WriteRecord*, std::allocator<WriteRecord*> >, std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > >>(std::deque<WriteRecord*, std::allocator<WriteRecord*> >*&, std::_Sp_alloc_shared_tag<std::allocator<std::deque<WriteRecord*, std::allocator<WriteRecord*> > > >) (shared_ptr_base.h:679)
+==5885== 
+==5885== 1,024 bytes in 2 blocks are still reachable in loss record 17 of 18
+==5885==    at 0x483BE63: operator new(unsigned long) (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x1EFAD1: __gnu_cxx::new_allocator<Page*>::allocate(unsigned long, void const*) (new_allocator.h:114)
+==5885==    by 0x1EE44F: std::allocator_traits<std::allocator<Page*> >::allocate(std::allocator<Page*>&, unsigned long) (alloc_traits.h:443)
+==5885==    by 0x1ECF6F: std::_Deque_base<Page*, std::allocator<Page*> >::_M_allocate_node() (stl_deque.h:620)
+==5885==    by 0x1F3F92: std::_Deque_base<Page*, std::allocator<Page*> >::_M_create_nodes(Page***, Page***) (stl_deque.h:745)
+==5885==    by 0x1F3BAF: std::_Deque_base<Page*, std::allocator<Page*> >::_M_initialize_map(unsigned long) (stl_deque.h:719)
+==5885==    by 0x1F3699: std::_Deque_base<Page*, std::allocator<Page*> >::_Deque_base() (stl_deque.h:510)
+==5885==    by 0x1F33DD: std::deque<Page*, std::allocator<Page*> >::deque() (stl_deque.h:915)
+==5885==    by 0x1F2CDA: void __gnu_cxx::new_allocator<std::deque<Page*, std::allocator<Page*> > >::construct<std::deque<Page*, std::allocator<Page*> >>(std::deque<Page*, std::allocator<Page*> >*) (new_allocator.h:146)
+==5885==    by 0x1F1FFC: void std::allocator_traits<std::allocator<std::deque<Page*, std::allocator<Page*> > > >::construct<std::deque<Page*, std::allocator<Page*> >>(std::allocator<std::deque<Page*, std::allocator<Page*> > >&, std::deque<Page*, std::allocator<Page*> >*) (alloc_traits.h:483)
+==5885==    by 0x1F1093: std::_Sp_counted_ptr_inplace<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >, (__gnu_cxx::_Lock_policy)2>::_Sp_counted_ptr_inplace<>(std::allocator<std::deque<Page*, std::allocator<Page*> > >) (shared_ptr_base.h:548)
+==5885==    by 0x1EF881: std::__shared_count<(__gnu_cxx::_Lock_policy)2>::__shared_count<std::deque<Page*, std::allocator<Page*> >, std::allocator<std::deque<Page*, std::allocator<Page*> > >>(std::deque<Page*, std::allocator<Page*> >*&, std::_Sp_alloc_shared_tag<std::allocator<std::deque<Page*, std::allocator<Page*> > > >) (shared_ptr_base.h:679)
+==5885== 
+==5885== 8,192 bytes in 1 blocks are still reachable in loss record 18 of 18
+==5885==    at 0x483C583: operator new[](unsigned long) (in /usr/lib/x86_64-linux-gnu/valgrind/vgpreload_memcheck-amd64-linux.so)
+==5885==    by 0x1167D1: client_handler(void*) (rmdb.cpp:81)
+==5885==    by 0x4863608: start_thread (pthread_create.c:477)
+==5885==    by 0x4B9A352: clone (clone.S:95)
+==5885== 
+==5885== LEAK SUMMARY:
+==5885==    definitely lost: 12 bytes in 2 blocks
+==5885==    indirectly lost: 0 bytes in 0 blocks
+==5885==      possibly lost: 288 bytes in 1 blocks
+==5885==    still reachable: 10,685 bytes in 17 blocks
+==5885==         suppressed: 0 bytes in 0 blocks
+==5885== 
+==5885== For lists of detected and suppressed errors, rerun with: -s
+==5885== ERROR SUMMARY: 3 errors from 3 contexts (suppressed: 0 from 0)

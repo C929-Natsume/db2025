@@ -152,6 +152,11 @@ void SmManager::flush_meta()
  */
 void SmManager::close_db()
 {
+
+    // 设置数据库为关闭状态
+    db_.set_close(true);
+    std::cout << "Close database: " << db_.name_ << std::endl;
+
     // 刷新元数据到磁盘
     flush_meta();
     // 关闭所有的表文件
