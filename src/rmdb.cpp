@@ -330,8 +330,8 @@ int main(int argc, char **argv)
         // {
         //     recovery->redo();
         //     std::cout << "Recovery database...redo finish" << std::endl;
-        //     recovery->undo();
-        //     std::cout << "Recovery database...undo finish" << std::endl;
+        recovery->undo();
+        std::cout << "Recovery database...undo finish" << std::endl;
         // }
 
         // 开启服务端，开始接受客户端连接
