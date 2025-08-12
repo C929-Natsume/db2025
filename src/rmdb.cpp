@@ -329,7 +329,7 @@ int main(int argc, char **argv)
         std::cout << "db close status: " << sm_manager->db_.get_close() << std::endl;
         if (sm_manager->db_.get_close() == false)
         {
-            recovery->redo();
+            // recovery->redo();
             std::cout << "Recovery database...redo finish" << std::endl;
             recovery->undo();
             std::cout << "Recovery database...undo finish" << std::endl;
