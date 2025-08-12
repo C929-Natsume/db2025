@@ -189,7 +189,6 @@ void TransactionManager::abort(Transaction *txn, LogManager *log_manager)
             std::cout << "回滚INSERT操作，RID: (" << rid.page_no << ", " << rid.slot_no << ")" << std::endl;       
 
             auto context = std::make_shared<Context>(lock_manager_, log_manager, txn); 
-            sm_manager_->fhs_.at(tab_name).get()->delete_record(rid, context.get());
             // 删除元数据
             sm_manager_->db_.tuple_metas.erase(rid);
             
@@ -210,6 +209,8 @@ void TransactionManager::abort(Transaction *txn, LogManager *log_manager)
                 }
                 ih->delete_entry(key, txn);
             }
+
+            sm_manager_->fhs_.at(tab_name).get()->delete_record(rid, context.get());
             
             // 写日志
             DeleteLogRecord *delete_log = new DeleteLogRecord(txn->get_transaction_id(), txn->get_prev_lsn(), *del_rec.get(), rid, tab_name);
