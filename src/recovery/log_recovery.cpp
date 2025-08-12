@@ -212,6 +212,12 @@ void RecoveryManager::redo()
 
                         auto log_record = log_map_[redo_log];
                         std::cout << "Redoing log: " << log_record->lsn_ << ", type: " << LogTypeStr[static_cast<int>(log_record->log_type_)] << std::endl;
+
+                        // 跳过已经应用过的日志
+                        if (page_lsn >= log_record->lsn_)
+                        {
+                                continue;
+                        }
                         if (log_record->log_type_ == LogType::UPDATE)
                         {
                                 std::shared_ptr<UpdateLogRecord> update_log = std::dynamic_pointer_cast<UpdateLogRecord>(log_record);
@@ -285,7 +291,8 @@ void RecoveryManager::undo()
                                 auto file_handle = sm_manager_->fhs_.find(update_log->table_name_);
                                 if (file_handle == sm_manager_->fhs_.end())
                                 {
-                                        std::cout << "Table name not found in sm_manager_: " << update_log->table_name_ << std::endl;
+                                        std::cout << "undo Table name not found in sm_manager_: " << update_log->table_name_ << std::endl;
+                                        lsn = log_record->prev_lsn_;
                                         continue;
                                 }
                                 sm_manager_->fhs_.at(update_log->table_name_).get()->update_record(update_log->rid_, update_log->old_value_.data, nullptr);
@@ -296,7 +303,8 @@ void RecoveryManager::undo()
                                 auto file_handle = sm_manager_->fhs_.find(insert_log->table_name_);
                                 if (file_handle == sm_manager_->fhs_.end())
                                 {
-                                        std::cout << "Table name not found in sm_manager_: " << insert_log->table_name_ << std::endl;
+                                        std::cout << "undo Table name not found in sm_manager_: " << insert_log->table_name_ << std::endl;
+                                        lsn = log_record->prev_lsn_;
                                         continue;
                                 }
                                 sm_manager_->fhs_.at(insert_log->table_name_).get()->delete_record(insert_log->rid_, nullptr);
@@ -307,7 +315,8 @@ void RecoveryManager::undo()
                                 auto file_handle = sm_manager_->fhs_.find(delete_log->table_name_);
                                 if (file_handle == sm_manager_->fhs_.end())
                                 {
-                                        std::cout << "Table name not found in sm_manager_: " << delete_log->table_name_ << std::endl;
+                                        std::cout << "undo Table name not found in sm_manager_: " << delete_log->table_name_ << std::endl;
+                                        lsn = log_record->prev_lsn_;
                                         continue;
                                 }
                                 sm_manager_->fhs_.at(delete_log->table_name_).get()->insert_record(delete_log->rid_, delete_log->delete_value_.data);

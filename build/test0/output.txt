@@ -63,3 +63,27 @@ failure
 | coco |
 | Tables |
 | coco |
+| id | num |
+| 1 | 1 |
+| id | num |
+| 1 | 1 |
+| 2 | 2 |
+| 3 | 3 |
+| id | num |
+| 1 | 0 |
+| 2 | 2 |
+| 3 | 3 |
+| id | num |
+| 1 | 1 |
+| id | num |
+| 1 | 1 |
+| id | name |
+| id | name |
+| 1 | 1 |
+| 2 | 2 |
+| id | name |
+| id | name |
+| Tables |
+| nono |
+| id | num |
+| 1 | 0 |
