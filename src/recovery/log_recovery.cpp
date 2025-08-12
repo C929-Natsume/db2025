@@ -318,25 +318,25 @@ void RecoveryManager::undo()
         // }
 
         // index恢复，待优化
-        if (true)
-        {
-                if (redo_txn_.size() == 0 && undo_txn_.size() == 0)
-                {
-                        return;
-                }
-                for (auto &fh : sm_manager_->fhs_)
-                {
-                        auto &tab_meta = sm_manager_->db_.get_table(fh.first);
-                        for (auto &index : tab_meta.indexes)
-                        {
-                                std::vector<std::string> index_cols;
-                                for (auto &col : index.cols)
-                                {
-                                        index_cols.push_back(col.name);
-                                }
-                                sm_manager_->drop_index(fh.first, index.cols, nullptr);
-                                sm_manager_->create_index(fh.first, index_cols, nullptr);
-                        }
-                }
-        }
+        // if (true)
+        // {
+        //         if (redo_txn_.size() == 0 && undo_txn_.size() == 0)
+        //         {
+        //                 return;
+        //         }
+        //         for (auto &fh : sm_manager_->fhs_)
+        //         {
+        //                 auto &tab_meta = sm_manager_->db_.get_table(fh.first);
+        //                 for (auto &index : tab_meta.indexes)
+        //                 {
+        //                         std::vector<std::string> index_cols;
+        //                         for (auto &col : index.cols)
+        //                         {
+        //                                 index_cols.push_back(col.name);
+        //                         }
+        //                         sm_manager_->drop_index(fh.first, index.cols, nullptr);
+        //                         sm_manager_->create_index(fh.first, index_cols, nullptr);
+        //                 }
+        //         }
+        // }
 }
