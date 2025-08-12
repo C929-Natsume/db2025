@@ -255,14 +255,16 @@ void RecoveryManager::undo()
         // 逻辑恢复，有序
 
         // undo事务，有序
-        // std::vector<txn_id_t> undo_txns;
-        // for (auto &txn : txn_list_)
-        // {
-        //         if (undo_txn_.find(txn) != undo_txn_.end())
-        //         {
-        //                 undo_txns.push_back(txn);
-        //         }
-        // }
+        std::vector<txn_id_t> undo_txns;
+        std::cout << "Undo transactions size: " << undo_txn_.size() << std::endl;
+        for (auto &txn : txn_list_)
+        {
+                if (undo_txn_.find(txn) != undo_txn_.end())
+                {
+                        undo_txns.push_back(txn);
+                }
+        }
+        std::cout << "Undo transactions size: " << undo_txns.size() << std::endl;
 
         // 反向回滚
         // for (auto it = undo_txns.rbegin(); it != undo_txns.rend(); ++it)

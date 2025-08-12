@@ -177,6 +177,8 @@ RmPageHandle RmFileHandle::fetch_page_handle(int page_no) const
 
     if (page_no < 0 || page_no >= file_hdr_.num_pages)
     {
+        std::cout << "num_pages: " << file_hdr_.num_pages << std::endl;
+        std::cout << "Page number is invalid: " << page_no << std::endl;
         throw PageNotExistError("", page_no);
     }
 

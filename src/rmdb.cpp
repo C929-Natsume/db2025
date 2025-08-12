@@ -326,13 +326,16 @@ int main(int argc, char **argv)
         std::cout << "Recovery database...analyze finish" << std::endl;
         log_manager->set_global_lsn((recovery->get_last_lsn() + 1));
         std::cout << "Set global lsn to: " << log_manager->get_global_lsn() << std::endl;
+        std::cout << "db close status: " << sm_manager->db_.get_close() << std::endl;
         if (sm_manager->db_.get_close() == false)
         {
             recovery->redo();
             std::cout << "Recovery database...redo finish" << std::endl;
-            recovery->undo();
+            // recovery->undo();
             std::cout << "Recovery database...undo finish" << std::endl;
         }
+        sm_manager->db_.set_close(false);
+        sm_manager->flush_meta();
 
         // 开启服务端，开始接受客户端连接
         start_server();
