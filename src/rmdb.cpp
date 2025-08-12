@@ -331,7 +331,7 @@ int main(int argc, char **argv)
         {
             // recovery->redo();
             std::cout << "Recovery database...redo finish" << std::endl;
-            recovery->undo();
+            // recovery->undo();
             std::cout << "Recovery database...undo finish" << std::endl;
         }
         sm_manager->db_.set_close(false);
