@@ -261,84 +261,90 @@ void RecoveryManager::undo()
         {
                 if (undo_txn_.find(txn) != undo_txn_.end())
                 {
+                        std::cout << "Adding transaction to undo list: " << txn << std::endl;
                         undo_txns.push_back(txn);
                 }
         }
         std::cout << "Undo transactions size: " << undo_txns.size() << std::endl;
 
         // 反向回滚
-        // for (auto it = undo_txns.rbegin(); it != undo_txns.rend(); ++it)
-        // {
-        //         txn_id_t txn_id = *it;
-        //         if (undo_txn_.find(txn_id) == undo_txn_.end())
-        //         {
-        //                 continue;
-        //         }
-        //         lsn_t lsn = undo_txn_[txn_id];
-        //         while (lsn != INVALID_LSN)
-        //         {
-        //                 auto log_record = log_map_[lsn];
-        //                 if (log_record->log_type_ == LogType::UPDATE)
-        //                 {
-        //                         std::shared_ptr<UpdateLogRecord> update_log = std::dynamic_pointer_cast<UpdateLogRecord>(log_record);
-        //                         auto file_handle = sm_manager_->fhs_.find(update_log->table_name_);
-        //                         if (file_handle == sm_manager_->fhs_.end())
-        //                         {
-        //                                 std::cout << "Table name not found in sm_manager_: " << update_log->table_name_ << std::endl;
-        //                                 continue;
-        //                         }
-        //                         sm_manager_->fhs_.at(update_log->table_name_).get()->update_record(update_log->rid_, update_log->old_value_.data, nullptr);
-        //                 }
-        //                 else if (log_record->log_type_ == LogType::INSERT)
-        //                 {
-        //                         std::shared_ptr<InsertLogRecord> insert_log = std::dynamic_pointer_cast<InsertLogRecord>(log_record);
-        //                         auto file_handle = sm_manager_->fhs_.find(insert_log->table_name_);
-        //                         if (file_handle == sm_manager_->fhs_.end())
-        //                         {
-        //                                 std::cout << "Table name not found in sm_manager_: " << insert_log->table_name_ << std::endl;
-        //                                 continue;
-        //                         }
-        //                         sm_manager_->fhs_.at(insert_log->table_name_).get()->delete_record(insert_log->rid_, nullptr);
-        //                 }
-        //                 else if (log_record->log_type_ == LogType::DELETE)
-        //                 {
-        //                         std::shared_ptr<DeleteLogRecord> delete_log = std::dynamic_pointer_cast<DeleteLogRecord>(log_record);
-        //                         auto file_handle = sm_manager_->fhs_.find(delete_log->table_name_);
-        //                         if (file_handle == sm_manager_->fhs_.end())
-        //                         {
-        //                                 std::cout << "Table name not found in sm_manager_: " << delete_log->table_name_ << std::endl;
-        //                                 continue;
-        //                         }
-        //                         sm_manager_->fhs_.at(delete_log->table_name_).get()->insert_record(delete_log->rid_, delete_log->delete_value_.data);
-        //                 }
-        //                 else
-        //                 {
-        //                         throw InternalError("Unknown log type in undo phase");
-        //                 }
-        //                 lsn = log_record->prev_lsn_;
-        //         }
-        // }
+        for (auto it = undo_txns.rbegin(); it != undo_txns.rend(); ++it)
+        {
+                txn_id_t txn_id = *it;
+                if (undo_txn_.find(txn_id) == undo_txn_.end())
+                {
+                        continue;
+                }
+                lsn_t lsn = undo_txn_[txn_id];
+                while (lsn != INVALID_LSN)
+                {
+                        auto log_record = log_map_[lsn];
+                        if (log_record->log_type_ == LogType::UPDATE)
+                        {
+                                std::shared_ptr<UpdateLogRecord> update_log = std::dynamic_pointer_cast<UpdateLogRecord>(log_record);
+                                auto file_handle = sm_manager_->fhs_.find(update_log->table_name_);
+                                if (file_handle == sm_manager_->fhs_.end())
+                                {
+                                        std::cout << "Table name not found in sm_manager_: " << update_log->table_name_ << std::endl;
+                                        continue;
+                                }
+                                sm_manager_->fhs_.at(update_log->table_name_).get()->update_record(update_log->rid_, update_log->old_value_.data, nullptr);
+                        }
+                        else if (log_record->log_type_ == LogType::INSERT)
+                        {
+                                std::shared_ptr<InsertLogRecord> insert_log = std::dynamic_pointer_cast<InsertLogRecord>(log_record);
+                                auto file_handle = sm_manager_->fhs_.find(insert_log->table_name_);
+                                if (file_handle == sm_manager_->fhs_.end())
+                                {
+                                        std::cout << "Table name not found in sm_manager_: " << insert_log->table_name_ << std::endl;
+                                        continue;
+                                }
+                                sm_manager_->fhs_.at(insert_log->table_name_).get()->delete_record(insert_log->rid_, nullptr);
+                        }
+                        else if (log_record->log_type_ == LogType::DELETE)
+                        {
+                                std::shared_ptr<DeleteLogRecord> delete_log = std::dynamic_pointer_cast<DeleteLogRecord>(log_record);
+                                auto file_handle = sm_manager_->fhs_.find(delete_log->table_name_);
+                                if (file_handle == sm_manager_->fhs_.end())
+                                {
+                                        std::cout << "Table name not found in sm_manager_: " << delete_log->table_name_ << std::endl;
+                                        continue;
+                                }
+                                sm_manager_->fhs_.at(delete_log->table_name_).get()->insert_record(delete_log->rid_, delete_log->delete_value_.data);
+                        }
+                        else if (log_record->log_type_ == LogType::ABORT || log_record->log_type_ == LogType::commit || log_record->log_type_ == LogType::begin)
+                        {
+                                // 事务提交或回滚，直接跳过
+                                std::cout << "Skipping commit/abort log for transaction: " << txn_id << std::endl;
+                        }
+                        else
+                        {
+                                throw InternalError("Unknown log type in undo phase");
+                        }
+                        lsn = log_record->prev_lsn_;
+                }
+        }
 
         // index恢复，待优化
-        // if (true)
-        // {
-        //         if (redo_txn_.size() == 0 && undo_txn_.size() == 0)
-        //         {
-        //                 return;
-        //         }
-        //         for (auto &fh : sm_manager_->fhs_)
-        //         {
-        //                 auto &tab_meta = sm_manager_->db_.get_table(fh.first);
-        //                 for (auto &index : tab_meta.indexes)
-        //                 {
-        //                         std::vector<std::string> index_cols;
-        //                         for (auto &col : index.cols)
-        //                         {
-        //                                 index_cols.push_back(col.name);
-        //                         }
-        //                         sm_manager_->drop_index(fh.first, index.cols, nullptr);
-        //                         sm_manager_->create_index(fh.first, index_cols, nullptr);
-        //                 }
-        //         }
-        // }
+        if (true)
+        {
+                if (redo_txn_.size() == 0 && undo_txn_.size() == 0)
+                {
+                        return;
+                }
+                for (auto &fh : sm_manager_->fhs_)
+                {
+                        auto &tab_meta = sm_manager_->db_.get_table(fh.first);
+                        for (auto &index : tab_meta.indexes)
+                        {
+                                std::vector<std::string> index_cols;
+                                for (auto &col : index.cols)
+                                {
+                                        index_cols.push_back(col.name);
+                                }
+                                sm_manager_->drop_index(fh.first, index.cols, nullptr);
+                                sm_manager_->create_index(fh.first, index_cols, nullptr);
+                        }
+                }
+        }
 }
