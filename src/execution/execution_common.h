@@ -91,6 +91,6 @@ inline auto ReconstructTuple(const TabMeta *schema, const RmRecord &base_tuple, 
 
 inline auto IsWriteWriteConflict(timestamp_t tuple_ts, Transaction *txn) -> bool
 {
-    if((tuple_ts>= TXN_START_ID && tuple_ts-TXN_START_ID != txn->get_transaction_id())|| (tuple_ts >= txn->get_read_ts()&& tuple_ts<TXN_START_ID))
+    if((tuple_ts>= TXN_START_ID && tuple_ts-TXN_START_ID != txn->get_transaction_id())|| (tuple_ts > txn->get_read_ts()&& tuple_ts<TXN_START_ID))
         return true;
 }
