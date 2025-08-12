@@ -768,18 +768,18 @@ void TransactionManager::GarbageCollection(LogManager *log_manager)
 
 void TransactionManager::checkpoint(Context *context, SmManager *sm_manager)
 {
-    std::scoped_lock lock(latch_);
-    this->commit(context->txn_, context->log_mgr_);
-    // 等待现有事务完成
-    std::mutex mtx;
-    std::unique_lock<std::mutex> lck(mtx);
-    cv_.wait(lck, [&]()
-             { return std::all_of(txn_map.begin(), txn_map.end(), [&](const auto &pair)
-                                  { return pair.second->get_state() == TransactionState::COMMITTED || pair.second->get_state() == TransactionState::ABORTED; }); });
-    // 刷新磁盘
-    sm_manager->flush_all_pages();
-    std::cout << "finish flush all pages" << std::endl;
-    // 添加日志
-    CheckpointLogRecord log_record;
-    context->log_mgr_->add_checkpoint_log(&log_record);
+    // std::scoped_lock lock(latch_);
+    // this->commit(context->txn_, context->log_mgr_);
+    // // 等待现有事务完成
+    // std::mutex mtx;
+    // std::unique_lock<std::mutex> lck(mtx);
+    // cv_.wait(lck, [&]()
+    //          { return std::all_of(txn_map.begin(), txn_map.end(), [&](const auto &pair)
+    //                               { return pair.second->get_state() == TransactionState::COMMITTED || pair.second->get_state() == TransactionState::ABORTED; }); });
+    // // 刷新磁盘
+    // sm_manager->flush_all_pages();
+    // std::cout << "finish flush all pages" << std::endl;
+    // // 添加日志
+    // CheckpointLogRecord log_record;
+    // context->log_mgr_->add_checkpoint_log(&log_record);
 }

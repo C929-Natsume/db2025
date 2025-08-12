@@ -199,19 +199,19 @@ void RecoveryManager::redo()
                 std::cout << "Page: " << redo_page.first.fd << " " << redo_page.first.page_no << " has page lsn: " << page_lsn << std::endl;
                 if (page_lsn > log_map_.rbegin()->first)
                 {
-                        std::cout << "page lsn: " << table_file->fetch_page_handle(redo_page.first.page_no).page->get_page_lsn()
-                                  << " is greater than latest log lsn: " << log_map_.rbegin()->first << ", skipping redo for page: "
-                                  << redo_page.first.fd << " " << redo_page.first.page_no << std::endl;
-                        std::cout << "Page LSN is greater than latest log LSN, skipping redo for page: " << redo_page.first.fd << " " << redo_page.first.page_no << std::endl;
+                        // std::cout << "page lsn: " << table_file->fetch_page_handle(redo_page.first.page_no).page->get_page_lsn()
+                        //           << " is greater than latest log lsn: " << log_map_.rbegin()->first << ", skipping redo for page: "
+                        //           << redo_page.first.fd << " " << redo_page.first.page_no << std::endl;
+                        // std::cout << "Page LSN is greater than latest log LSN, skipping redo for page: " << redo_page.first.fd << " " << redo_page.first.page_no << std::endl;
                         continue;
                 }
 
-                std::cout << "Redoing page: " << redo_page.first.fd << " " << redo_page.first.page_no << std::endl;
+                // std::cout << "Redoing page: " << redo_page.first.fd << " " << redo_page.first.page_no << std::endl;
                 for (auto &redo_log : redo_logs)
                 {
 
                         auto log_record = log_map_[redo_log];
-                        std::cout << "Redoing log: " << log_record->lsn_ << ", type: " << LogTypeStr[static_cast<int>(log_record->log_type_)] << std::endl;
+                        // std::cout << "Redoing log: " << log_record->lsn_ << ", type: " << LogTypeStr[static_cast<int>(log_record->log_type_)] << std::endl;
 
                         // 跳过已经应用过的日志
                         if (page_lsn >= log_record->lsn_)
@@ -227,15 +227,15 @@ void RecoveryManager::redo()
                         else if (log_record->log_type_ == LogType::INSERT)
                         {
                                 std::shared_ptr<InsertLogRecord> insert_log = std::dynamic_pointer_cast<InsertLogRecord>(log_record);
-                                std::cout << "Inserting record at rid: " << insert_log->rid_.page_no << ", " << insert_log->rid_.slot_no << std::endl;
-                                std::cout << "Record data: " << insert_log->insert_value_.data << std::endl;
-                                std::cout << "Record size: " << insert_log->insert_value_.size << std::endl;
+                                // std::cout << "Inserting record at rid: " << insert_log->rid_.page_no << ", " << insert_log->rid_.slot_no << std::endl;
+                                // std::cout << "Record data: " << insert_log->insert_value_.data << std::endl;
+                                // std::cout << "Record size: " << insert_log->insert_value_.size << std::endl;
                                 for (size_t i = 0; i < insert_log->table_name_size_; ++i)
                                 {
                                         std::cout << insert_log->table_name_[i];
                                 }
-                                std::cout << std::endl;
-                                std::cout << "Table name size: " << insert_log->table_name_size_ << std::endl;
+                                // std::cout << std::endl;
+                                // std::cout << "Table name size: " << insert_log->table_name_size_ << std::endl;
                                 table_file->insert_record(insert_log->rid_, insert_log->insert_value_.data);
                                 table_file->fetch_page_handle(redo_page.first.page_no).page->set_page_lsn(insert_log->lsn_);
                         }
