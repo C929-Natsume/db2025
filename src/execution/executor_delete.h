@@ -60,7 +60,8 @@ public:
             // 1. 检查是否正在被其他事务修改(record ts >= TXN_START_ID && record ts != txn id)
             // 2. 检查是否已被未来的事务修改(read ts < record ts < TXN_START_ID)
             if (IsWriteWriteConflict(record_meta.ts_, context_->txn_)) {
-                throw WriteWriteConflictError();
+                context_->txn_->set_state(TransactionState::ABORTED);
+                throw TransactionAbortException(context_->txn_->get_transaction_id(), AbortReason::UPGRADE_CONFLICT);
             }
                 
             // 检查记录是否被删除
