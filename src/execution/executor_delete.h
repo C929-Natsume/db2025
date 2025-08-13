@@ -47,11 +47,11 @@ public:
             return nullptr; // 没有更多记录
         for (auto &rid : rids_)
         { 
-            // if(Is_Write_Write_Conflict(rid))
-            // {
-            //     context_->txn_->set_state(TransactionState::ABORTED);
-            //     throw TransactionAbortException(context_->txn_->get_transaction_id(), AbortReason::UPGRADE_CONFLICT);
-            // }
+            if(Is_Write_Write_Conflict(rid))
+            {
+                context_->txn_->set_state(TransactionState::ABORTED);
+                throw TransactionAbortException(context_->txn_->get_transaction_id(), AbortReason::UPGRADE_CONFLICT);
+            }
 
             auto rec = fh_->get_record(rid, context_);
 
