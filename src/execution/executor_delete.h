@@ -64,11 +64,11 @@ public:
                 throw TransactionAbortException(context_->txn_->get_transaction_id(), AbortReason::UPGRADE_CONFLICT);
             }
                 
-            // 检查记录是否被删除
-            if (record_meta.is_deleted_) {
-                std::cout<<"deleteExecutor: 不允许重复删除。"<<std::endl;
-                continue;
-            }
+            // // 检查记录是否被删除
+            // if (record_meta.is_deleted_) {
+            //     std::cout<<"deleteExecutor: 不允许重复删除。"<<std::endl;
+            //     continue;
+            // }
             
             
 

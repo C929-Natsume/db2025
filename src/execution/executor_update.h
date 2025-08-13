@@ -68,11 +68,11 @@ public:
                 throw TransactionAbortException(context_->txn_->get_transaction_id(), AbortReason::UPGRADE_CONFLICT);
             }
                 
-            // 检查记录是否被删除
-            if (record_meta.is_deleted_) {
-                std::cout<<"UpdateExecutor: 记录已被逻辑删除"<<std::endl;
-                continue;
-            }
+            // // 检查记录是否被删除
+            // if (record_meta.is_deleted_) {
+            //     std::cout<<"UpdateExecutor: 记录已被逻辑删除"<<std::endl;
+            //     continue;
+            // }
           
             // 处理clause
             for (const auto &clause : set_clauses_)
