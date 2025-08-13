@@ -40,11 +40,11 @@ private:
 
 public:
     SmManager(DiskManager *disk_manager, BufferPoolManager *buffer_pool_manager, RmManager *rm_manager,
-              IxManager *ix_manager)    
+              IxManager *ix_manager)
         : disk_manager_(disk_manager),
           buffer_pool_manager_(buffer_pool_manager),
           rm_manager_(rm_manager),
-          ix_manager_(ix_manager){}
+          ix_manager_(ix_manager) {}
 
     ~SmManager() {}
 
@@ -82,4 +82,5 @@ public:
 
     void show_index(const std::string &tab_name, Context *context);
 
+    void flush_all_pages() { buffer_pool_manager_->flush_all_pages(); }
 };

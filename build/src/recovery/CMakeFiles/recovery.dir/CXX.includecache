@@ -229,6 +229,8 @@ vector
 -
 set
 -
+shared_mutex
+-
 errors.h
 ../src/system/errors.h
 sm_defs.h
@@ -236,6 +238,10 @@ sm_defs.h
 
 ../src/transaction/concurrency/lock_manager.h
 mutex
+-
+queue
+-
+algorithm
 -
 condition_variable
 -
@@ -285,12 +291,6 @@ atomic
 -
 chrono
 -
-
-/home/gabriel/db2025-jinluobo/src/recovery/log_manager.cpp
-cstring
--
-log_manager.h
-/home/gabriel/db2025-jinluobo/src/recovery/log_manager.h
 
 /home/gabriel/db2025-jinluobo/src/recovery/log_manager.h
 mutex

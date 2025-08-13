@@ -257,6 +257,8 @@ vector
 -
 set
 -
+shared_mutex
+-
 errors.h
 ../src/system/errors.h
 sm_defs.h
@@ -264,6 +266,10 @@ sm_defs.h
 
 ../src/transaction/concurrency/lock_manager.h
 mutex
+-
+queue
+-
+algorithm
 -
 condition_variable
 -
@@ -304,6 +310,10 @@ record/rm_defs.h
 
 /home/gabriel/db2025-jinluobo/src/transaction/concurrency/lock_manager.h
 mutex
+-
+queue
+-
+algorithm
 -
 condition_variable
 -

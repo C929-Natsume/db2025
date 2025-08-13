@@ -8,6 +8,7 @@ src/optimizer/CMakeFiles/planner.dir/planner.cpp.o: ../src/common/context.h
 src/optimizer/CMakeFiles/planner.dir/planner.cpp.o: ../src/common/exception.h
 src/optimizer/CMakeFiles/planner.dir/planner.cpp.o: ../src/defs.h
 src/optimizer/CMakeFiles/planner.dir/planner.cpp.o: ../src/errors.h
+src/optimizer/CMakeFiles/planner.dir/planner.cpp.o: ../src/execution/execution_common.h
 src/optimizer/CMakeFiles/planner.dir/planner.cpp.o: ../src/execution/execution_defs.h
 src/optimizer/CMakeFiles/planner.dir/planner.cpp.o: ../src/execution/execution_manager.h
 src/optimizer/CMakeFiles/planner.dir/planner.cpp.o: ../src/execution/executor_abstract.h

@@ -42,6 +42,7 @@ src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/transaction/txn_defs.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/transaction/watermark.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/analyze/analyze.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/errors.h
+src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/execution/execution_common.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/execution/execution_sort.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/execution/executor_abstract.h
 src/CMakeFiles/rmdb.dir/rmdb.cpp.o: ../src/execution/executor_aggregation.h

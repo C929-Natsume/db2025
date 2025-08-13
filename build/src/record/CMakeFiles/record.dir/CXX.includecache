@@ -157,6 +157,10 @@ common/config.h
 ../src/transaction/concurrency/lock_manager.h
 mutex
 -
+queue
+-
+algorithm
+-
 condition_variable
 -
 transaction/transaction.h

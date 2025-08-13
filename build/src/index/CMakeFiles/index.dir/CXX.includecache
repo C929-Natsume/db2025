@@ -172,10 +172,6 @@ ix_defs.h
 transaction/transaction.h
 /home/gabriel/db2025-jinluobo/src/index/transaction/transaction.h
 
-/home/gabriel/db2025-jinluobo/src/index/ix_scan.cpp
-ix_scan.h
-/home/gabriel/db2025-jinluobo/src/index/ix_scan.h
-
 /home/gabriel/db2025-jinluobo/src/index/ix_scan.h
 ix_defs.h
 /home/gabriel/db2025-jinluobo/src/index/ix_defs.h

@@ -19,7 +19,7 @@ See the Mulan PSL v2 for more details. */
 class DeleteExecutor : public AbstractExecutor
 {
 private:
-    TabMeta tab_;                  // 表的元数据
+    TabMeta tab_; // 表的元数据
     std::vector<ColMeta> cols_;
     std::vector<Condition> conds_; // delete的条件
     RmFileHandle *fh_;             // 表的数据文件句柄
@@ -29,7 +29,7 @@ private:
     TransactionManager *txn_mgr_;
 
 public:
-    DeleteExecutor(SmManager *sm_manager,TransactionManager *txn_mgr,const std::string &tab_name, std::vector<Condition> conds,
+    DeleteExecutor(SmManager *sm_manager, TransactionManager *txn_mgr, const std::string &tab_name, std::vector<Condition> conds,
                    std::vector<Rid> rids, Context *context)
     {
         sm_manager_ = sm_manager;
@@ -52,18 +52,20 @@ public:
         {
 
             auto rec = fh_->get_record(rid, context_);
-            if(!rec) continue;
+            if (!rec)
+                continue;
 
             // MVCC实现：检查写写冲突
             auto record_meta = sm_manager_->db_.get_tuple_meta(rid);
             // 检查写写冲突
             // 1. 检查是否正在被其他事务修改(record ts >= TXN_START_ID && record ts != txn id)
             // 2. 检查是否已被未来的事务修改(read ts < record ts < TXN_START_ID)
-            if (IsWriteWriteConflict(record_meta.ts_, context_->txn_)) {
+            if (IsWriteWriteConflict(record_meta.ts_, context_->txn_))
+            {
                 context_->txn_->set_state(TransactionState::ABORTED);
                 throw TransactionAbortException(context_->txn_->get_transaction_id(), AbortReason::UPGRADE_CONFLICT);
             }
-                
+
             // // 检查记录是否被删除
             // if (record_meta.is_deleted_) {
             //     std::cout<<"deleteExecutor: 不允许重复删除。"<<std::endl;
@@ -74,15 +76,14 @@ public:
             auto deleted_record_meta = record_meta;
             deleted_record_meta.ts_ = TXN_START_ID + context_->txn_->get_transaction_id(); // 设置为事务ID
             deleted_record_meta.is_deleted_ = true;
-            
+
             // 使用原子操作更新元数据，如果在此期间有其他事务修改了元数据，则操作失败
-            if (!sm_manager_->db_.atomic_check_and_update_tuple_meta(rid, record_meta, deleted_record_meta)) {
+            if (!sm_manager_->db_.atomic_check_and_update_tuple_meta(rid, record_meta, deleted_record_meta))
+            {
                 // 如果原子更新失败，说明有其他事务修改了元数据，需要重新检查写写冲突
                 context_->txn_->set_state(TransactionState::ABORTED);
                 throw TransactionAbortException(context_->txn_->get_transaction_id(), AbortReason::UPGRADE_CONFLICT);
             }
-            
-            
 
             // 创建删除操作的撤销日志
             UndoLog undo_log;
@@ -92,28 +93,28 @@ public:
             undo_log.tuple_.resize(tab_.cols.size());
 
             // 填充旧记录的值到撤销日志
-            for (size_t i = 0; i < tab_.cols.size(); ++i) 
+            for (size_t i = 0; i < tab_.cols.size(); ++i)
             {
-                auto& col = tab_.cols[i];
+                auto &col = tab_.cols[i];
                 Value val;
                 val.type = col.type;
-                switch (col.type) 
+                switch (col.type)
                 {
-                    case TYPE_INT:
-                        val.int_val = *reinterpret_cast<int*>(rec->data + col.offset);
-                        break;
-                    case TYPE_FLOAT:
-                        val.float_val = *reinterpret_cast<float*>(rec->data + col.offset);
-                        break;
-                    case TYPE_STRING:
-                        val.str_val = std::string(rec->data + col.offset, col.len);
-                        break;
+                case TYPE_INT:
+                    val.int_val = *reinterpret_cast<int *>(rec->data + col.offset);
+                    break;
+                case TYPE_FLOAT:
+                    val.float_val = *reinterpret_cast<float *>(rec->data + col.offset);
+                    break;
+                case TYPE_STRING:
+                    val.str_val = std::string(rec->data + col.offset, col.len);
+                    break;
                 }
                 val.raw = std::make_shared<RmRecord>(col.len);
                 memcpy(val.raw->data, rec->data + col.offset, col.len);
                 undo_log.tuple_[i] = val;
             }
-             
+
             auto version_link = txn_mgr_->GetVersionLink(rid);
 
             // 设置新撤销日志的前一个版本链接
@@ -124,15 +125,15 @@ public:
 
             // 更新事务中的撤销日志（添加前一个版本链接信息）
             context_->txn_->ModifyUndoLog(undo_link.prev_log_idx_, undo_log);
-            
+
             // 创建新的版本链接
             VersionUndoLink new_version_link;
             new_version_link.prev_ = undo_link;
             new_version_link.in_progress_ = false;
-            
+
             // 更新版本链接信息
             txn_mgr_->UpdateVersionLink(rid, new_version_link);
-    
+
             for (auto &index : tab_.indexes)
             {
                 auto ih = sm_manager_->ihs_.at(sm_manager_->get_ix_manager()->get_index_name(tab_.name, index.cols)).get();
@@ -161,6 +162,10 @@ public:
             DeleteLogRecord *delete_log = new DeleteLogRecord(context_->txn_->get_transaction_id(), context_->txn_->get_prev_lsn(), rec_copy, rid, tab_name_);
             context_->log_mgr_->add_log_to_buffer(delete_log);
             context_->txn_->set_prev_lsn(delete_log->lsn_);
+
+            auto page_handle = fh_->fetch_page_handle(rid.page_no);
+            page_handle.page->set_page_lsn(delete_log->lsn_);
+
             delete delete_log;
         }
         return nullptr;
@@ -177,13 +182,14 @@ public:
     bool Is_Write_Write_Conflict(Rid &rid)
     {
         auto version_link = txn_mgr_->GetVersionLink(rid);
-        if (!version_link.has_value()) 
+        if (!version_link.has_value())
             return false;
-        if(version_link->prev_.prev_txn_ == context_->txn_->get_transaction_id()) return false;
+        if (version_link->prev_.prev_txn_ == context_->txn_->get_transaction_id())
+            return false;
         auto undo_log_optional = txn_mgr_->GetUndoLogOptional(version_link->prev_);
-        if (!undo_log_optional.has_value()) 
+        if (!undo_log_optional.has_value())
             return false;
-        
+
         return IsWriteWriteConflict(undo_log_optional->ts_, context_->txn_);
     }
 

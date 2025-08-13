@@ -27,7 +27,7 @@ private:
     TransactionManager *txn_mgr_;
 
 public:
-    InsertExecutor(SmManager *sm_manager,TransactionManager *txn_manager,const std::string &tab_name, std::vector<Value> values, Context *context)
+    InsertExecutor(SmManager *sm_manager, TransactionManager *txn_manager, const std::string &tab_name, std::vector<Value> values, Context *context)
     {
         sm_manager_ = sm_manager;
         txn_mgr_ = txn_manager;
@@ -83,20 +83,20 @@ public:
         // Insert into record file
         std::cout << "ready to insert into record file" << std::endl;
         rid_ = fh_->insert_record(rec.data, context_);
-        
+
         // 初始化新插入记录的TupleMeta
         TupleMeta inserted_record_meta;
         inserted_record_meta.ts_ = TXN_START_ID + context_->txn_->get_transaction_id(); // 设置为事务ID
-        inserted_record_meta.is_deleted_ = false; // 新插入的记录未被删除
+        inserted_record_meta.is_deleted_ = false;                                       // 新插入的记录未被删除
         inserted_record_meta.is_inserting_ = true;
         sm_manager_->db_.SetTupleMeta(rid_, inserted_record_meta);
 
         // 为MVCC创建初始版本链接
         // 插入操作不需要完整的撤销日志，只需要初始化版本链
-        
+
         // 更新版本链接信息
         txn_mgr_->UpdateVersionLink(rid_, std::nullopt);
-        
+
         // Insert into index
         for (size_t i = 0; i < tab_.indexes.size(); ++i)
         {
@@ -120,6 +120,10 @@ public:
         InsertLogRecord *insert_log = new InsertLogRecord(context_->txn_->get_transaction_id(), context_->txn_->get_prev_lsn(), rec, rid_, tab_name_);
         context_->log_mgr_->add_log_to_buffer(insert_log);
         context_->txn_->set_prev_lsn(insert_log->lsn_);
+
+        auto page_handle = fh_->fetch_page_handle(rid_.page_no);
+        page_handle.page->set_page_lsn(insert_log->lsn_); // 设置页面的LSN
+
         delete insert_log;
 
         return nullptr;

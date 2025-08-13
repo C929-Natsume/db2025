@@ -88,6 +88,18 @@ string
 vector
 -
 
+../src/execution/execution_common.h
+vector
+-
+optional
+-
+transaction/transaction.h
+../src/execution/transaction/transaction.h
+transaction/transaction_manager.h
+../src/execution/transaction/transaction_manager.h
+common/common.h
+../src/execution/common/common.h
+
 ../src/execution/execution_defs.h
 defs.h
 ../src/execution/defs.h
@@ -145,6 +157,8 @@ index/ix.h
 ../src/execution/index/ix.h
 system/sm.h
 ../src/execution/system/sm.h
+execution_common.h
+../src/execution/execution_common.h
 
 ../src/execution/executor_index_scan.h
 execution_defs.h
@@ -213,6 +227,8 @@ execution_manager.h
 ../src/execution/execution_manager.h
 executor_abstract.h
 ../src/execution/executor_abstract.h
+execution_common.h
+../src/execution/execution_common.h
 index/ix.h
 ../src/execution/index/ix.h
 system/sm.h
@@ -233,6 +249,8 @@ index/ix.h
 ../src/execution/index/ix.h
 system/sm.h
 ../src/execution/system/sm.h
+execution_common.h
+../src/execution/execution_common.h
 
 ../src/index/ix.h
 ix_scan.h
@@ -547,6 +565,8 @@ vector
 -
 set
 -
+shared_mutex
+-
 errors.h
 ../src/system/errors.h
 sm_defs.h
@@ -554,6 +574,10 @@ sm_defs.h
 
 ../src/transaction/concurrency/lock_manager.h
 mutex
+-
+queue
+-
+algorithm
 -
 condition_variable
 -

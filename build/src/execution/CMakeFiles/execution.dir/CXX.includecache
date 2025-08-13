@@ -437,6 +437,8 @@ vector
 -
 set
 -
+shared_mutex
+-
 errors.h
 ../src/system/errors.h
 sm_defs.h
@@ -444,6 +446,10 @@ sm_defs.h
 
 ../src/transaction/concurrency/lock_manager.h
 mutex
+-
+queue
+-
+algorithm
 -
 condition_variable
 -
@@ -513,6 +519,18 @@ unordered_map
 -
 transaction/transaction.h
 ../src/transaction/transaction/transaction.h
+
+/home/gabriel/db2025-jinluobo/src/execution/execution_common.h
+vector
+-
+optional
+-
+transaction/transaction.h
+/home/gabriel/db2025-jinluobo/src/execution/transaction/transaction.h
+transaction/transaction_manager.h
+/home/gabriel/db2025-jinluobo/src/execution/transaction/transaction_manager.h
+common/common.h
+/home/gabriel/db2025-jinluobo/src/execution/common/common.h
 
 /home/gabriel/db2025-jinluobo/src/execution/execution_defs.h
 defs.h
@@ -593,6 +611,8 @@ index/ix.h
 /home/gabriel/db2025-jinluobo/src/execution/index/ix.h
 system/sm.h
 /home/gabriel/db2025-jinluobo/src/execution/system/sm.h
+execution_common.h
+/home/gabriel/db2025-jinluobo/src/execution/execution_common.h
 
 /home/gabriel/db2025-jinluobo/src/execution/executor_index_scan.h
 execution_defs.h
@@ -661,6 +681,8 @@ execution_manager.h
 /home/gabriel/db2025-jinluobo/src/execution/execution_manager.h
 executor_abstract.h
 /home/gabriel/db2025-jinluobo/src/execution/executor_abstract.h
+execution_common.h
+/home/gabriel/db2025-jinluobo/src/execution/execution_common.h
 index/ix.h
 /home/gabriel/db2025-jinluobo/src/execution/index/ix.h
 system/sm.h
@@ -681,4 +703,6 @@ index/ix.h
 /home/gabriel/db2025-jinluobo/src/execution/index/ix.h
 system/sm.h
 /home/gabriel/db2025-jinluobo/src/execution/system/sm.h
+execution_common.h
+/home/gabriel/db2025-jinluobo/src/execution/execution_common.h
 

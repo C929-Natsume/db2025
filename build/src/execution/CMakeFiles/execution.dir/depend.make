@@ -44,6 +44,7 @@ src/execution/CMakeFiles/execution.dir/execution_manager.cpp.o: ../src/transacti
 src/execution/CMakeFiles/execution.dir/execution_manager.cpp.o: ../src/transaction/transaction_manager.h
 src/execution/CMakeFiles/execution.dir/execution_manager.cpp.o: ../src/transaction/txn_defs.h
 src/execution/CMakeFiles/execution.dir/execution_manager.cpp.o: ../src/transaction/watermark.h
+src/execution/CMakeFiles/execution.dir/execution_manager.cpp.o: ../src/execution/execution_common.h
 src/execution/CMakeFiles/execution.dir/execution_manager.cpp.o: ../src/execution/execution_defs.h
 src/execution/CMakeFiles/execution.dir/execution_manager.cpp.o: ../src/execution/execution_manager.cpp
 src/execution/CMakeFiles/execution.dir/execution_manager.cpp.o: ../src/execution/execution_manager.h
