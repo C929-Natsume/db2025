@@ -190,6 +190,8 @@ void RecoveryManager::analyze()
 void RecoveryManager::redo()
 {
         std::cout << "redo_map_ size: " << redo_map_.size() << std::endl;
+        if (redo_map_.empty())
+                return;
         // 物理恢复
         for (auto &redo_page : redo_map_)
         {
