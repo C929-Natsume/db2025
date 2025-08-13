@@ -474,12 +474,6 @@ page_id_t IxIndexHandle::insert_entry(const char *key, const Rid &value, Transac
     std::cout<<"insert entry end"<<std::endl;
     std::cout<<"after insert size="<<leaf_node->get_size()<<std::endl;
 
-    // 检查是否插入成功（如果大小没有变化，说明违反了唯一性约束）
-    if (old_size == new_size) {
-        buffer_pool_manager_->unpin_page(leaf_node->get_page_id(), false);
-        return INVALID_PAGE_ID;
-    }
-    
     // 3. 判断是否需要分裂
     if (leaf_node->get_size() >= leaf_node->get_max_size()) 
     {
