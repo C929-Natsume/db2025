@@ -63,6 +63,12 @@ public:
                 context_->txn_->set_state(TransactionState::ABORTED);
                 throw TransactionAbortException(context_->txn_->get_transaction_id(), AbortReason::UPGRADE_CONFLICT);
             }
+
+            // 更新记录的元数据标记为已删除，而不是物理删除
+            auto deleted_record_meta = sm_manager_->db_.get_tuple_meta(rid);
+            deleted_record_meta.ts_ = TXN_START_ID + context_->txn_->get_transaction_id(); // 设置为事务ID
+            deleted_record_meta.is_deleted_ = true;     
+            sm_manager_->db_.SetTupleMeta(rid, deleted_record_meta);    
                 
             // // 检查记录是否被删除
             // if (record_meta.is_deleted_) {
@@ -120,12 +126,7 @@ public:
             
             // 更新版本链接信息
             txn_mgr_->UpdateVersionLink(rid, new_version_link);
-
-            // 更新记录的元数据标记为已删除，而不是物理删除
-            auto deleted_record_meta = sm_manager_->db_.get_tuple_meta(rid);
-            deleted_record_meta.ts_ = TXN_START_ID + context_->txn_->get_transaction_id(); // 设置为事务ID
-            deleted_record_meta.is_deleted_ = true;     
-            sm_manager_->db_.SetTupleMeta(rid, deleted_record_meta);       
+   
 
             for (auto &index : tab_.indexes)
             {

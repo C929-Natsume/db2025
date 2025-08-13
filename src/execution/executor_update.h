@@ -67,6 +67,13 @@ public:
                 context_->txn_->set_state(TransactionState::ABORTED);
                 throw TransactionAbortException(context_->txn_->get_transaction_id(), AbortReason::UPGRADE_CONFLICT);
             }
+
+            // 更新记录的元数据
+            auto updated_record_meta = sm_manager_->db_.get_tuple_meta(rid);
+            updated_record_meta.ts_ = TXN_START_ID + context_->txn_->get_transaction_id(); // 设置为事务ID
+            updated_record_meta.is_deleted_ = false; // 更新操作不会删除记录
+            sm_manager_->db_.SetTupleMeta(rid, updated_record_meta);
+            std::cout<<"第"<<rid.page_no<<"页第"<<rid.slot_no<<"个记录元数据更新为("<<updated_record_meta.ts_<<updated_record_meta.is_deleted_<<")"<<std::endl;
                 
             // // 检查记录是否被删除
             // if (record_meta.is_deleted_) {
@@ -372,13 +379,6 @@ public:
 
             // 更新记录文件
             fh_->update_record(rid, rec->data, context_);
-
-            // 更新记录的元数据
-            auto updated_record_meta = sm_manager_->db_.get_tuple_meta(rid);
-            updated_record_meta.ts_ = TXN_START_ID + context_->txn_->get_transaction_id(); // 设置为事务ID
-            updated_record_meta.is_deleted_ = false; // 更新操作不会删除记录
-            sm_manager_->db_.SetTupleMeta(rid, updated_record_meta);
-            std::cout<<"第"<<rid.page_no<<"页第"<<rid.slot_no<<"个记录元数据更新为("<<updated_record_meta.ts_<<updated_record_meta.is_deleted_<<")"<<std::endl;
 
             // 添加到write_record
             RmRecord rec_copy{rec->size};
