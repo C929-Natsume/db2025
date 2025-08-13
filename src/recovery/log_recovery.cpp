@@ -195,8 +195,9 @@ void RecoveryManager::redo()
         {
                 auto &redo_logs = redo_page.second.redo_logs_;
                 auto &table_file = redo_page.second.table_file_;
-                lsn_t page_lsn = table_file->fetch_page_handle(redo_page.first.page_no).page->get_page_lsn();
-                std::cout << "Page: " << redo_page.first.fd << " " << redo_page.first.page_no << " has page lsn: " << page_lsn << std::endl;
+                auto page_handle = table_file->fetch_page_handle(redo_page.first.page_no);
+                lsn_t page_lsn = page_handle.page->get_page_lsn();
+                // std::cout << "Page: " << redo_page.first.fd << " " << redo_page.first.page_no << " has page lsn: " << page_lsn << std::endl;
                 if (page_lsn > log_map_.rbegin()->first)
                 {
                         // std::cout << "page lsn: " << table_file->fetch_page_handle(redo_page.first.page_no).page->get_page_lsn()
@@ -222,7 +223,7 @@ void RecoveryManager::redo()
                         {
                                 std::shared_ptr<UpdateLogRecord> update_log = std::dynamic_pointer_cast<UpdateLogRecord>(log_record);
                                 table_file->update_record(update_log->rid_, update_log->new_value_.data, nullptr);
-                                table_file->fetch_page_handle(redo_page.first.page_no).page->set_page_lsn(update_log->lsn_);
+                                page_handle.page->set_page_lsn(update_log->lsn_);
                         }
                         else if (log_record->log_type_ == LogType::INSERT)
                         {
@@ -230,26 +231,27 @@ void RecoveryManager::redo()
                                 // std::cout << "Inserting record at rid: " << insert_log->rid_.page_no << ", " << insert_log->rid_.slot_no << std::endl;
                                 // std::cout << "Record data: " << insert_log->insert_value_.data << std::endl;
                                 // std::cout << "Record size: " << insert_log->insert_value_.size << std::endl;
-                                for (size_t i = 0; i < insert_log->table_name_size_; ++i)
-                                {
-                                        std::cout << insert_log->table_name_[i];
-                                }
+                                // for (size_t i = 0; i < insert_log->table_name_size_; ++i)
+                                // {
+                                //         std::cout << insert_log->table_name_[i];
+                                // }
                                 // std::cout << std::endl;
                                 // std::cout << "Table name size: " << insert_log->table_name_size_ << std::endl;
                                 table_file->insert_record(insert_log->rid_, insert_log->insert_value_.data);
-                                table_file->fetch_page_handle(redo_page.first.page_no).page->set_page_lsn(insert_log->lsn_);
+                                page_handle.page->set_page_lsn(insert_log->lsn_);
                         }
                         else if (log_record->log_type_ == LogType::DELETE)
                         {
                                 std::shared_ptr<DeleteLogRecord> delete_log = std::dynamic_pointer_cast<DeleteLogRecord>(log_record);
                                 table_file->delete_record(delete_log->rid_, nullptr);
-                                table_file->fetch_page_handle(redo_page.first.page_no).page->set_page_lsn(delete_log->lsn_);
+                                page_handle.page->set_page_lsn(delete_log->lsn_);
                         }
                         else
                         {
                                 throw InternalError("Unknown log type in redo phase");
                         }
                 }
+                buffer_pool_manager_->unpin_page(redo_page.first, true);
         }
 }
 
@@ -321,7 +323,7 @@ void RecoveryManager::undo()
                                 }
                                 sm_manager_->fhs_.at(delete_log->table_name_).get()->insert_record(delete_log->rid_, delete_log->delete_value_.data);
                         }
-                        else if (log_record->log_type_ == LogType::ABORT || log_record->log_type_ == LogType::commit || log_record->log_type_ == LogType::begin)
+                        else if (log_record->log_type_ == LogType::ABORT || log_record->log_type_ == LogType::commit || log_record->log_type_ == LogType::begin || log_record->log_type_ == LogType::CHECKPOINT)
                         {
                                 // 事务提交或回滚，直接跳过
                                 std::cout << "Skipping commit/abort log for transaction: " << txn_id << std::endl;
