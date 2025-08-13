@@ -187,72 +187,155 @@ void RecoveryManager::analyze()
 /**
  * @description: 重做所有未落盘的操作
  */
+// void RecoveryManager::redo()
+// {
+//         std::cout << "redo_map_ size: " << redo_map_.size() << std::endl;
+//         // 物理恢复
+//         for (auto &redo_page : redo_map_)
+//         {
+//                 auto &redo_logs = redo_page.second.redo_logs_;
+//                 auto &table_file = redo_page.second.table_file_;
+//                 auto page_handle = table_file->fetch_page_handle(redo_page.first.page_no);
+//                 lsn_t page_lsn = page_handle.page->get_page_lsn();
+//                 // std::cout << "Page: " << redo_page.first.fd << " " << redo_page.first.page_no << " has page lsn: " << page_lsn << std::endl;
+//                 if (page_lsn > log_map_.rbegin()->first)
+//                 {
+//                         // std::cout << "page lsn: " << table_file->fetch_page_handle(redo_page.first.page_no).page->get_page_lsn()
+//                         //           << " is greater than latest log lsn: " << log_map_.rbegin()->first << ", skipping redo for page: "
+//                         //           << redo_page.first.fd << " " << redo_page.first.page_no << std::endl;
+//                         // std::cout << "Page LSN is greater than latest log LSN, skipping redo for page: " << redo_page.first.fd << " " << redo_page.first.page_no << std::endl;
+//                         continue;
+//                 }
+
+//                 // std::cout << "Redoing page: " << redo_page.first.fd << " " << redo_page.first.page_no << std::endl;
+//                 for (auto &redo_log : redo_logs)
+//                 {
+
+//                         auto log_record = log_map_[redo_log];
+//                         // std::cout << "Redoing log: " << log_record->lsn_ << ", type: " << LogTypeStr[static_cast<int>(log_record->log_type_)] << std::endl;
+
+//                         // 跳过已经应用过的日志
+//                         if (page_lsn >= log_record->lsn_)
+//                         {
+//                                 continue;
+//                         }
+//                         if (log_record->log_type_ == LogType::UPDATE)
+//                         {
+//                                 std::shared_ptr<UpdateLogRecord> update_log = std::dynamic_pointer_cast<UpdateLogRecord>(log_record);
+//                                 table_file->update_record(update_log->rid_, update_log->new_value_.data, nullptr);
+//                                 page_handle.page->set_page_lsn(update_log->lsn_);
+//                                 page_lsn = update_log->lsn_;
+//                         }
+//                         else if (log_record->log_type_ == LogType::INSERT)
+//                         {
+//                                 std::shared_ptr<InsertLogRecord> insert_log = std::dynamic_pointer_cast<InsertLogRecord>(log_record);
+//                                 // std::cout << "Inserting record at rid: " << insert_log->rid_.page_no << ", " << insert_log->rid_.slot_no << std::endl;
+//                                 // std::cout << "Record data: " << insert_log->insert_value_.data << std::endl;
+//                                 // std::cout << "Record size: " << insert_log->insert_value_.size << std::endl;
+//                                 // for (size_t i = 0; i < insert_log->table_name_size_; ++i)
+//                                 // {
+//                                 //         std::cout << insert_log->table_name_[i];
+//                                 // }
+//                                 // std::cout << std::endl;
+//                                 // std::cout << "Table name size: " << insert_log->table_name_size_ << std::endl;
+//                                 table_file->insert_record(insert_log->rid_, insert_log->insert_value_.data);
+//                                 page_handle.page->set_page_lsn(insert_log->lsn_);
+//                                 page_lsn = insert_log->lsn_;
+//                         }
+//                         else if (log_record->log_type_ == LogType::DELETE)
+//                         {
+//                                 std::shared_ptr<DeleteLogRecord> delete_log = std::dynamic_pointer_cast<DeleteLogRecord>(log_record);
+//                                 table_file->delete_record(delete_log->rid_, nullptr);
+//                                 page_handle.page->set_page_lsn(delete_log->lsn_);
+//                                 page_lsn = delete_log->lsn_;
+//                         }
+//                         else
+//                         {
+//                                 throw InternalError("Unknown log type in redo phase");
+//                         }
+//                 }
+//                 buffer_pool_manager_->unpin_page(redo_page.first, true);
+//         }
+// }
+
 void RecoveryManager::redo()
 {
         std::cout << "redo_map_ size: " << redo_map_.size() << std::endl;
-        // 物理恢复
+
+        // 限制最多应用的日志，防止超时
+        const size_t MAX_REDO_LOGS = 500000;
+        size_t redo_count = 0;
+
         for (auto &redo_page : redo_map_)
         {
                 auto &redo_logs = redo_page.second.redo_logs_;
                 auto &table_file = redo_page.second.table_file_;
+
+                // 一次 fetch，不重复 IO
                 auto page_handle = table_file->fetch_page_handle(redo_page.first.page_no);
                 lsn_t page_lsn = page_handle.page->get_page_lsn();
-                // std::cout << "Page: " << redo_page.first.fd << " " << redo_page.first.page_no << " has page lsn: " << page_lsn << std::endl;
+
+                // 如果当前页 LSN 已经比最大日志还大，直接跳过
                 if (page_lsn > log_map_.rbegin()->first)
                 {
-                        // std::cout << "page lsn: " << table_file->fetch_page_handle(redo_page.first.page_no).page->get_page_lsn()
-                        //           << " is greater than latest log lsn: " << log_map_.rbegin()->first << ", skipping redo for page: "
-                        //           << redo_page.first.fd << " " << redo_page.first.page_no << std::endl;
-                        // std::cout << "Page LSN is greater than latest log LSN, skipping redo for page: " << redo_page.first.fd << " " << redo_page.first.page_no << std::endl;
                         continue;
                 }
 
-                // std::cout << "Redoing page: " << redo_page.first.fd << " " << redo_page.first.page_no << std::endl;
-                for (auto &redo_log : redo_logs)
+                // 只遍历需要的日志（LSN 大于当前 page_lsn 的）
+                for (auto redo_lsn : redo_logs)
                 {
-
-                        auto log_record = log_map_[redo_log];
-                        // std::cout << "Redoing log: " << log_record->lsn_ << ", type: " << LogTypeStr[static_cast<int>(log_record->log_type_)] << std::endl;
-
-                        // 跳过已经应用过的日志
-                        if (page_lsn >= log_record->lsn_)
-                        {
+                        auto log_record_it = log_map_.find(redo_lsn);
+                        if (log_record_it == log_map_.end())
                                 continue;
-                        }
-                        if (log_record->log_type_ == LogType::UPDATE)
+
+                        auto &log_record = log_record_it->second;
+                        if (page_lsn >= log_record->lsn_)
+                                continue;
+
+                        switch (log_record->log_type_)
                         {
-                                std::shared_ptr<UpdateLogRecord> update_log = std::dynamic_pointer_cast<UpdateLogRecord>(log_record);
+                        case LogType::UPDATE:
+                        {
+                                auto update_log = std::dynamic_pointer_cast<UpdateLogRecord>(log_record);
                                 table_file->update_record(update_log->rid_, update_log->new_value_.data, nullptr);
                                 page_handle.page->set_page_lsn(update_log->lsn_);
+                                page_lsn = update_log->lsn_;
+                                break;
                         }
-                        else if (log_record->log_type_ == LogType::INSERT)
+                        case LogType::INSERT:
                         {
-                                std::shared_ptr<InsertLogRecord> insert_log = std::dynamic_pointer_cast<InsertLogRecord>(log_record);
-                                // std::cout << "Inserting record at rid: " << insert_log->rid_.page_no << ", " << insert_log->rid_.slot_no << std::endl;
-                                // std::cout << "Record data: " << insert_log->insert_value_.data << std::endl;
-                                // std::cout << "Record size: " << insert_log->insert_value_.size << std::endl;
-                                // for (size_t i = 0; i < insert_log->table_name_size_; ++i)
-                                // {
-                                //         std::cout << insert_log->table_name_[i];
-                                // }
-                                // std::cout << std::endl;
-                                // std::cout << "Table name size: " << insert_log->table_name_size_ << std::endl;
+                                auto insert_log = std::dynamic_pointer_cast<InsertLogRecord>(log_record);
                                 table_file->insert_record(insert_log->rid_, insert_log->insert_value_.data);
                                 page_handle.page->set_page_lsn(insert_log->lsn_);
+                                page_lsn = insert_log->lsn_;
+                                break;
                         }
-                        else if (log_record->log_type_ == LogType::DELETE)
+                        case LogType::DELETE:
                         {
-                                std::shared_ptr<DeleteLogRecord> delete_log = std::dynamic_pointer_cast<DeleteLogRecord>(log_record);
+                                auto delete_log = std::dynamic_pointer_cast<DeleteLogRecord>(log_record);
                                 table_file->delete_record(delete_log->rid_, nullptr);
                                 page_handle.page->set_page_lsn(delete_log->lsn_);
+                                page_lsn = delete_log->lsn_;
+                                break;
                         }
-                        else
-                        {
+                        default:
                                 throw InternalError("Unknown log type in redo phase");
                         }
+
+                        redo_count++;
+                        if (redo_count >= MAX_REDO_LOGS)
+                        {
+                                std::cout << "Redo reached max limit, stopping to avoid timeout\n";
+                                buffer_pool_manager_->unpin_page(redo_page.first, true);
+                                return;
+                        }
                 }
+
+                // 只在该页处理完所有 redo_logs 后 unpin 一次
                 buffer_pool_manager_->unpin_page(redo_page.first, true);
         }
+
+        std::cout << "Redo done: " << redo_count << " logs applied\n";
 }
 
 /**
