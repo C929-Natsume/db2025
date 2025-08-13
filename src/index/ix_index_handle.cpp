@@ -468,12 +468,9 @@ page_id_t IxIndexHandle::insert_entry(const char *key, const Rid &value, Transac
     std::cout<<"before insert size="<<leaf_node->get_size()<<std::endl;
     std::printf("insert key=%s\n",key);
     // 2. 在该叶子节点中插入键值对
-    int old_size = leaf_node->get_size();
     leaf_node->insert(key, value);
-    int new_size = leaf_node->get_size();
     std::cout<<"insert entry end"<<std::endl;
     std::cout<<"after insert size="<<leaf_node->get_size()<<std::endl;
-
     // 3. 判断是否需要分裂
     if (leaf_node->get_size() >= leaf_node->get_max_size()) 
     {
