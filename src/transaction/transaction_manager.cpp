@@ -639,13 +639,59 @@ void TransactionManager::GarbageCollection(LogManager *log_manager)
     
     // 通过dbmeta中的tuple_metas遍历所有记录
     // 注意：这里我们直接遍历数据库中所有记录的元数据
-    for (const auto& tuple_meta_entry : sm_manager_->db_.tuple_metas) {
-        Rid rid = tuple_meta_entry.first;
+    auto& tuple_metas = sm_manager_->db_.tuple_metas;
+    for (auto tuple_meta_it = tuple_metas.begin(); tuple_meta_it != tuple_metas.end();) {
+        Rid rid = tuple_meta_it->first;
+        TupleMeta tuple_meta = tuple_meta_it->second;
+        
+        // 如果元组被逻辑删除，可以删除其物理元组
+        if (tuple_meta.is_deleted_) {
+            std::cout << "发现被逻辑删除的元组 (" << rid.page_no << ", " << rid.slot_no << ")，准备删除物理元组" << std::endl;
+            
+            // 查找该元组属于哪个表
+            bool found_table = false;
+            for (const auto& table_pair : sm_manager_->fhs_) {
+                const std::string& table_name = table_pair.first;
+                RmFileHandle* file_handle = table_pair.second.get();
+                
+                // 检查该表是否包含这个RID
+                if (rid.page_no < file_handle->get_file_size() && file_handle->is_record(rid)) {
+                    // 创建上下文用于删除记录
+                    auto context = std::make_shared<Context>(lock_manager_, log_manager, nullptr);
+                    
+                    // 删除物理记录
+                    file_handle->delete_record(rid, context.get());
+                    std::cout << "已删除表 " << table_name << " 中的物理元组 (" << rid.page_no << ", " << rid.slot_no << ")" << std::endl;
+                    
+                    // 也需要删除版本信息
+                    std::unique_lock<std::shared_mutex> version_lock(version_info_mutex_);
+                    auto page_it = version_info_.find(rid.page_no);
+                    if (page_it != version_info_.end()) {
+                        auto page_version_info = page_it->second;
+                        version_lock.unlock();
+                        
+                        std::unique_lock<std::shared_mutex> page_lock(page_version_info->mutex_);
+                        page_version_info->prev_version_.erase(rid.slot_no);
+                        std::cout << "已删除版本信息 (" << rid.page_no << ", " << rid.slot_no << ")" << std::endl;
+                    }
+                    
+                    found_table = true;
+                    break;
+                }
+            }
+            
+            // 如果找到了对应的表并删除了物理元组，则从元数据中也删除该条目
+            if (found_table) {
+                tuple_meta_it = tuple_metas.erase(tuple_meta_it);
+                continue; // 继续下一个元组
+            }
+        }
         
         // 通过RID获取tuple的VersionLink
         auto version_link = GetVersionLink(rid);
         if (!version_link.has_value()) {
             // 没有版本链接，跳过
+            ++tuple_meta_it;
             continue;
         }
         
@@ -663,14 +709,12 @@ void TransactionManager::GarbageCollection(LogManager *log_manager)
             auto undo_log = *undo_log_optional;
             
             // 如果undo log ts < watermark, 将undo log的is_delete置为true
-            if (undo_log.ts_ < watermark) 
-            {
+            if (undo_log.ts_ < watermark) {
                 undo_log.is_deleted_ = true;
                 // 更新撤销日志
                 std::unique_lock<std::mutex> lock(latch_);
                 auto txn_it = txn_map.find(current_link.prev_txn_);
-                if (txn_it != txn_map.end()) 
-                {
+                if (txn_it != txn_map.end()) {
                     auto txn = txn_it->second;
                     txn->ModifyUndoLog(current_link.prev_log_idx_, undo_log);
                 }
@@ -680,6 +724,8 @@ void TransactionManager::GarbageCollection(LogManager *log_manager)
             // 移动到下一个版本
             current_link = undo_log.prev_version_;
         }
+        
+        ++tuple_meta_it;
     }
     
     // 遍历所有txn，如果txn的所有undo log被删除，则将txn从txn_map_中移除
@@ -705,153 +751,13 @@ void TransactionManager::GarbageCollection(LogManager *log_manager)
         }
         
         // 如果所有undo log都被删除，则移除该事务
-        if (all_deleted)
-        {
-            std::cout<<"事务"<<txn->get_transaction_id()<<"被从事务表中清除"<<std::endl;
+        if (all_deleted) {
             txn_it = txn_map.erase(txn_it);
-        } 
-        else 
+        } else {
             ++txn_it;
+        }
     }
     lock.unlock();
     
     std::cout << "垃圾回收完成" << std::endl;
 }
-
-
-
-// /**
-//  * @brief 垃圾回收。仅在所有事务都未访问时调用
-//  */
-// void TransactionManager::GarbageCollection(LogManager *log_manager)
-// {
-//     std::cout << "开始垃圾回收" << std::endl;
-    
-//     // 获取当前最低读时间戳（水印）
-//     timestamp_t watermark = GetWatermark();
-//     std::cout << "当前水印为" << watermark << std::endl;
-    
-//     // 通过dbmeta中的tuple_metas遍历所有记录
-//     // 注意：这里我们直接遍历数据库中所有记录的元数据
-//     auto& tuple_metas = sm_manager_->db_.tuple_metas;
-//     for (auto tuple_meta_it = tuple_metas.begin(); tuple_meta_it != tuple_metas.end();) {
-//         Rid rid = tuple_meta_it->first;
-//         TupleMeta tuple_meta = tuple_meta_it->second;
-        
-//         // 如果元组被逻辑删除，可以删除其物理元组
-//         if (tuple_meta.is_deleted_) {
-//             std::cout << "发现被逻辑删除的元组 (" << rid.page_no << ", " << rid.slot_no << ")，准备删除物理元组" << std::endl;
-            
-//             // 查找该元组属于哪个表
-//             bool found_table = false;
-//             for (const auto& table_pair : sm_manager_->fhs_) {
-//                 const std::string& table_name = table_pair.first;
-//                 RmFileHandle* file_handle = table_pair.second.get();
-                
-//                 // 检查该表是否包含这个RID
-//                 if (rid.page_no < file_handle->get_file_size() && file_handle->is_record(rid)) {
-//                     // 创建上下文用于删除记录
-//                     auto context = std::make_shared<Context>(lock_manager_, log_manager, nullptr);
-                    
-//                     // 删除物理记录
-//                     file_handle->delete_record(rid, context.get());
-//                     std::cout << "已删除表 " << table_name << " 中的物理元组 (" << rid.page_no << ", " << rid.slot_no << ")" << std::endl;
-                    
-//                     // 也需要删除版本信息
-//                     std::unique_lock<std::shared_mutex> version_lock(version_info_mutex_);
-//                     auto page_it = version_info_.find(rid.page_no);
-//                     if (page_it != version_info_.end()) {
-//                         auto page_version_info = page_it->second;
-//                         version_lock.unlock();
-                        
-//                         std::unique_lock<std::shared_mutex> page_lock(page_version_info->mutex_);
-//                         page_version_info->prev_version_.erase(rid.slot_no);
-//                         std::cout << "已删除版本信息 (" << rid.page_no << ", " << rid.slot_no << ")" << std::endl;
-//                     }
-                    
-//                     found_table = true;
-//                     break;
-//                 }
-//             }
-            
-//             // 如果找到了对应的表并删除了物理元组，则从元数据中也删除该条目
-//             if (found_table) {
-//                 tuple_meta_it = tuple_metas.erase(tuple_meta_it);
-//                 continue; // 继续下一个元组
-//             }
-//         }
-        
-//         // 通过RID获取tuple的VersionLink
-//         auto version_link = GetVersionLink(rid);
-//         if (!version_link.has_value()) {
-//             // 没有版本链接，跳过
-//             ++tuple_meta_it;
-//             continue;
-//         }
-        
-//         // 遍历tuple的undo log链
-//         auto current_link = version_link->prev_;
-//         while (current_link.IsValid()) {
-//             // 获取版本对应的撤销日志
-//             auto undo_log_optional = GetUndoLogOptional(current_link);
-            
-//             // 如果找不到撤销日志或者产生了悬空指针，跳出循环
-//             if (!undo_log_optional.has_value()) {
-//                 break;
-//             }
-            
-//             auto undo_log = *undo_log_optional;
-            
-//             // 如果undo log ts < watermark, 将undo log的is_delete置为true
-//             if (undo_log.ts_ < watermark) {
-//                 undo_log.is_deleted_ = true;
-//                 // 更新撤销日志
-//                 std::unique_lock<std::mutex> lock(latch_);
-//                 auto txn_it = txn_map.find(current_link.prev_txn_);
-//                 if (txn_it != txn_map.end()) {
-//                     auto txn = txn_it->second;
-//                     txn->ModifyUndoLog(current_link.prev_log_idx_, undo_log);
-//                 }
-//                 lock.unlock();
-//             }
-            
-//             // 移动到下一个版本
-//             current_link = undo_log.prev_version_;
-//         }
-        
-//         ++tuple_meta_it;
-//     }
-    
-//     // 遍历所有txn，如果txn的所有undo log被删除，则将txn从txn_map_中移除
-//     // 但是不能删除未提交(COMMITTED)的txn
-//     std::unique_lock<std::mutex> lock(latch_);
-//     for (auto txn_it = txn_map.begin(); txn_it != txn_map.end();) {
-//         auto txn = txn_it->second;
-        
-//         // 跳过未提交的事务
-//         if (txn->get_state() != TransactionState::COMMITTED) {
-//             ++txn_it;
-//             continue;
-//         }
-        
-//         // 检查该事务的所有undo log是否都被标记为删除
-//         bool all_deleted = true;
-//         auto undo_logs = txn->get_undo_log();
-//         for (const auto& undo_log : undo_logs) {
-//             if (!undo_log.is_deleted_) {
-//                 all_deleted = false;
-//                 break;
-//             }
-//         }
-        
-//         // 如果所有undo log都被删除，则移除该事务
-//         if (all_deleted) {
-//             txn_it = txn_map.erase(txn_it);
-//         } else {
-//             ++txn_it;
-//         }
-//     }
-//     lock.unlock();
-    
-//     std::cout << "垃圾回收完成" << std::endl;
-// }
