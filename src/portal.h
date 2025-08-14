@@ -198,7 +198,7 @@ public:
             std::cout<<"ProjectionPlan"<<std::endl;
             std::cout<<"x->new_names_.size()"<<x->new_names_.size()<<std::endl;
             return std::make_unique<ProjectionExecutor>(convert_plan_executor(x->subplan_, context),
-                                                        x->sel_cols_,x->new_names_);
+                                                        x->sel_cols_);
         }
         else if (auto x = std::dynamic_pointer_cast<ScanPlan>(plan))
         {
