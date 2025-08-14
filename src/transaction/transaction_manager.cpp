@@ -225,11 +225,29 @@ void TransactionManager::abort(Transaction *txn, LogManager *log_manager)
             
             auto insert_rec = rec->GetRecord();
 
+            // 恢复记录
+            // sm_manager_->fhs_.at(tab_name).get()->insert_record(rid, insert_rec.data);
+            // 恢复索引
+            for (auto &index : tab_meta.indexes)
+            {
+                auto ih = sm_manager_->ihs_.at(sm_manager_->get_ix_manager()->get_index_name(tab_name, index.cols)).get();
+                char key[index.col_tot_len];
+                int offset = 0;
+                for (int j = 0; j < index.col_num; j++)
+                {
+                    memcpy(key + offset, insert_rec.data + index.cols[j].offset, index.cols[j].len);
+                    offset += index.cols[j].len;
+                }
+                if (!ih->unique_check(key, txn))
+                    throw UniqueCheckError();
+            }
+
             // 恢复记录元数据
             TupleMeta record_meta;
             record_meta.ts_ = txn->get_read_ts(); // 恢复为事务开始时的时间戳
             record_meta.is_deleted_ = false;
             sm_manager_->db_.SetTupleMeta(rid, record_meta);
+
             // 恢复mvcc版本信息
             if(version_info_.find(rid.page_no)==version_info_.end())
             {
@@ -261,22 +279,7 @@ void TransactionManager::abort(Transaction *txn, LogManager *log_manager)
                     }    
                 }
             }
-            // 恢复记录
-            // sm_manager_->fhs_.at(tab_name).get()->insert_record(rid, insert_rec.data);
-            // 恢复索引
-            for (auto &index : tab_meta.indexes)
-            {
-                auto ih = sm_manager_->ihs_.at(sm_manager_->get_ix_manager()->get_index_name(tab_name, index.cols)).get();
-                char key[index.col_tot_len];
-                int offset = 0;
-                for (int j = 0; j < index.col_num; j++)
-                {
-                    memcpy(key + offset, insert_rec.data + index.cols[j].offset, index.cols[j].len);
-                    offset += index.cols[j].len;
-                }
-                if (!ih->unique_check(key, txn))
-                    throw UniqueCheckError();
-            }
+
             // Insert into record file
             std::cout << "ready to insert into record file" << std::endl;
             // Insert into index
@@ -302,7 +305,34 @@ void TransactionManager::abort(Transaction *txn, LogManager *log_manager)
         }
         else if (rec->GetWriteType() == WType::UPDATE_TUPLE)
         {
-            std::cout << "回滚UPDATE操作，RID: (" << rid.page_no << ", " << rid.slot_no << ")" << std::endl;
+            std::cout << "回滚UPDATE操作，RID: (" << rid.page_no << ", " << rid.slot_no << ")" << std::endl;                 
+            auto old_rec = rec->GetRecord();
+            auto new_rec = sm_manager_->fhs_.at(tab_name).get()->get_record(rid, context.get());
+            // 复原索引
+            for (auto &index : tab_meta.indexes)
+            {
+                auto ih = sm_manager_->ihs_.at(sm_manager_->get_ix_manager()->get_index_name(tab_name, index.cols)).get();
+                char old_key[index.col_tot_len];
+                char new_key[index.col_tot_len];
+                int old_offset = 0;
+                int new_offset = 0;
+                for (int i = 0; i < index.col_num; ++i)
+                {
+                    memcpy(old_key + old_offset, (&old_rec)->data + index.cols[i].offset, index.cols[i].len);
+                    old_offset += index.cols[i].len;
+                }
+                for (int i = 0; i < index.col_num; ++i)
+                {
+                    memcpy(new_key + new_offset, new_rec->data + index.cols[i].offset, index.cols[i].len);
+                    new_offset += index.cols[i].len;
+                }
+                if (memcmp(new_key, old_key, index.col_tot_len) != 0)
+                {
+                    if (!ih->unique_check(old_key, txn))
+                        throw UniqueCheckError();
+                }
+            }
+
             // 恢复mvcc版本信息
             if(version_info_.find(rid.page_no)==version_info_.end())
             {
@@ -334,33 +364,8 @@ void TransactionManager::abort(Transaction *txn, LogManager *log_manager)
                         }
                     }    
                 }
-            }                    
-            auto old_rec = rec->GetRecord();
-            auto new_rec = sm_manager_->fhs_.at(tab_name).get()->get_record(rid, context.get());
-            // 复原索引
-            for (auto &index : tab_meta.indexes)
-            {
-                auto ih = sm_manager_->ihs_.at(sm_manager_->get_ix_manager()->get_index_name(tab_name, index.cols)).get();
-                char old_key[index.col_tot_len];
-                char new_key[index.col_tot_len];
-                int old_offset = 0;
-                int new_offset = 0;
-                for (int i = 0; i < index.col_num; ++i)
-                {
-                    memcpy(old_key + old_offset, (&old_rec)->data + index.cols[i].offset, index.cols[i].len);
-                    old_offset += index.cols[i].len;
-                }
-                for (int i = 0; i < index.col_num; ++i)
-                {
-                    memcpy(new_key + new_offset, new_rec->data + index.cols[i].offset, index.cols[i].len);
-                    new_offset += index.cols[i].len;
-                }
-                if (memcmp(new_key, old_key, index.col_tot_len) != 0)
-                {
-                    if (!ih->unique_check(old_key, txn))
-                        throw UniqueCheckError();
-                }
-            }
+            }   
+            
             for (auto &index : tab_meta.indexes)
             {
                 auto ih = sm_manager_->ihs_.at(sm_manager_->get_ix_manager()->get_index_name(tab_name, index.cols)).get();
