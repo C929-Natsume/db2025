@@ -112,18 +112,24 @@ class ProjectionPlan : public Plan
             Plan::tag = tag;
             subplan_ = std::move(subplan);
             sel_cols_ = std::move(sel_cols);
-            for(auto i = 0; i < sel_cols.size(); i++)
+            new_names_ = std::move(new_names);
+            for(auto i = 0; i < sel_cols_.size(); i++)
             {
-                final_cols_.push_back(sel_cols[i]);
-                if(new_names[i].has_name)
+                if(new_names_[i].has_name)
                 {
-                    final_cols_[i].col_name = new_names[i].name;
+                    TabCol new_col = {.tab_name = sel_cols_[i].tab_name, .col_name = new_names_[i].name};
+                    final_cols_.push_back(new_col);
+                }
+                else
+                {
+                    final_cols_.push_back(sel_cols_[i]);
                 }
             }
         }
         ~ProjectionPlan(){}
         std::shared_ptr<Plan> subplan_;
         std::vector<TabCol> sel_cols_;
+        std::vector<new_name> new_names_ ;
         std::vector<TabCol> final_cols_;
         
 };

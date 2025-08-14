@@ -100,7 +100,7 @@ public:
                 std::cout << "Creating PortalStmt..." << std::endl;
 
                 auto portal = std::make_shared<PortalStmt>(PORTAL_ONE_SELECT,
-                                                           std::move(p->sel_cols_),
+                                                           std::move(p->final_cols_),
                                                            std::move(root),
                                                            plan);
 

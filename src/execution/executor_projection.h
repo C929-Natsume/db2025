@@ -62,7 +62,7 @@ public:
                 throw ColumnNotFoundError(sel_col.tab_name + "." + sel_col.col_name);
             }
 
-            sel_idxs_.push_back(std::distance(prev_cols.begin(), it));
+                        sel_idxs_.push_back(std::distance(prev_cols.begin(), it));
 
             // 创建新的列元数据
             ColMeta new_col = *it;
