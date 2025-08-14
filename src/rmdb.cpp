@@ -181,6 +181,7 @@ void *client_handler(void *sock_fd) {
         if(context->txn_->get_txn_mode() == false)
         {
             txn_manager->commit(context->txn_, context->log_mgr_);
+            txn_manager->GarbageCollection();
         }
     }
 
