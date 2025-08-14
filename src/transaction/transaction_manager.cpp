@@ -276,7 +276,7 @@ void TransactionManager::abort(Transaction *txn, LogManager *log_manager)
 }
 
 
-void GarbageCollection()
+void TransactionManager::GarbageCollection()
 {
     for (auto txn_it = TransactionManager::txn_map.begin(); txn_it != TransactionManager::txn_map.end();) 
     {
