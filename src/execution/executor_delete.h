@@ -44,7 +44,7 @@ public:
         {
             return nullptr; // 没有更多记录
         }
-        for (const auto &rid : rids_)
+        for (auto &rid : rids_)
         {
             //先删除索引
             auto rec = fh_->get_record(rid, context_);
