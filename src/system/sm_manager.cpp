@@ -148,6 +148,7 @@ void SmManager::flush_meta()
     // 默认清空文件
     std::ofstream ofs(DB_META_NAME);
     ofs << db_;
+    std::cout << "Flush database metadata to disk." << std::endl;
 }
 
 /**

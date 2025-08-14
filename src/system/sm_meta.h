@@ -386,22 +386,28 @@ public:
         size_t n;
 
         is >> db_meta.name_;
+        std::cout << "Load database name: " << db_meta.name_ << std::endl;
         is >> db_meta.is_close_;
+        std::cout << "Database is_close: " << db_meta.is_close_ << std::endl;
         is >> n;
+        std::cout << "Loading " << n << " tables." << std::endl;
         for (size_t i = 0; i < n; i++)
         {
             TabMeta tab;
             is >> tab;
             db_meta.tabs_[tab.name] = tab;
+            std::cout << "Loaded table: " << tab.name << std::endl;
         }
 
         size_t tuple_meta_count;
         is >> tuple_meta_count;
+        std::cout << "Loading " << tuple_meta_count << " tuple metas." << std::endl;
         for (size_t i = 0; i < tuple_meta_count; i++)
         {
             Rid rid;
             TupleMeta meta;
             is >> rid.page_no >> rid.slot_no >> meta.ts_ >> meta.is_deleted_ >> meta.is_inserting_;
+            std::cout << "Loaded tuple meta for Rid: (" << rid.page_no << ", " << rid.slot_no << ") with ts: " << meta.ts_ << ", is_deleted: " << meta.is_deleted_ << ", is_inserting: " << meta.is_inserting_ << std::endl;
             db_meta.tuple_metas[rid] = meta;
         }
         return is;

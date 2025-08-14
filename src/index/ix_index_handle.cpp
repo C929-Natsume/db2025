@@ -833,8 +833,6 @@ Rid IxIndexHandle::get_rid(const Iid &iid) const
     IxNodeHandle *node = fetch_node(iid.page_no);
     if (iid.slot_no >= node->get_size())
     {
-        std::cerr << "here IndexEntryNotFoundError: Invalid slot number " << iid.slot_no
-                  << " for page number " << iid.page_no << std::endl;
         throw IndexEntryNotFoundError();
     }
     buffer_pool_manager_->unpin_page(node->get_page_id(), false); // unpin it!

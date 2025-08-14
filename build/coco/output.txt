@@ -1,9 +1,2 @@
-| Tables |
-| c |
 | id | val |
-| id | val |
-| 1 | 1 |
-| id | val |
-| id | val |
-| 1 | 1 |
-| id | val |
+| 2 | 2 |

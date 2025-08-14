@@ -1,9 +1,0 @@
-| Tables |
-| coco |
-| id | val |
-| 1 | 1 |
-| id | val |
-| 1 | 1 |
-| 2 | 2 |
-| id | val |
-failure
