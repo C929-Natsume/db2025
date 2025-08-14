@@ -278,8 +278,7 @@ void TransactionManager::abort(Transaction *txn, LogManager *log_manager)
 
 void GarbageCollection()
 {
-    std::unique_lock<std::mutex> lock(latch_);
-    for (auto txn_it = txn_map.begin(); txn_it != txn_map.end();) 
+    for (auto txn_it = TransactionManager::txn_map.begin(); txn_it != TransactionManager::txn_map.end();) 
     {
         auto txn = txn_it->second;
         
@@ -289,7 +288,6 @@ void GarbageCollection()
             continue;
         }
            
-        txn_it = txn_map.erase(txn_it);
+        txn_it = TransactionManager::txn_map.erase(txn_it);
     }
-    lock.unlock();  
 }
