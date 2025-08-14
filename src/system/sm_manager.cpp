@@ -112,17 +112,13 @@ void SmManager::open_db(const std::string &db_name)
     {
         throw FileNotFoundError(DB_META_NAME);
     }
-    std::cout << "step1" << std::endl;
     ifs >> db_;
-    std::cout << "step2" << std::endl;
     ifs.close();
-    std::cout << "step3" << std::endl;
     // 打开所有的表文件
     for (auto &entry : db_.tabs_)
     {
         fhs_.emplace(entry.first, rm_manager_->open_file(entry.first));
     }
-    std::cout << "step4" << std::endl;
     // 打开所有的索引文件
     for (auto &entry : db_.tabs_)
     {
@@ -137,7 +133,6 @@ void SmManager::open_db(const std::string &db_name)
             ihs_.emplace(tab.name, ix_manager_->open_index(tab.name, col_names));
         }
     }
-    std::cout << "step5" << std::endl;
 }
 
 /**

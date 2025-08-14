@@ -4,3 +4,7 @@ failure
 failure
 | id | val |
 failure
+| id | val |
+| 1 | 1 |
+| id | val |
+| 1 | 1 |
