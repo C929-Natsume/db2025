@@ -74,20 +74,7 @@ public:
             //     continue;
             // }
 
-            // 原子性地更新记录的元数据，防止TOCTTOU问题
-            auto updated_record_meta = record_meta;
-            updated_record_meta.ts_ = TXN_START_ID + context_->txn_->get_transaction_id(); // 设置为事务ID
-            updated_record_meta.is_deleted_ = false; // 更新操作不会删除记录
             
-            // 使用原子操作更新元数据，如果在此期间有其他事务修改了元数据，则操作失败
-            if (!sm_manager_->db_.atomic_check_and_update_tuple_meta(rid, record_meta, updated_record_meta)) 
-            {
-                // 如果原子更新失败，说明有其他事务修改了元数据，需要重新检查写写冲突
-                context_->txn_->set_state(TransactionState::ABORTED);
-                throw TransactionAbortException(context_->txn_->get_transaction_id(), AbortReason::UPGRADE_CONFLICT);
-            }
-            
-            std::cout<<"第"<<rid.page_no<<"页第"<<rid.slot_no<<"个记录元数据更新为("<<updated_record_meta.ts_<<updated_record_meta.is_deleted_<<")"<<std::endl;
           
             // 处理clause
             for (const auto &clause : set_clauses_)
@@ -361,6 +348,20 @@ public:
                 }
             }
 
+            // 原子性地更新记录的元数据，防止TOCTTOU问题
+            auto updated_record_meta = record_meta;
+            updated_record_meta.ts_ = TXN_START_ID + context_->txn_->get_transaction_id(); // 设置为事务ID
+            updated_record_meta.is_deleted_ = false; // 更新操作不会删除记录
+            
+            // 使用原子操作更新元数据，如果在此期间有其他事务修改了元数据，则操作失败
+            if (!sm_manager_->db_.atomic_check_and_update_tuple_meta(rid, record_meta, updated_record_meta)) 
+            {
+                // 如果原子更新失败，说明有其他事务修改了元数据，需要重新检查写写冲突
+                context_->txn_->set_state(TransactionState::ABORTED);
+                throw TransactionAbortException(context_->txn_->get_transaction_id(), AbortReason::UPGRADE_CONFLICT);
+            }
+            std::cout<<"第"<<rid.page_no<<"页第"<<rid.slot_no<<"个记录元数据更新为("<<updated_record_meta.ts_<<updated_record_meta.is_deleted_<<")"<<std::endl;
+
             // 更新索引
             for (auto &index : tab_.indexes)
             {
@@ -385,8 +386,11 @@ public:
                 }
             }
 
+
+
             // 更新记录文件
             fh_->update_record(rid, rec->data, context_);
+
 
             // 添加到write_record
             RmRecord rec_copy{rec->size};
