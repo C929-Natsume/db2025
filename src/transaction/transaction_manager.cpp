@@ -1129,30 +1129,35 @@ void TransactionManager::DeserializeTransactionState(const std::string &db_path)
 
 void TransactionManager::checkpoint(Context *context, SmManager *sm_manager)
 {
-    // std::scoped_lock lock(latch_);
-    // std::cout << "start checkpoint" << std::endl;
-    // this->commit(context->txn_, context->log_mgr_);
-    // std::cout << "finish commit current txn" << std::endl;
-    // // 等待现有事务完成
-    // std::mutex mtx;
-    // std::unique_lock<std::mutex> lck(mtx);
-    // cv_.wait(lck, [&]()
-    //          { return std::all_of(txn_map.begin(), txn_map.end(), [&](const auto &pair)
-    //                               { return pair.second->get_state() == TransactionState::COMMITTED || pair.second->get_state() == TransactionState::ABORTED; }); });
-    // std::cout << "all txn finished" << std::endl;
-    // // 刷新磁盘
-    // char *cwd = getcwd(NULL, 0);
-    // if (cwd != NULL)
-    // {
-    //     std::string db_path(cwd);
-    //     free(cwd);
-    //     SerializeTransactionState(db_path);
-    // }
-    // sm_manager->flush_meta();
-    // sm_manager->flush_all_pages();
+    std::scoped_lock lock(latch_);
+    std::cout << "start checkpoint" << std::endl;
+    this->commit(context->txn_, context->log_mgr_);
+    std::cout << "finish commit current txn" << std::endl;
+    // 等待现有事务完成
+    std::mutex mtx;
+    std::unique_lock<std::mutex> lck(mtx);
+    cv_.wait(lck, [&]()
+             { return std::all_of(txn_map.begin(), txn_map.end(), [&](const auto &pair)
+                                  { return pair.second->get_state() == TransactionState::COMMITTED || pair.second->get_state() == TransactionState::ABORTED; }); });
+    std::cout << "all txn finished" << std::endl;
+    // 刷新磁盘
+    next_timestamp_++;
+    last_commit_ts_++;
+    char *cwd = getcwd(NULL, 0);
+    if (cwd != NULL)
+    {
+        std::string db_path(cwd);
+        free(cwd);
+        SerializeTransactionState(db_path);
+    }
 
-    // std::cout << "finish flush all pages" << std::endl;
-    // // 添加日志
-    // CheckpointLogRecord log_record;
-    // context->log_mgr_->add_checkpoint_log(&log_record);
+    sm_manager->flush_meta();
+    sm_manager->flush_all_pages();
+
+    std::cout << "finish flush all pages" << std::endl;
+    // 添加日志
+    next_timestamp_--;
+    last_commit_ts_--;
+    CheckpointLogRecord log_record;
+    context->log_mgr_->add_checkpoint_log(&log_record);
 }
