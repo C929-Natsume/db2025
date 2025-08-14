@@ -90,9 +90,8 @@ public:
      */    
     Transaction* get_transaction(txn_id_t txn_id) {
         if(txn_id == INVALID_TXN_ID) return nullptr;
-        std::cout<<"get transaction"<<txn_id<<std::endl;
         std::unique_lock<std::mutex> lock(latch_);
-        if(TransactionManager::txn_map.find(txn_id) == TransactionManager::txn_map.end()) return nullptr;
+        assert(TransactionManager::txn_map.find(txn_id) != TransactionManager::txn_map.end());
         auto *res = TransactionManager::txn_map[txn_id];
         lock.unlock();
         assert(res != nullptr);
@@ -139,8 +138,6 @@ public:
     /** @brief 垃圾回收。仅在所有事务都未访问时调用。 */
     void GarbageCollection(LogManager *log_manager);
 
-    void SerializeVersionInfo(const std::string& db_path);
-    void DeserializeVersionInfo(const std::string& db_path);
     void SerializeTransactionState(const std::string& db_path);
     void DeserializeTransactionState(const std::string& db_path);
 

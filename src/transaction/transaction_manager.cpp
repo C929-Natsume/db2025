@@ -830,187 +830,38 @@ void TransactionManager::GarbageCollection(LogManager *log_manager)
     
     // 遍历所有txn，如果txn的所有undo log被删除，则将txn从txn_map_中移除
     // 但是不能删除未提交(COMMITTED)的txn
-    std::unique_lock<std::mutex> lock(latch_);
-    for (auto txn_it = txn_map.begin(); txn_it != txn_map.end();) {
-        auto txn = txn_it->second;
+    // std::unique_lock<std::mutex> lock(latch_);
+    // for (auto txn_it = txn_map.begin(); txn_it != txn_map.end();) {
+    //     auto txn = txn_it->second;
         
-        // 跳过未提交的事务
-        if (txn->get_state() != TransactionState::COMMITTED) {
-            ++txn_it;
-            continue;
-        }
+    //     // 跳过未提交的事务
+    //     if (txn->get_state() != TransactionState::COMMITTED) {
+    //         ++txn_it;
+    //         continue;
+    //     }
         
-        // 检查该事务的所有undo log是否都被标记为删除
-        bool all_deleted = true;
-        auto undo_logs = txn->get_undo_log();
-        for (const auto& undo_log : undo_logs) {
-            if (!undo_log.is_deleted_) {
-                all_deleted = false;
-                break;
-            }
-        }
+    //     // 检查该事务的所有undo log是否都被标记为删除
+    //     bool all_deleted = true;
+    //     auto undo_logs = txn->get_undo_log();
+    //     for (const auto& undo_log : undo_logs) {
+    //         if (!undo_log.is_deleted_) {
+    //             all_deleted = false;
+    //             break;
+    //         }
+    //     }
         
-        // 如果所有undo log都被删除，则移除该事务
-        if (all_deleted) {
-            txn_it = txn_map.erase(txn_it);
-        } else {
-            ++txn_it;
-        }
-    }
-    lock.unlock();
+    //     // 如果所有undo log都被删除，则移除该事务
+    //     if (all_deleted) {
+    //         txn_it = txn_map.erase(txn_it);
+    //     } else {
+    //         ++txn_it;
+    //     }
+    // }
+    // lock.unlock();
     
     std::cout << "垃圾回收完成" << std::endl;
 }
 
-
-/**
- * @brief 将版本信息序列化到磁盘
- */
-void TransactionManager::SerializeVersionInfo(const std::string& db_path) {
-    std::string version_file = db_path + "/version_info.dat";
-    std::ofstream outfile(version_file, std::ios::binary);
-    
-    if (!outfile.is_open()) {
-        std::cerr << "无法打开版本信息文件进行写入: " << version_file << std::endl;
-        return;
-    }
-    
-    // 获取共享锁以安全地读取version_info_
-    std::shared_lock<std::shared_mutex> version_lock(version_info_mutex_);
-    
-    // 写入版本信息的数量
-    size_t page_count = version_info_.size();
-    outfile.write(reinterpret_cast<const char*>(&page_count), sizeof(page_count));
-    
-    // 遍历每个页面的版本信息
-    for (const auto& page_entry : version_info_) {
-        page_id_t page_id = page_entry.first;
-        const auto& page_version_info = page_entry.second;
-        
-        // 写入页面ID
-        outfile.write(reinterpret_cast<const char*>(&page_id), sizeof(page_id));
-        
-        // 获取页面版本信息的锁
-        std::shared_lock<std::shared_mutex> page_lock(page_version_info->mutex_);
-        
-        // 写入该页面的槽位数量
-        size_t slot_count = page_version_info->prev_version_.size();
-        std::cout << "正在写入版本信息 (" << page_id << ")" << std::endl;
-        std::cout <<"该页slot数量为:"<<page_version_info->prev_version_.size()<<std::endl;
-        outfile.write(reinterpret_cast<const char*>(&slot_count), sizeof(slot_count));
-        
-        // 遍历每个槽位的版本信息
-        for (const auto& slot_entry : page_version_info->prev_version_) {
-            Rid rid;
-            rid.page_no = page_id;
-            rid.slot_no = slot_entry.first;
-            std::cout << "正在写入版本信息 (" << rid.page_no << ", " << rid.slot_no << ")" << std::endl;
-            
-            const VersionUndoLink& version_link = slot_entry.second;
-            
-            // 写入RID
-            outfile.write(reinterpret_cast<const char*>(&rid.page_no), sizeof(rid.page_no));
-            outfile.write(reinterpret_cast<const char*>(&rid.slot_no), sizeof(rid.slot_no));
-            
-            // 写入VersionUndoLink信息
-            bool has_prev = (version_link.prev_.prev_txn_ != INVALID_TXN_ID);
-            std::cout << "是否有prev:"<<has_prev<<std::endl;
-            outfile.write(reinterpret_cast<const char*>(&has_prev), sizeof(has_prev));
-            
-            if (has_prev) {
-                // 写入UndoLink信息
-                outfile.write(reinterpret_cast<const char*>(&version_link.prev_.prev_txn_), sizeof(version_link.prev_.prev_txn_));
-                outfile.write(reinterpret_cast<const char*>(&version_link.prev_.prev_log_idx_), sizeof(version_link.prev_.prev_log_idx_));
-            }
-            
-            // 写入in_progress_标志
-            outfile.write(reinterpret_cast<const char*>(&version_link.in_progress_), sizeof(version_link.in_progress_));
-        }
-    }
-    
-    outfile.close();
-    std::cout << "版本信息已序列化到: " << version_file << std::endl;
-}
-/**
- * @brief 从磁盘反序列化版本信息
- */
-void TransactionManager::DeserializeVersionInfo(const std::string& db_path) {
-    std::string version_file = db_path + "/version_info.dat";
-    std::ifstream infile(version_file, std::ios::binary);
-    
-    if (!infile.is_open()) {
-        std::cout << "版本信息文件不存在，跳过加载: " << version_file << std::endl;
-        return;
-    }
-    
-    // 获取独占锁以安全地写入version_info_
-    std::unique_lock<std::shared_mutex> version_lock(version_info_mutex_);
-    
-    // 读取版本信息的数量
-    size_t page_count;
-    infile.read(reinterpret_cast<char*>(&page_count), sizeof(page_count));
-    
-    // 读取每个页面的版本信息
-    for (size_t i = 0; i < page_count; i++) {
-        page_id_t page_id;
-        infile.read(reinterpret_cast<char*>(&page_id), sizeof(page_id));
-        
-        // 创建页面版本信息
-        if (version_info_.find(page_id) == version_info_.end()) 
-        {
-            std::cout << "创建页面版本信息: " << page_id << std::endl;
-            version_info_[page_id] = std::make_shared<PageVersionInfo>();
-        }
-        auto page_version_info = version_info_[page_id];
-        
-        // 获取页面版本信息的锁
-        std::unique_lock<std::shared_mutex> page_lock(page_version_info->mutex_);
-        version_lock.unlock(); // 释放外层锁
-        
-        // 读取该页面的槽位数量
-        size_t slot_count;
-        infile.read(reinterpret_cast<char*>(&slot_count), sizeof(slot_count));
-        std::cout<<"读取槽位数量: "<<slot_count<<std::endl;
-        // 读取每个槽位的版本信息
-        for (size_t j = 0; j < slot_count; j++) {
-            Rid rid;
-            infile.read(reinterpret_cast<char*>(&rid.page_no), sizeof(rid.page_no));
-            infile.read(reinterpret_cast<char*>(&rid.slot_no), sizeof(rid.slot_no));
-            
-            VersionUndoLink version_link;
-            
-            // 读取UndoLink信息
-            bool has_prev;
-            infile.read(reinterpret_cast<char*>(&has_prev), sizeof(has_prev));
-            
-            if (has_prev) 
-            {
-                std::cout<<"读取UndoLink信息: "<<rid.page_no<<" "<<rid.slot_no<<std::endl;
-                infile.read(reinterpret_cast<char*>(&version_link.prev_.prev_txn_), sizeof(version_link.prev_.prev_txn_));
-                infile.read(reinterpret_cast<char*>(&version_link.prev_.prev_log_idx_), sizeof(version_link.prev_.prev_log_idx_));
-            } 
-            else 
-            {
-                std::cout<<"该版本之前不存在信息"<<rid.page_no<<" "<<rid.slot_no<<std::endl;
-                // 如果没有前一个链接，确保初始化为无效值
-                version_link.prev_.prev_txn_ = INVALID_TXN_ID;
-                version_link.prev_.prev_log_idx_ = -1;
-            }
-            
-            // 读取in_progress_标志
-            infile.read(reinterpret_cast<char*>(&version_link.in_progress_), sizeof(version_link.in_progress_));
-            
-            // 存储版本信息
-            page_version_info->prev_version_[rid.slot_no] = version_link;
-        }
-        
-        page_lock.unlock(); // 显式释放内层锁
-        version_lock.lock(); // 重新获取外层锁
-    }
-    
-    infile.close();
-    std::cout << "版本信息已从磁盘加载" << std::endl;
-}
 
 void TransactionManager::close_db() {
     // 序列化版本信息到磁盘
