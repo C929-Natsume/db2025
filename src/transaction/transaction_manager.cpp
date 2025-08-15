@@ -33,7 +33,7 @@ Transaction *TransactionManager::begin(Transaction *txn, LogManager *log_manager
     }
     // 3. 把开始事务加入到全局事务表中
     txn->set_start_ts(next_timestamp_++);
-    // txn_map.emplace(txn->get_transaction_id(), txn);
+    txn_map.emplace(txn->get_transaction_id(), txn);
 
     // 日志记录开始事务
     BeginLogRecord *begin_log = new BeginLogRecord(txn->get_transaction_id());

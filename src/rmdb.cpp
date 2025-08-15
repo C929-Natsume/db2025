@@ -200,6 +200,10 @@ void *client_handler(void *sock_fd)
         if (context->txn_->get_txn_mode() == false)
         {
             txn_manager->commit(context->txn_, context->log_mgr_);
+            // if (agg)
+            // {
+            //     context->txn_->set_state(TransactionState::DEFAULT);
+            // }
             txn_manager->GarbageCollection();
         }
     }
