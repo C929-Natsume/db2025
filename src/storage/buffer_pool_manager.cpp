@@ -73,7 +73,7 @@ Page *BufferPoolManager::fetch_page(PageId page_id)
     //  1.     从page_table_中搜寻目标页
     //  1.1    若目标页有被page_table_记录，则将其所在frame固定(pin)，并返回目标页。
     //  1.2    否则，尝试调用find_victim_page获得一个可用的frame，若失败则返回nullptr
-    std::scoped_lock lock{latch_};
+    //std::scoped_lock lock{latch_};
 
     Page *targetPage = nullptr;
     //Todo:
@@ -187,7 +187,7 @@ bool BufferPoolManager::flush_page(PageId page_id)
 {
     // Todo:
     // 0. lock latch
-    std::scoped_lock lock(latch_);
+    //std::scoped_lock lock(latch_);
     // 1. 查找页表,尝试获取目标页P
     // 1.1 目标页P没有被page_table_记录 ，返回false
     if (page_id.page_no == INVALID_PAGE_ID)
@@ -216,7 +216,7 @@ bool BufferPoolManager::flush_page(PageId page_id)
  */
 Page *BufferPoolManager::new_page(PageId *page_id)
 {
-    std::scoped_lock lock(latch_);
+    //std::scoped_lock lock(latch_);
     // 1.   获得一个可用的frame，若无法获得则返回nullptr
     frame_id_t *frame_id = new frame_id_t(INVALID_FRAME_ID);
     bool found = false;
@@ -273,7 +273,7 @@ Page *BufferPoolManager::new_page(PageId *page_id)
  */
 bool BufferPoolManager::delete_page(PageId page_id)
 {
-    std::scoped_lock lock(latch_);
+    //std::scoped_lock lock(latch_);
     // 1.   在page_table_中查找目标页，若不存在返回true
     //std::cout<<"begin delete page:Page_id.fd:"<<page_id.fd<<"page_id.pageno"<<page_id.page_no<<std::endl;
     if (!page_table_.count(page_id))
@@ -310,7 +310,7 @@ bool BufferPoolManager::delete_page(PageId page_id)
  */
 void BufferPoolManager::flush_all_pages(int fd)
 {
-    std::scoped_lock lock(latch_);
+    //std::scoped_lock lock(latch_);
     for (size_t i = 0; i < pool_size_; i++)
     {
         Page *page = &pages_[i];
