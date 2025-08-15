@@ -136,7 +136,7 @@ public:
 
             case T_Insert:
             {
-                std::cout<<"start make insert executor"<<std::endl;
+                std::cout << "start make insert executor" << std::endl;
                 std::unique_ptr<AbstractExecutor> root =
                     std::make_unique<InsertExecutor>(sm_manager_, x->tab_name_, x->values_, context);
 
@@ -195,8 +195,8 @@ public:
     {
         if (auto x = std::dynamic_pointer_cast<ProjectionPlan>(plan))
         {
-            std::cout<<"ProjectionPlan"<<std::endl;
-            std::cout<<"x->new_names_.size()"<<x->new_names_.size()<<std::endl;
+            std::cout << "ProjectionPlan" << std::endl;
+            std::cout << "x->new_names_.size()" << x->new_names_.size() << std::endl;
             return std::make_unique<ProjectionExecutor>(convert_plan_executor(x->subplan_, context),
                                                         x->sel_cols_);
         }
@@ -216,19 +216,19 @@ public:
             std::unique_ptr<AbstractExecutor> left = convert_plan_executor(x->left_, context);
             std::unique_ptr<AbstractExecutor> right = convert_plan_executor(x->right_, context);
             std::unique_ptr<AbstractExecutor> join;
-            if(x->tag == T_NestLoop)
-                join=std::make_unique<NestedLoopJoinExecutor>(std::move(left),std::move(right), std::move(x->conds_));
+            if (x->tag == T_NestLoop)
+                join = std::make_unique<NestedLoopJoinExecutor>(std::move(left), std::move(right), std::move(x->conds_));
             return join;
         }
         else if (auto x = std::dynamic_pointer_cast<SortPlan>(plan))
         {
             return std::make_unique<SortExecutor>(convert_plan_executor(x->subplan_, context),
-                                                  x->order_cols_arr, x->is_desc_arr_,x->sm_manager_,x->limit_);
+                                                  x->order_cols_arr, x->is_desc_arr_, x->sm_manager_, x->limit_);
         }
-        else if(auto x = std::dynamic_pointer_cast<aggregationPlan>(plan))
+        else if (auto x = std::dynamic_pointer_cast<aggregationPlan>(plan))
         {
             return std::make_unique<AggregationExecutor>(convert_plan_executor(x->subplan_, context),
-                                                        x->aggr_cols_, x->group_cols_, x->having_conds_);
+                                                         x->aggr_cols_, x->group_cols_, x->having_conds_, context);
         }
         return nullptr;
     }
