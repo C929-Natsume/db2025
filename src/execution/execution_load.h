@@ -1,6 +1,7 @@
 #pragma once
 
 #include <sstream>
+#include <chrono>
 #include "execution_defs.h"
 #include "execution_manager.h"
 #include "executor_abstract.h"
@@ -29,6 +30,11 @@ public:
 
 std::unique_ptr<RmRecord> Next() override 
 {
+    //auto total_start = std::chrono::high_resolution_clock::now();
+    double record_insert_time = 0.0;
+    double index_insert_time = 0.0;
+    double data_time =0.0;
+    double tran_data_time = 0.0;
     // 打开CSV文件
     std::ifstream file_stream;
     file_stream.open(path_);
@@ -47,7 +53,8 @@ std::unique_ptr<RmRecord> Next() override
     // 预分配一些容器的容量
     std::vector<std::pair<RmRecord, Rid>> batch_records;
     batch_records.reserve(5000); // 根据需要调整批次大小
-
+    std::vector<std::string> csv_row_data;
+    csv_row_data.reserve(tab_.cols.size()); // 预分配容量
     // 逐行处理数据
     std::string data_line;
     size_t batch_count = 0;
@@ -55,16 +62,17 @@ std::unique_ptr<RmRecord> Next() override
 
     while (std::getline(file_stream, data_line)) 
     {
-        // 解析CSV行数据
-        std::vector<std::string> csv_row_data;
-        csv_row_data.reserve(tab_.cols.size()); // 预分配容量
-        
+        //auto data_start = std::chrono::high_resolution_clock::now();
+                
         std::stringstream line_stream(data_line);
         std::string cell_value;
         
         while (std::getline(line_stream, cell_value, ',')) 
             csv_row_data.push_back(cell_value);
+        //auto data_end = std::chrono::high_resolution_clock::now();
+        //data_time += std::chrono::duration<double, std::milli>(data_end - data_start).count();
 
+        //auto tran_data_start = std::chrono::high_resolution_clock::now();
         // 将字符串值转换为对应的数据库值
         std::vector<Value> record_values;
         record_values.reserve(csv_row_data.size());
@@ -102,26 +110,46 @@ std::unique_ptr<RmRecord> Next() override
             const auto &col_meta = tab_.cols[i];
             memcpy(rec.data + col_meta.offset, record_values[i].raw->data, col_meta.len);
         }
+        //auto tran_data_end = std::chrono::high_resolution_clock::now();
+        //tran_data_time += std::chrono::duration<double, std::milli>(tran_data_end - tran_data_start).count();
 
+        //auto record_start = std::chrono::high_resolution_clock::now();
         // 插入记录到文件中
         auto rid = fh_->insert_record(rec.data, context_);
+        //auto record_end = std::chrono::high_resolution_clock::now();
+        //record_insert_time += std::chrono::duration<double, std::milli>(record_end - record_start).count();
         batch_records.emplace_back(std::move(rec), rid);
         batch_count++;
 
         // 批量处理索引更新
         if (batch_count >= BATCH_SIZE) {
+            //auto index_start = std::chrono::high_resolution_clock::now();
             update_indexes_batch(batch_records);
+            //auto index_end = std::chrono::high_resolution_clock::now();
+            //index_insert_time += std::chrono::duration<double, std::milli>(index_end - index_start).count();
             batch_records.clear();
             batch_count = 0;
         }
+        csv_row_data.clear();
     }
     
     // 处理剩余记录
     if (!batch_records.empty()) {
+        //auto index_start = std::chrono::high_resolution_clock::now();
         update_indexes_batch(batch_records);
+        //auto index_end = std::chrono::high_resolution_clock::now();
+        //index_insert_time += std::chrono::duration<double, std::milli>(index_end - index_start).count();
     }
-
     file_stream.close();
+    //auto total_end = std::chrono::high_resolution_clock::now();
+    //double total_time = std::chrono::duration<double, std::milli>(total_end - total_start).count();
+    //std::cout << "Load操作统计:" << std::endl;
+    //std::cout << "  总耗时: " << total_time << " ms" << std::endl;
+    //std::cout << "  读取数据耗时: " << data_time << " ms" << std::endl;
+    //std::cout << "  处理数据耗时: " << tran_data_time << " ms" << std::endl;
+    //std::cout << "  记录插入耗时: " << record_insert_time << " ms" << std::endl;
+    //std::cout << "  索引插入耗时: " << index_insert_time << " ms" << std::endl;
+    //std::cout << "  其他操作耗时: " << (total_time - record_insert_time - index_insert_time) << " ms" << std::endl;
     return nullptr;
 }
 
