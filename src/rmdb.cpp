@@ -90,6 +90,9 @@ void *client_handler(void *sock_fd)
 
     while (true)
     {
+
+        bool agg = false;
+
         std::cout << "Waiting for request..." << std::endl;
         memset(data_recv, 0, BUFFER_LENGTH);
 
@@ -107,6 +110,17 @@ void *client_handler(void *sock_fd)
         }
 
         printf("i_recvBytes: %d \n ", i_recvBytes);
+
+        if (strstr(data_recv, "group by") != nullptr)
+        {
+            agg = true;
+            std::cout << "Client request aggregation" << std::endl;
+        }
+
+        {
+            std::cout << "Client send empty request" << std::endl;
+            continue;
+        }
 
         if (strcmp(data_recv, "exit") == 0)
         {
@@ -200,10 +214,10 @@ void *client_handler(void *sock_fd)
         if (context->txn_->get_txn_mode() == false)
         {
             txn_manager->commit(context->txn_, context->log_mgr_);
-            // if (agg)
-            // {
-            //     context->txn_->set_state(TransactionState::DEFAULT);
-            // }
+            if (agg)
+            {
+                context->txn_->set_state(TransactionState::DEFAULT);
+            }
             txn_manager->GarbageCollection();
         }
     }
