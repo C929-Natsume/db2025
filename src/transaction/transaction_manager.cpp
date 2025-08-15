@@ -21,29 +21,62 @@ std::unordered_map<txn_id_t, Transaction *> TransactionManager::txn_map = {};
  * @param {Transaction*} txn 事务指针，空指针代表需要创建新事务，否则开始已有事务
  * @param {LogManager*} log_manager 日志管理器指针
  */
+// Transaction *TransactionManager::begin(Transaction *txn, LogManager *log_manager)
+// {
+//     // Todo:
+//     std::scoped_lock lock(latch_);
+//     // 1. 判断传入事务参数是否为空指针
+//     // 2. 如果为空指针，创建新事务
+//     if (txn == nullptr)
+//     {
+//         txn = new Transaction(next_txn_id_++);
+//     }
+//     // 3. 把开始事务加入到全局事务表中
+//     txn->set_start_ts(next_timestamp_++);
+//     txn_map.emplace(txn->get_transaction_id(), txn);
+
+//     // 日志记录开始事务
+//     BeginLogRecord *begin_log = new BeginLogRecord(txn->get_transaction_id());
+//     log_manager->add_log_to_buffer(begin_log);
+//     txn->set_prev_lsn(begin_log->lsn_);
+//     delete begin_log;
+
+//     // 4. 返回当前事务指针
+//     return txn;
+//     // 如果需要支持MVCC请在上述过程中添加代码
+// }
+
 Transaction *TransactionManager::begin(Transaction *txn, LogManager *log_manager)
 {
     // Todo:
-    std::scoped_lock lock(latch_);
     // 1. 判断传入事务参数是否为空指针
     // 2. 如果为空指针，创建新事务
+    // 3. 把开始事务加入到全局事务表中
+    // 4. 返回当前事务指针
+
+    std::scoped_lock lock(latch_);
+
     if (txn == nullptr)
     {
-        txn = new Transaction(next_txn_id_++);
+        txn = new Transaction(next_txn_id_, IsolationLevel::SERIALIZABLE);
+        next_txn_id_++;
+
+        // 并发控制
+        // ConcurrencyMode mode = ConcurrencyMode::BASIC_TO;
+        // set_concurrency_mode(mode);
     }
-    // 3. 把开始事务加入到全局事务表中
-    txn->set_start_ts(next_timestamp_++);
+    txn->set_start_ts(next_timestamp_);
+    next_timestamp_++;
+
     txn_map.emplace(txn->get_transaction_id(), txn);
 
-    // 日志记录开始事务
-    BeginLogRecord *begin_log = new BeginLogRecord(txn->get_transaction_id());
-    log_manager->add_log_to_buffer(begin_log);
-    txn->set_prev_lsn(begin_log->lsn_);
-    delete begin_log;
+    BeginLogRecord *bg_log_record = new BeginLogRecord(txn->get_transaction_id());
+    bg_log_record->prev_lsn_ = txn->get_prev_lsn();
+    // 添加日志记录到日志缓冲区中，并返回日志记录号
+    txn->set_prev_lsn(log_manager->add_log_to_buffer(bg_log_record));
 
-    // 4. 返回当前事务指针
+    delete bg_log_record;
     return txn;
-    // 如果需要支持MVCC请在上述过程中添加代码
 }
 
 /**
