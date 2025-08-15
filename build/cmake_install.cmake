@@ -1,4 +1,4 @@
-# Install script for directory: /home/gabriel/Downloads/db2025-jinluobo
+# Install script for directory: /home/gabriel/db2025-jinluobo
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -39,12 +39,12 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/gabriel/Downloads/db2025-jinluobo/build/src/cmake_install.cmake")
+  include("/home/gabriel/db2025-jinluobo/build/src/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/gabriel/Downloads/db2025-jinluobo/build/deps/cmake_install.cmake")
+  include("/home/gabriel/db2025-jinluobo/build/deps/cmake_install.cmake")
 endif()
 
 if(CMAKE_INSTALL_COMPONENT)
@@ -55,5 +55,5 @@ endif()
 
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
-file(WRITE "/home/gabriel/Downloads/db2025-jinluobo/build/${CMAKE_INSTALL_MANIFEST}"
+file(WRITE "/home/gabriel/db2025-jinluobo/build/${CMAKE_INSTALL_MANIFEST}"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")

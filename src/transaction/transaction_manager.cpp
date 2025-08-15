@@ -87,11 +87,11 @@ void TransactionManager::commit(Transaction *txn, LogManager *log_manager)
     delete commit_log;
 
     // 5. 更新事务状态
-    // if (txn->get_txn_mode())
-    // {
-    //     txn->set_state(TransactionState::COMMITTED);
-    // }
-    txn->set_state(TransactionState::COMMITTED);
+    if (txn->get_txn_mode())
+    {
+        txn->set_state(TransactionState::COMMITTED);
+    }
+    // txn->set_state(TransactionState::COMMITTED);
     // 如果需要支持MVCC请在上述过程中添加代码
 }
 
@@ -271,23 +271,23 @@ void TransactionManager::abort(Transaction *txn, LogManager *log_manager)
     delete abort_log;
 
     // 5. 更新事务状态
-    //txn->set_state(TransactionState::ABORTED);
+    // txn->set_state(TransactionState::ABORTED);
     // 如果需要支持MVCC请在上述过程中添加代码
 }
 
-
 void TransactionManager::GarbageCollection()
 {
-    for (auto txn_it = TransactionManager::txn_map.begin(); txn_it != TransactionManager::txn_map.end();) 
+    for (auto txn_it = TransactionManager::txn_map.begin(); txn_it != TransactionManager::txn_map.end();)
     {
         auto txn = txn_it->second;
-        
+
         // 跳过未提交的事务
-        if (txn->get_state() != TransactionState::COMMITTED) {
+        if (txn->get_state() != TransactionState::COMMITTED)
+        {
             ++txn_it;
             continue;
         }
-           
+
         txn_it = TransactionManager::txn_map.erase(txn_it);
     }
 }

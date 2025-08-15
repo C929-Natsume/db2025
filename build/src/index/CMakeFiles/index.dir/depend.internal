@@ -14,10 +14,10 @@ src/index/CMakeFiles/index.dir/ix_index_handle.cpp.o
  ../src/storage/page.h
  ../src/transaction/transaction.h
  ../src/transaction/txn_defs.h
- /home/gabriel/Downloads/db2025-jinluobo/src/index/ix_defs.h
- /home/gabriel/Downloads/db2025-jinluobo/src/index/ix_index_handle.cpp
- /home/gabriel/Downloads/db2025-jinluobo/src/index/ix_index_handle.h
- /home/gabriel/Downloads/db2025-jinluobo/src/index/ix_scan.h
+ /home/gabriel/db2025-jinluobo/src/index/ix_defs.h
+ /home/gabriel/db2025-jinluobo/src/index/ix_index_handle.cpp
+ /home/gabriel/db2025-jinluobo/src/index/ix_index_handle.h
+ /home/gabriel/db2025-jinluobo/src/index/ix_scan.h
 src/index/CMakeFiles/index.dir/ix_scan.cpp.o
  ../src/common/common.h
  ../src/common/config.h
@@ -31,7 +31,7 @@ src/index/CMakeFiles/index.dir/ix_scan.cpp.o
  ../src/storage/page.h
  ../src/transaction/transaction.h
  ../src/transaction/txn_defs.h
- /home/gabriel/Downloads/db2025-jinluobo/src/index/ix_defs.h
- /home/gabriel/Downloads/db2025-jinluobo/src/index/ix_index_handle.h
- /home/gabriel/Downloads/db2025-jinluobo/src/index/ix_scan.cpp
- /home/gabriel/Downloads/db2025-jinluobo/src/index/ix_scan.h
+ /home/gabriel/db2025-jinluobo/src/index/ix_defs.h
+ /home/gabriel/db2025-jinluobo/src/index/ix_index_handle.h
+ /home/gabriel/db2025-jinluobo/src/index/ix_scan.cpp
+ /home/gabriel/db2025-jinluobo/src/index/ix_scan.h
