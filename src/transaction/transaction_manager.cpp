@@ -287,6 +287,10 @@ void TransactionManager::GarbageCollection()
             ++txn_it;
             continue;
         }
+        if (txn->get_state() == TransactionState::COMMITTED)
+        {
+            delete txn;
+        }
 
         txn_it = TransactionManager::txn_map.erase(txn_it);
     }

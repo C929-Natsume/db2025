@@ -63,6 +63,7 @@ void SetTransaction(txn_id_t *txn_id, Context *context)
     if (context->txn_ == nullptr || context->txn_->get_state() == TransactionState::COMMITTED ||
         context->txn_->get_state() == TransactionState::ABORTED)
     {
+        std::cout << "Begin a new transaction" << std::endl;
         context->txn_ = txn_manager->begin(nullptr, context->log_mgr_);
         *txn_id = context->txn_->get_transaction_id();
         context->txn_->set_txn_mode(false);
@@ -199,7 +200,7 @@ void *client_handler(void *sock_fd)
         if (context->txn_->get_txn_mode() == false)
         {
             txn_manager->commit(context->txn_, context->log_mgr_);
-            // context->txn_->set_state(TransactionState::COMMITTED);
+            context->txn_->set_state(TransactionState::COMMITTED);
             txn_manager->GarbageCollection();
         }
     }
