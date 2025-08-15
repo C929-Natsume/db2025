@@ -286,12 +286,6 @@ atomic
 chrono
 -
 
-/home/gabriel/db2025-jinluobo/src/recovery/log_manager.cpp
-cstring
--
-log_manager.h
-/home/gabriel/db2025-jinluobo/src/recovery/log_manager.h
-
 /home/gabriel/db2025-jinluobo/src/recovery/log_manager.h
 mutex
 -

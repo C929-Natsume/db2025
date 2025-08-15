@@ -10,37 +10,39 @@ See the Mulan PSL v2 for more details. */
 
 #include "rm_file_handle.h"
 
-
-
 /**
  * @description: 查找下一个可用的slot，优化版本
  * @param {RmPageHandle&} page_handle 页面句柄
  * @return {int} 可用的slot编号，如果页面已满则返回num_records_per_page
  */
-int RmFileHandle::find_next_free_slot(RmPageHandle &page_handle) const {
+int RmFileHandle::find_next_free_slot(RmPageHandle &page_handle) const
+{
     // 使用缓存优化
-    if (last_page_no_ == page_handle.page->get_page_id().page_no && last_free_slot_ >= 0 && 
+    if (last_page_no_ == page_handle.page->get_page_id().page_no && last_free_slot_ >= 0 &&
         last_free_slot_ < file_hdr_.num_records_per_page &&
-        !Bitmap::is_set(page_handle.bitmap, last_free_slot_)) {
+        !Bitmap::is_set(page_handle.bitmap, last_free_slot_))
+    {
         return last_free_slot_;
     }
-    
+
     // 如果缓存未命中或无效，则查找下一个空闲slot
     int slot_no = Bitmap::first_bit(false, page_handle.bitmap, file_hdr_.num_records_per_page);
-    
+
     // 更新缓存
-    if (slot_no < file_hdr_.num_records_per_page) {
+    if (slot_no < file_hdr_.num_records_per_page)
+    {
         last_page_no_ = page_handle.page->get_page_id().page_no;
         last_free_slot_ = slot_no + 1;
-    } else {
+    }
+    else
+    {
         // 页面已满，清除缓存
         last_page_no_ = -1;
         last_free_slot_ = -1;
     }
-    
+
     return slot_no;
 }
-
 
 /**
  * @description: 获取当前表中记录号为rid的记录
@@ -59,7 +61,7 @@ std::unique_ptr<RmRecord> RmFileHandle::get_record(const Rid &rid, Context *cont
     std::unique_ptr<RmRecord> record_ptr(new RmRecord(size_, data_));
     if (Bitmap::is_set(tmp_page_handle.bitmap, rid.slot_no))
     {
-        std::cout<<"ready to unpin"<<std::endl;
+        // std::cout<<"ready to unpin"<<std::endl;
         // 记录存在，返回记录指针
         buffer_pool_manager_->unpin_page(tmp_page_handle.page->get_page_id(), false);
         return record_ptr;
@@ -86,7 +88,7 @@ Rid RmFileHandle::insert_record(char *buf, Context *context)
     // 3. 将buf复制到空闲slot位置
     // 4. 更新page_handle.page_hdr中的数据结构
     // 注意考虑插入一条记录后页面已满的情况，需要更新file_hdr_.first_free_page_no
-    RmPageHandle insertpage_handle =create_page_handle();
+    RmPageHandle insertpage_handle = create_page_handle();
     Rid rid_;
     int slot_no = Bitmap::first_bit(false, insertpage_handle.bitmap, file_hdr_.num_records_per_page);
     if (slot_no != file_hdr_.num_records_per_page)
@@ -109,73 +111,81 @@ Rid RmFileHandle::insert_record(char *buf, Context *context)
  * @param {Context*} context
  * @return {vector<Rid>} 插入的记录的记录号列表
  */
-std::vector<Rid> RmFileHandle::fast_insert_records(const std::vector<char*> &bufs, Context *context)
+std::vector<Rid> RmFileHandle::fast_insert_records(const std::vector<char *> &bufs, Context *context)
 {
     std::vector<Rid> rids;
     rids.reserve(bufs.size());
-    
-    if (bufs.empty()) {
+
+    if (bufs.empty())
+    {
         return rids;
     }
-    
+
     // 获取第一个页面句柄
     RmPageHandle page_handle = create_page_handle();
-    
+
     // 查找第一个空闲slot
     int slot_no = find_next_free_slot(page_handle);
-    
-    for (char* buf : bufs) 
+
+    for (char *buf : bufs)
     {
         // 如果当前页面已满
-        if (slot_no == file_hdr_.num_records_per_page) {
+        if (slot_no == file_hdr_.num_records_per_page)
+        {
             // 更新页面元数据
-            if (page_handle.page_hdr->num_records >= file_hdr_.num_records_per_page) {
+            if (page_handle.page_hdr->num_records >= file_hdr_.num_records_per_page)
+            {
                 file_hdr_.first_free_page_no = page_handle.page_hdr->next_free_page_no;
             }
-            
+
             // 解固定当前页面
             buffer_pool_manager_->unpin_page(page_handle.page->get_page_id(), true);
-            
+
             // 获取新页面
             page_handle = create_page_handle();
             slot_no = Bitmap::first_bit(false, page_handle.bitmap, file_hdr_.num_records_per_page);
-            
+
             // 如果还是找不到空闲slot，抛出异常
-            if (slot_no == file_hdr_.num_records_per_page) {
+            if (slot_no == file_hdr_.num_records_per_page)
+            {
                 buffer_pool_manager_->unpin_page(page_handle.page->get_page_id(), false);
                 throw InternalError("No free slot found");
             }
         }
-        
+
         // 插入记录
         memcpy(page_handle.get_slot(slot_no), buf, file_hdr_.record_size);
         Bitmap::set(page_handle.bitmap, slot_no);
         page_handle.page_hdr->num_records++;
-        
+
         // 记录RID
         rids.emplace_back(Rid{page_handle.page->get_page_id().page_no, slot_no});
-        
+
         // 查找下一个空闲slot
         slot_no++;
-        while (slot_no < file_hdr_.num_records_per_page && 
-               Bitmap::is_set(page_handle.bitmap, slot_no)) {
+        while (slot_no < file_hdr_.num_records_per_page &&
+               Bitmap::is_set(page_handle.bitmap, slot_no))
+        {
             slot_no++;
         }
     }
-    
+
     // 更新页面元数据（如果页面已满）
-    if (page_handle.page_hdr->num_records >= file_hdr_.num_records_per_page) {
+    if (page_handle.page_hdr->num_records >= file_hdr_.num_records_per_page)
+    {
         file_hdr_.first_free_page_no = page_handle.page_hdr->next_free_page_no;
         last_page_no_ = -1; // 页面已满，清除缓存
-    } else {
+    }
+    else
+    {
         // 更新缓存
         last_page_no_ = page_handle.page->get_page_id().page_no;
         last_free_slot_ = slot_no;
     }
-    
+
     // 解固定页面
     buffer_pool_manager_->unpin_page(page_handle.page->get_page_id(), true);
-    
+
     return rids;
 }
 
@@ -192,7 +202,7 @@ void RmFileHandle::insert_record(const Rid &rid, char *buf)
 
     if (rid.page_no < file_hdr_.num_pages)
     {
-        //std::cout<<"ready to create new page_handle"<<std::endl;
+        // std::cout<<"ready to create new page_handle"<<std::endl;
         create_new_page_handle();
     }
 
@@ -290,7 +300,7 @@ RmPageHandle RmFileHandle::fetch_page_handle(int page_no) const
     PageId page_id;
     page_id.fd = fd_;
     page_id.page_no = page_no;
-    //std::cout << "page_id.fd:"<<page_id.fd<<"page_no:"<<page_id.page_no<<std::endl;
+    // std::cout << "page_id.fd:"<<page_id.fd<<"page_no:"<<page_id.page_no<<std::endl;
     Page *fetch_page = buffer_pool_manager_->fetch_page(page_id);
     if (fetch_page == nullptr)
     {

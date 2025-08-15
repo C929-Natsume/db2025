@@ -203,7 +203,7 @@ public:
         }
         else
         {
-            std::cout << "rhs_col: " << col_info.rhs_col->tab_name << "." << col_info.rhs_col->name << std::endl;
+            // std::cout << "rhs_col: " << col_info.rhs_col->tab_name << "." << col_info.rhs_col->name << std::endl;
             rhs_type = col_info.rhs_col->type;
             rhs = rec->data + col_info.rhs_col->offset;
         }

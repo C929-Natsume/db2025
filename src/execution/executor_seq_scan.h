@@ -217,7 +217,7 @@ public:
 
     void beginTuple() override
     {
-        std::cout << "start seq_scan beginTuple" << std::endl;
+        // std::cout << "start seq_scan beginTuple" << std::endl;
         scan_ = std::make_unique<RmScan>(fh_);
         isend_ = scan_->is_end();
         if (!isend_)
@@ -228,7 +228,7 @@ public:
 
     void nextTuple() override
     {
-        std::cout << "start seq_scan nextTuple" << std::endl;
+        // std::cout << "start seq_scan nextTuple" << std::endl;
         if (isend_)
             return;
 
@@ -273,12 +273,12 @@ public:
         {
             isend_ = true;
         }
-        std::cout<<"end seq_scan nexttuple"<<std::endl;
+        // std::cout<<"end seq_scan nexttuple"<<std::endl;
     }
 
     std::unique_ptr<RmRecord> Next() override
     {
-        std::cout<<"start seq_scan next"<<std::endl;
+        // std::cout<<"start seq_scan next"<<std::endl;
         if (isend_)
         {
             return nullptr;
@@ -290,7 +290,7 @@ public:
         }
         // 返回当前记录的投影
         return rec;
-        std::cout<<"end seq_scan next"<<std::endl;
+        // std::cout<<"end seq_scan next"<<std::endl;
     }
 
     Rid &rid() override { return _abstract_rid; }

@@ -138,7 +138,7 @@ class SortPlan : public Plan
 public:
     SortPlan(PlanTag tag, std::shared_ptr<Plan> subplan, std::vector<TabCol> sel_cols_arr, std::vector<bool> is_desc_arr, SmManager *sm_manager, int limit)
     {
-        std::cout << "begin init sortplan" << std::endl;
+        // std::cout << "begin init sortplan" << std::endl;
         Plan::tag = tag;
         subplan_ = std::move(subplan);
         order_cols_arr = sel_cols_arr;

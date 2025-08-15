@@ -149,12 +149,12 @@ std::shared_ptr<Query> Planner::logical_optimization(std::shared_ptr<Query> quer
 
 std::shared_ptr<Plan> Planner::physical_optimization(std::shared_ptr<Query> query, Context *context)
 {
-    std::cout << "begin physical_optimization" << std::endl;
+    // std::cout << "begin physical_optimization" << std::endl;
     std::shared_ptr<Plan> plan = make_one_rel(query);
-    std::cout << "query->new_names.size()" << query->new_names.size() << std::endl;
+    // std::cout << "query->new_names.size()" << query->new_names.size() << std::endl;
     if (!query->aggrs.empty() || !query->group_by_.empty())
     {
-        std::cout << "make aggregationPlan" << std::endl;
+        // std::cout << "make aggregationPlan" << std::endl;
         plan = std::make_shared<aggregationPlan>(std::move(plan), query->aggrs, query->group_by_, query->having_conds_);
     }
     // 其他物理优化
@@ -318,9 +318,9 @@ std::shared_ptr<Plan> Planner::make_one_rel(std::shared_ptr<Query> query)
 
 std::shared_ptr<Plan> Planner::generate_sort_plan(std::shared_ptr<Query> query, std::shared_ptr<Plan> plan)
 {
-    std::cout << "generate_sort_plan" << std::endl;
+    // std::cout << "generate_sort_plan" << std::endl;
     auto x = std::dynamic_pointer_cast<ast::SelectStmt>(query->parse);
-    std::cout << "query->new_names.size()" << query->new_names.size() << std::endl;
+    // std::cout << "query->new_names.size()" << query->new_names.size() << std::endl;
     if (!x->has_sort)
     {
         return plan;
@@ -343,15 +343,15 @@ std::shared_ptr<Plan> Planner::generate_sort_plan(std::shared_ptr<Query> query, 
             {
                 sel_col = {.tab_name = col.tab_name, .col_name = col.col_name};
                 sel_cols_arr.push_back(sel_col);
-                std::cout << sel_col.col_name << "被加入order_by" << std::endl;
+                // std::cout << sel_col.col_name << "被加入order_by" << std::endl;
                 is_desc_arr.push_back(order_col->orderby_dir == ast::OrderBy_DESC);
                 bool flag = order_col->orderby_dir == ast::OrderBy_DESC;
-                std::cout << flag << "被加入is_desc_arr" << std::endl;
+                // std::cout << flag << "被加入is_desc_arr" << std::endl;
                 break;
             }
     }
-    std::cout << "is_desc_arr_size:" << is_desc_arr.size() << std::endl;
-    std::cout << "sel_cols_arr_size:" << sel_cols_arr.size() << std::endl;
+    // std::cout << "is_desc_arr_size:" << is_desc_arr.size() << std::endl;
+    // std::cout << "sel_cols_arr_size:" << sel_cols_arr.size() << std::endl;
     return std::make_shared<SortPlan>(T_Sort, std::move(plan), sel_cols_arr,
                                       is_desc_arr, sm_manager_, query->limit);
 }
@@ -366,7 +366,7 @@ std::shared_ptr<Plan> Planner::generate_sort_plan(std::shared_ptr<Query> query, 
 std::shared_ptr<Plan> Planner::generate_select_plan(std::shared_ptr<Query> query, Context *context)
 {
     // 逻辑优化
-    std::cout << "query->new_names.size():" << query->new_names.size() << std::endl;
+    // std::cout << "query->new_names.size():" << query->new_names.size() << std::endl;
     query = logical_optimization(std::move(query), context);
 
     // 物理优化
@@ -383,8 +383,8 @@ std::shared_ptr<Plan> Planner::generate_select_plan(std::shared_ptr<Query> query
 // 生成DDL语句和DML语句的查询执行计划
 std::shared_ptr<Plan> Planner::do_planner(std::shared_ptr<Query> query, Context *context)
 {
-    std::cout << "do_planner" << std::endl;
-    std::cout << "query->new_names.size():" << query->new_names.size() << std::endl;
+    // std::cout << "do_planner" << std::endl;
+    // std::cout << "query->new_names.size():" << query->new_names.size() << std::endl;
     std::shared_ptr<Plan> plannerRoot;
     if (auto x = std::dynamic_pointer_cast<ast::CreateTable>(query->parse))
     {
@@ -424,7 +424,7 @@ std::shared_ptr<Plan> Planner::do_planner(std::shared_ptr<Query> query, Context 
     else if (auto x = std::dynamic_pointer_cast<ast::InsertStmt>(query->parse))
     {
         // insert;
-        std::cout << "make insert plan" << std::endl;
+        // std::cout << "make insert plan" << std::endl;
         plannerRoot = std::make_shared<DMLPlan>(T_Insert, std::shared_ptr<Plan>(), x->tab_name,
                                                 query->values, std::vector<Condition>(), std::vector<SetClause>());
     }
@@ -480,7 +480,7 @@ std::shared_ptr<Plan> Planner::do_planner(std::shared_ptr<Query> query, Context 
     }
     else if (auto x = std::dynamic_pointer_cast<ast::SelectStmt>(query->parse))
     {
-        std::cout << "make select plan" << std::endl;
+        // std::cout << "make select plan" << std::endl;
         std::shared_ptr<plannerInfo> root = std::make_shared<plannerInfo>(x);
         // 生成select语句的查询执行计划
         std::shared_ptr<Plan> projection = generate_select_plan(std::move(query), context);

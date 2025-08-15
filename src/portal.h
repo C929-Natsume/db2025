@@ -87,7 +87,7 @@ public:
             {
             case T_select:
             {
-                std::cout << "Starting T_select processing" << std::endl;
+                // std::cout << "Starting T_select processing" << std::endl;
 
                 std::shared_ptr<ProjectionPlan> p = std::dynamic_pointer_cast<ProjectionPlan>(x->subplan_);
                 if (!p)
@@ -96,8 +96,8 @@ public:
                     return nullptr;
                 }
 
-                std::cout << "ProjectionPlan has " << p->sel_cols_.size() << " columns" << std::endl;
-                std::cout << "Calling convert_plan_executor..." << std::endl;
+                // std::cout << "ProjectionPlan has " << p->sel_cols_.size() << " columns" << std::endl;
+                // std::cout << "Calling convert_plan_executor..." << std::endl;
 
                 std::unique_ptr<AbstractExecutor> root = convert_plan_executor(p, context);
                 if (!root)
@@ -106,15 +106,15 @@ public:
                     return nullptr;
                 }
 
-                std::cout << "Executor type: " << typeid(*root).name() << std::endl;
-                std::cout << "Creating PortalStmt..." << std::endl;
+                // std::cout << "Executor type: " << typeid(*root).name() << std::endl;
+                // std::cout << "Creating PortalStmt..." << std::endl;
 
                 auto portal = std::make_shared<PortalStmt>(PORTAL_ONE_SELECT,
                                                            std::move(p->final_sel_cols_),
                                                            std::move(root),
                                                            plan);
 
-                std::cout << "PortalStmt created successfully" << std::endl;
+                // std::cout << "PortalStmt created successfully" << std::endl;
                 return portal;
             }
             case T_Update:
@@ -146,7 +146,7 @@ public:
 
             case T_Insert:
             {
-                std::cout << "start make insert executor" << std::endl;
+                // std::cout << "start make insert executor" << std::endl;
                 std::unique_ptr<AbstractExecutor> root =
                     std::make_unique<InsertExecutor>(sm_manager_, x->tab_name_, x->values_, context);
 
@@ -205,8 +205,8 @@ public:
     {
         if (auto x = std::dynamic_pointer_cast<ProjectionPlan>(plan))
         {
-            std::cout << "ProjectionPlan" << std::endl;
-            std::cout << "x->new_names_.size()" << x->new_names_.size() << std::endl;
+            // std::cout << "ProjectionPlan" << std::endl;
+            // std::cout << "x->new_names_.size()" << x->new_names_.size() << std::endl;
             return std::make_unique<ProjectionExecutor>(convert_plan_executor(x->subplan_, context),
                                                         x->sel_cols_);
         }

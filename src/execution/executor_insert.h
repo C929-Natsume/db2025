@@ -15,37 +15,43 @@ See the Mulan PSL v2 for more details. */
 #include "index/ix.h"
 #include "system/sm.h"
 
-class InsertExecutor : public AbstractExecutor {
-   private:
-    TabMeta tab_;                   // 表的元数据
-    std::vector<Value> values_;     // 需要插入的数据
-    RmFileHandle *fh_;              // 表的数据文件句柄
-    std::string tab_name_;          // 表名称
-    Rid rid_;                       // 插入的位置，由于系统默认插入时不指定位置，因此当前rid_在插入后才赋值
+class InsertExecutor : public AbstractExecutor
+{
+private:
+    TabMeta tab_;               // 表的元数据
+    std::vector<Value> values_; // 需要插入的数据
+    RmFileHandle *fh_;          // 表的数据文件句柄
+    std::string tab_name_;      // 表名称
+    Rid rid_;                   // 插入的位置，由于系统默认插入时不指定位置，因此当前rid_在插入后才赋值
     SmManager *sm_manager_;
 
-   public:
-    InsertExecutor(SmManager *sm_manager, const std::string &tab_name, std::vector<Value> values, Context *context) {
+public:
+    InsertExecutor(SmManager *sm_manager, const std::string &tab_name, std::vector<Value> values, Context *context)
+    {
         sm_manager_ = sm_manager;
         tab_ = sm_manager_->db_.get_table(tab_name);
         values_ = values;
         tab_name_ = tab_name;
-        if (values.size() != tab_.cols.size()) {
+        if (values.size() != tab_.cols.size())
+        {
             throw InvalidValueCountError();
         }
         fh_ = sm_manager_->fhs_.at(tab_name).get();
         context_ = context;
     };
 
-    std::unique_ptr<RmRecord> Next() override {
+    std::unique_ptr<RmRecord> Next() override
+    {
         // Make record buffer
-        std::cout<<"insert Next"<<std::endl;
+        // std::cout<<"insert Next"<<std::endl;
         RmRecord rec(fh_->get_file_hdr().record_size);
-        for (size_t i = 0; i < values_.size(); i++) {
+        for (size_t i = 0; i < values_.size(); i++)
+        {
             auto &col = tab_.cols[i];
             auto &val = values_[i];
-            if (col.type != val.type) {
-                if(val.type == TYPE_INT && col.type == TYPE_FLOAT)
+            if (col.type != val.type)
+            {
+                if (val.type == TYPE_INT && col.type == TYPE_FLOAT)
                 {
                     val.type = TYPE_FLOAT;
                     val.float_val = val.int_val;
@@ -57,38 +63,40 @@ class InsertExecutor : public AbstractExecutor {
             memcpy(rec.data + col.offset, val.raw->data, col.len);
         }
 
-        //检查索引
-        // for(auto &index : tab_.indexes) 
-        // {
-        //     auto ih = sm_manager_->ihs_.at(sm_manager_->get_ix_manager()->get_index_name(tab_name_, index.cols)).get();
-        //     char key[index.col_tot_len];
-        //     int offset = 0;
-        //     for (int j = 0; j < index.col_num; j++) {
-        //         memcpy(key + offset, rec.data + index.cols[j].offset, index.cols[j].len);
-        //         offset += index.cols[j].len;
-        //     }
-        //     if (!ih->unique_check(key, context_->txn_)) 
-        //         throw UniqueCheckError();
-        // }
+        // 检查索引
+        //  for(auto &index : tab_.indexes)
+        //  {
+        //      auto ih = sm_manager_->ihs_.at(sm_manager_->get_ix_manager()->get_index_name(tab_name_, index.cols)).get();
+        //      char key[index.col_tot_len];
+        //      int offset = 0;
+        //      for (int j = 0; j < index.col_num; j++) {
+        //          memcpy(key + offset, rec.data + index.cols[j].offset, index.cols[j].len);
+        //          offset += index.cols[j].len;
+        //      }
+        //      if (!ih->unique_check(key, context_->txn_))
+        //          throw UniqueCheckError();
+        //  }
 
         // Insert into record file
         rid_ = fh_->insert_record(rec.data, context_);
-        
+
         // Insert into index
-        for(size_t i = 0; i < tab_.indexes.size(); ++i) {
-            auto& index = tab_.indexes[i];
+        for (size_t i = 0; i < tab_.indexes.size(); ++i)
+        {
+            auto &index = tab_.indexes[i];
             auto ih = sm_manager_->ihs_.at(sm_manager_->get_ix_manager()->get_index_name(tab_name_, index.cols)).get();
-            char* key = new char[index.col_tot_len];
+            char *key = new char[index.col_tot_len];
             int offset = 0;
-            for(size_t i = 0; i < index.col_num; ++i) {
+            for (size_t i = 0; i < index.col_num; ++i)
+            {
                 memcpy(key + offset, rec.data + index.cols[i].offset, index.cols[i].len);
                 offset += index.cols[i].len;
             }
-            try 
+            try
             {
-                ih->insert_entry(key, rid_, context_->txn_,true);
-            } 
-            catch (IndexEntryExistsError& e) 
+                ih->insert_entry(key, rid_, context_->txn_, true);
+            }
+            catch (IndexEntryExistsError &e)
             {
                 fh_->delete_record(rid_, context_);
                 context_->txn_->set_state(TransactionState::ABORTED);
