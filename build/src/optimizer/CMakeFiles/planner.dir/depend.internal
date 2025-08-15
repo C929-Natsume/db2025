@@ -53,6 +53,6 @@ src/optimizer/CMakeFiles/planner.dir/planner.cpp.o
  ../src/transaction/transaction_manager.h
  ../src/transaction/txn_defs.h
  ../src/transaction/watermark.h
- /home/gabriel/Downloads/db2025-jinluobo/src/optimizer/plan.h
- /home/gabriel/Downloads/db2025-jinluobo/src/optimizer/planner.cpp
- /home/gabriel/Downloads/db2025-jinluobo/src/optimizer/planner.h
+ /home/gabriel/db2025-jinluobo/src/optimizer/plan.h
+ /home/gabriel/db2025-jinluobo/src/optimizer/planner.cpp
+ /home/gabriel/db2025-jinluobo/src/optimizer/planner.h

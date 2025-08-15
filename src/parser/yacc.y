@@ -21,7 +21,7 @@ using namespace ast;
 %define parse.error verbose
 
 // keywords
-%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY LIMIT COUNT SUM MAX MIN AVG AS GROUP HAVING LOAD DATETIME
+%token SHOW TABLES CREATE TABLE DROP DESC INSERT INTO VALUES DELETE FROM ASC ORDER BY LIMIT COUNT SUM MAX MIN AVG AS GROUP HAVING LOAD DATETIME OFF OUTPUT_FILE
 WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_COMMIT TXN_ABORT TXN_ROLLBACK ORDER_BY ENABLE_NESTLOOP ENABLE_SORTMERGE
 // non-keywords
 %token LEQ NEQ GEQ T_EOF 
@@ -34,7 +34,7 @@ WHERE UPDATE SET SELECT INT CHAR FLOAT INDEX AND JOIN EXIT HELP TXN_BEGIN TXN_CO
 %token <sv_str> VALUE_DATETIME
 
 // specify types for non-terminal symbol
-%type <sv_node> stmt dbStmt ddl dml txnStmt setStmt loadStmt
+%type <sv_node> stmt dbStmt ddl dml txnStmt setStmt loadStmt offStmt
 %type <sv_field> field
 %type <sv_fields> fieldList
 %type <sv_type_len> type
@@ -83,6 +83,11 @@ start:
         parse_tree = nullptr;
         YYACCEPT;
     }
+    |   offStmt
+    {
+        parse_tree = $1;
+        YYACCEPT;
+    }
     ;
 
 stmt:
@@ -101,6 +106,12 @@ loadStmt:
     }
     ;
 
+offStmt:
+        SET OUTPUT_FILE OFF
+    {
+        $$ = std::make_shared<OffStmt>();
+    }
+    ;
 
 txnStmt:
         TXN_BEGIN

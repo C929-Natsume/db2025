@@ -100,6 +100,8 @@ single_op ";"|"("|")"|","|"="|">"|"<"|"."
 "DATETIME" { return DATETIME; }
 "ENABLE_NESTLOOP" { return ENABLE_NESTLOOP; }
 "ENABLE_SORTMERGE" { return ENABLE_SORTMERGE; }
+"OFF" { return OFF; }
+"OUTPUT_FILE" { return OUTPUT_FILE; }
 "TRUE" { 
     yylval->sv_bool = true;
     return VALUE_BOOL; 

@@ -1,8 +1,8 @@
-/* A Bison parser, made by GNU Bison 3.8.2.  */
+/* A Bison parser, made by GNU Bison 3.5.1.  */
 
 /* Bison interface for Yacc-like parsers in C
 
-   Copyright (C) 1984, 1989-1990, 2000-2015, 2018-2021 Free Software Foundation,
+   Copyright (C) 1984, 1989-1990, 2000-2015, 2018-2020 Free Software Foundation,
    Inc.
 
    This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
    GNU General Public License for more details.
 
    You should have received a copy of the GNU General Public License
-   along with this program.  If not, see <https://www.gnu.org/licenses/>.  */
+   along with this program.  If not, see <http://www.gnu.org/licenses/>.  */
 
 /* As a special exception, you may create a larger work that contains
    part or all of the Bison parser skeleton and distribute that work
@@ -31,9 +31,8 @@
    This special exception was added by the Free Software Foundation in
    version 2.2 of Bison.  */
 
-/* DO NOT RELY ON FEATURES THAT ARE NOT DOCUMENTED in the manual,
-   especially those whose name start with YY_ or yy_.  They are
-   private implementation details that can be changed or removed.  */
+/* Undocumented macros, especially those whose name start with YY_,
+   are private implementation details.  Do not rely on them.  */
 
 #ifndef YY_YY_YACC_TAB_HPP_INCLUDED
 # define YY_YY_YACC_TAB_HPP_INCLUDED
@@ -45,72 +44,69 @@
 extern int yydebug;
 #endif
 
-/* Token kinds.  */
+/* Token type.  */
 #ifndef YYTOKENTYPE
 # define YYTOKENTYPE
   enum yytokentype
   {
-    YYEMPTY = -2,
-    YYEOF = 0,                     /* "end of file"  */
-    YYerror = 256,                 /* error  */
-    YYUNDEF = 257,                 /* "invalid token"  */
-    SHOW = 258,                    /* SHOW  */
-    TABLES = 259,                  /* TABLES  */
-    CREATE = 260,                  /* CREATE  */
-    TABLE = 261,                   /* TABLE  */
-    DROP = 262,                    /* DROP  */
-    DESC = 263,                    /* DESC  */
-    INSERT = 264,                  /* INSERT  */
-    INTO = 265,                    /* INTO  */
-    VALUES = 266,                  /* VALUES  */
-    DELETE = 267,                  /* DELETE  */
-    FROM = 268,                    /* FROM  */
-    ASC = 269,                     /* ASC  */
-    ORDER = 270,                   /* ORDER  */
-    BY = 271,                      /* BY  */
-    LIMIT = 272,                   /* LIMIT  */
-    COUNT = 273,                   /* COUNT  */
-    SUM = 274,                     /* SUM  */
-    MAX = 275,                     /* MAX  */
-    MIN = 276,                     /* MIN  */
-    AVG = 277,                     /* AVG  */
-    AS = 278,                      /* AS  */
-    GROUP = 279,                   /* GROUP  */
-    HAVING = 280,                  /* HAVING  */
-    LOAD = 281,                    /* LOAD  */
-    DATETIME = 282,                /* DATETIME  */
-    WHERE = 283,                   /* WHERE  */
-    UPDATE = 284,                  /* UPDATE  */
-    SET = 285,                     /* SET  */
-    SELECT = 286,                  /* SELECT  */
-    INT = 287,                     /* INT  */
-    CHAR = 288,                    /* CHAR  */
-    FLOAT = 289,                   /* FLOAT  */
-    INDEX = 290,                   /* INDEX  */
-    AND = 291,                     /* AND  */
-    JOIN = 292,                    /* JOIN  */
-    EXIT = 293,                    /* EXIT  */
-    HELP = 294,                    /* HELP  */
-    TXN_BEGIN = 295,               /* TXN_BEGIN  */
-    TXN_COMMIT = 296,              /* TXN_COMMIT  */
-    TXN_ABORT = 297,               /* TXN_ABORT  */
-    TXN_ROLLBACK = 298,            /* TXN_ROLLBACK  */
-    ORDER_BY = 299,                /* ORDER_BY  */
-    ENABLE_NESTLOOP = 300,         /* ENABLE_NESTLOOP  */
-    ENABLE_SORTMERGE = 301,        /* ENABLE_SORTMERGE  */
-    LEQ = 302,                     /* LEQ  */
-    NEQ = 303,                     /* NEQ  */
-    GEQ = 304,                     /* GEQ  */
-    T_EOF = 305,                   /* T_EOF  */
-    IDENTIFIER = 306,              /* IDENTIFIER  */
-    VALUE_STRING = 307,            /* VALUE_STRING  */
-    PATH = 308,                    /* PATH  */
-    VALUE_INT = 309,               /* VALUE_INT  */
-    VALUE_FLOAT = 310,             /* VALUE_FLOAT  */
-    VALUE_BOOL = 311,              /* VALUE_BOOL  */
-    VALUE_DATETIME = 312           /* VALUE_DATETIME  */
+    SHOW = 258,
+    TABLES = 259,
+    CREATE = 260,
+    TABLE = 261,
+    DROP = 262,
+    DESC = 263,
+    INSERT = 264,
+    INTO = 265,
+    VALUES = 266,
+    DELETE = 267,
+    FROM = 268,
+    ASC = 269,
+    ORDER = 270,
+    BY = 271,
+    LIMIT = 272,
+    COUNT = 273,
+    SUM = 274,
+    MAX = 275,
+    MIN = 276,
+    AVG = 277,
+    AS = 278,
+    GROUP = 279,
+    HAVING = 280,
+    LOAD = 281,
+    DATETIME = 282,
+    OFF = 283,
+    OUTPUT_FILE = 284,
+    WHERE = 285,
+    UPDATE = 286,
+    SET = 287,
+    SELECT = 288,
+    INT = 289,
+    CHAR = 290,
+    FLOAT = 291,
+    INDEX = 292,
+    AND = 293,
+    JOIN = 294,
+    EXIT = 295,
+    HELP = 296,
+    TXN_BEGIN = 297,
+    TXN_COMMIT = 298,
+    TXN_ABORT = 299,
+    TXN_ROLLBACK = 300,
+    ORDER_BY = 301,
+    ENABLE_NESTLOOP = 302,
+    ENABLE_SORTMERGE = 303,
+    LEQ = 304,
+    NEQ = 305,
+    GEQ = 306,
+    T_EOF = 307,
+    IDENTIFIER = 308,
+    VALUE_STRING = 309,
+    PATH = 310,
+    VALUE_INT = 311,
+    VALUE_FLOAT = 312,
+    VALUE_BOOL = 313,
+    VALUE_DATETIME = 314
   };
-  typedef enum yytokentype yytoken_kind_t;
 #endif
 
 /* Value type.  */
@@ -131,8 +127,6 @@ struct YYLTYPE
 
 
 
-
 int yyparse (void);
-
 
 #endif /* !YY_YY_YACC_TAB_HPP_INCLUDED  */

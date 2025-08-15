@@ -1,4 +1,4 @@
-# Install script for directory: /home/gabriel/Downloads/db2025-jinluobo/deps
+# Install script for directory: /home/gabriel/db2025-jinluobo/deps
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -39,6 +39,6 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("/home/gabriel/Downloads/db2025-jinluobo/build/deps/googletest/cmake_install.cmake")
+  include("/home/gabriel/db2025-jinluobo/build/deps/googletest/cmake_install.cmake")
 endif()
 

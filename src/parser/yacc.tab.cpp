@@ -1,8 +1,8 @@
-/* A Bison parser, made by GNU Bison 3.8.2.  */
+/* A Bison parser, made by GNU Bison 3.5.1.  */
 
 /* Bison implementation for Yacc-like parsers in C
 
-   Copyright (C) 1984, 1989-1990, 2000-2015, 2018-2021 Free Software Foundation,
+   Copyright (C) 1984, 1989-1990, 2000-2015, 2018-2020 Free Software Foundation,
    Inc.
 
    This program is free software: you can redistribute it and/or modify
@@ -16,7 +16,7 @@
    GNU General Public License for more details.
 
    You should have received a copy of the GNU General Public License
-   along with this program.  If not, see <https://www.gnu.org/licenses/>.  */
+   along with this program.  If not, see <http://www.gnu.org/licenses/>.  */
 
 /* As a special exception, you may create a larger work that contains
    part or all of the Bison parser skeleton and distribute that work
@@ -34,10 +34,6 @@
 /* C LALR(1) parser skeleton written by Richard Stallman, by
    simplifying the original so-called "semantic" parser.  */
 
-/* DO NOT RELY ON FEATURES THAT ARE NOT DOCUMENTED in the manual,
-   especially those whose name start with YY_ or yy_.  They are
-   private implementation details that can be changed or removed.  */
-
 /* All symbols defined below should begin with yy or YY, to avoid
    infringing on user name space.  This should be done even for local
    variables, as they might otherwise be expanded by user macros.
@@ -45,11 +41,14 @@
    define necessary library symbols; they are noted "INFRINGES ON
    USER NAME SPACE" below.  */
 
-/* Identify Bison output, and Bison version.  */
-#define YYBISON 30802
+/* Undocumented macros, especially those whose name start with YY_,
+   are private implementation details.  Do not rely on them.  */
 
-/* Bison version string.  */
-#define YYBISON_VERSION "3.8.2"
+/* Identify Bison output.  */
+#define YYBISON 1
+
+/* Bison version.  */
+#define YYBISON_VERSION "3.5.1"
 
 /* Skeleton name.  */
 #define YYSKELETON_NAME "yacc.c"
@@ -82,7 +81,7 @@ void yyerror(YYLTYPE *locp, const char* s) {
 
 using namespace ast;
 
-#line 86 "yacc.tab.cpp"
+#line 85 "yacc.tab.cpp"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -105,122 +104,112 @@ using namespace ast;
 #  endif
 # endif
 
-#include "yacc.tab.hpp"
-/* Symbol kind.  */
-enum yysymbol_kind_t
-{
-  YYSYMBOL_YYEMPTY = -2,
-  YYSYMBOL_YYEOF = 0,                      /* "end of file"  */
-  YYSYMBOL_YYerror = 1,                    /* error  */
-  YYSYMBOL_YYUNDEF = 2,                    /* "invalid token"  */
-  YYSYMBOL_SHOW = 3,                       /* SHOW  */
-  YYSYMBOL_TABLES = 4,                     /* TABLES  */
-  YYSYMBOL_CREATE = 5,                     /* CREATE  */
-  YYSYMBOL_TABLE = 6,                      /* TABLE  */
-  YYSYMBOL_DROP = 7,                       /* DROP  */
-  YYSYMBOL_DESC = 8,                       /* DESC  */
-  YYSYMBOL_INSERT = 9,                     /* INSERT  */
-  YYSYMBOL_INTO = 10,                      /* INTO  */
-  YYSYMBOL_VALUES = 11,                    /* VALUES  */
-  YYSYMBOL_DELETE = 12,                    /* DELETE  */
-  YYSYMBOL_FROM = 13,                      /* FROM  */
-  YYSYMBOL_ASC = 14,                       /* ASC  */
-  YYSYMBOL_ORDER = 15,                     /* ORDER  */
-  YYSYMBOL_BY = 16,                        /* BY  */
-  YYSYMBOL_LIMIT = 17,                     /* LIMIT  */
-  YYSYMBOL_COUNT = 18,                     /* COUNT  */
-  YYSYMBOL_SUM = 19,                       /* SUM  */
-  YYSYMBOL_MAX = 20,                       /* MAX  */
-  YYSYMBOL_MIN = 21,                       /* MIN  */
-  YYSYMBOL_AVG = 22,                       /* AVG  */
-  YYSYMBOL_AS = 23,                        /* AS  */
-  YYSYMBOL_GROUP = 24,                     /* GROUP  */
-  YYSYMBOL_HAVING = 25,                    /* HAVING  */
-  YYSYMBOL_LOAD = 26,                      /* LOAD  */
-  YYSYMBOL_DATETIME = 27,                  /* DATETIME  */
-  YYSYMBOL_WHERE = 28,                     /* WHERE  */
-  YYSYMBOL_UPDATE = 29,                    /* UPDATE  */
-  YYSYMBOL_SET = 30,                       /* SET  */
-  YYSYMBOL_SELECT = 31,                    /* SELECT  */
-  YYSYMBOL_INT = 32,                       /* INT  */
-  YYSYMBOL_CHAR = 33,                      /* CHAR  */
-  YYSYMBOL_FLOAT = 34,                     /* FLOAT  */
-  YYSYMBOL_INDEX = 35,                     /* INDEX  */
-  YYSYMBOL_AND = 36,                       /* AND  */
-  YYSYMBOL_JOIN = 37,                      /* JOIN  */
-  YYSYMBOL_EXIT = 38,                      /* EXIT  */
-  YYSYMBOL_HELP = 39,                      /* HELP  */
-  YYSYMBOL_TXN_BEGIN = 40,                 /* TXN_BEGIN  */
-  YYSYMBOL_TXN_COMMIT = 41,                /* TXN_COMMIT  */
-  YYSYMBOL_TXN_ABORT = 42,                 /* TXN_ABORT  */
-  YYSYMBOL_TXN_ROLLBACK = 43,              /* TXN_ROLLBACK  */
-  YYSYMBOL_ORDER_BY = 44,                  /* ORDER_BY  */
-  YYSYMBOL_ENABLE_NESTLOOP = 45,           /* ENABLE_NESTLOOP  */
-  YYSYMBOL_ENABLE_SORTMERGE = 46,          /* ENABLE_SORTMERGE  */
-  YYSYMBOL_LEQ = 47,                       /* LEQ  */
-  YYSYMBOL_NEQ = 48,                       /* NEQ  */
-  YYSYMBOL_GEQ = 49,                       /* GEQ  */
-  YYSYMBOL_T_EOF = 50,                     /* T_EOF  */
-  YYSYMBOL_IDENTIFIER = 51,                /* IDENTIFIER  */
-  YYSYMBOL_VALUE_STRING = 52,              /* VALUE_STRING  */
-  YYSYMBOL_PATH = 53,                      /* PATH  */
-  YYSYMBOL_VALUE_INT = 54,                 /* VALUE_INT  */
-  YYSYMBOL_VALUE_FLOAT = 55,               /* VALUE_FLOAT  */
-  YYSYMBOL_VALUE_BOOL = 56,                /* VALUE_BOOL  */
-  YYSYMBOL_VALUE_DATETIME = 57,            /* VALUE_DATETIME  */
-  YYSYMBOL_58_ = 58,                       /* ';'  */
-  YYSYMBOL_59_ = 59,                       /* '='  */
-  YYSYMBOL_60_ = 60,                       /* '('  */
-  YYSYMBOL_61_ = 61,                       /* ')'  */
-  YYSYMBOL_62_ = 62,                       /* ','  */
-  YYSYMBOL_63_ = 63,                       /* '.'  */
-  YYSYMBOL_64_ = 64,                       /* '*'  */
-  YYSYMBOL_65_ = 65,                       /* '<'  */
-  YYSYMBOL_66_ = 66,                       /* '>'  */
-  YYSYMBOL_YYACCEPT = 67,                  /* $accept  */
-  YYSYMBOL_start = 68,                     /* start  */
-  YYSYMBOL_stmt = 69,                      /* stmt  */
-  YYSYMBOL_loadStmt = 70,                  /* loadStmt  */
-  YYSYMBOL_txnStmt = 71,                   /* txnStmt  */
-  YYSYMBOL_dbStmt = 72,                    /* dbStmt  */
-  YYSYMBOL_setStmt = 73,                   /* setStmt  */
-  YYSYMBOL_ddl = 74,                       /* ddl  */
-  YYSYMBOL_dml = 75,                       /* dml  */
-  YYSYMBOL_fieldList = 76,                 /* fieldList  */
-  YYSYMBOL_colNameList = 77,               /* colNameList  */
-  YYSYMBOL_field = 78,                     /* field  */
-  YYSYMBOL_type = 79,                      /* type  */
-  YYSYMBOL_valueList = 80,                 /* valueList  */
-  YYSYMBOL_value = 81,                     /* value  */
-  YYSYMBOL_condition = 82,                 /* condition  */
-  YYSYMBOL_optWhereClause = 83,            /* optWhereClause  */
-  YYSYMBOL_whereClause = 84,               /* whereClause  */
-  YYSYMBOL_col = 85,                       /* col  */
-  YYSYMBOL_aggregate_col = 86,             /* aggregate_col  */
-  YYSYMBOL_colList = 87,                   /* colList  */
-  YYSYMBOL_op = 88,                        /* op  */
-  YYSYMBOL_expr = 89,                      /* expr  */
-  YYSYMBOL_setClauses = 90,                /* setClauses  */
-  YYSYMBOL_setClause = 91,                 /* setClause  */
-  YYSYMBOL_sub_selector = 92,              /* sub_selector  */
-  YYSYMBOL_selector = 93,                  /* selector  */
-  YYSYMBOL_opt_Groupby_Clause = 94,        /* opt_Groupby_Clause  */
-  YYSYMBOL_having = 95,                    /* having  */
-  YYSYMBOL_having_Clause = 96,             /* having_Clause  */
-  YYSYMBOL_opt_Having_Clause = 97,         /* opt_Having_Clause  */
-  YYSYMBOL_tableList = 98,                 /* tableList  */
-  YYSYMBOL_opt_order_clause = 99,          /* opt_order_clause  */
-  YYSYMBOL_sub_order_clause = 100,         /* sub_order_clause  */
-  YYSYMBOL_order_clause = 101,             /* order_clause  */
-  YYSYMBOL_opt_asc_desc = 102,             /* opt_asc_desc  */
-  YYSYMBOL_opt_limit_clause = 103,         /* opt_limit_clause  */
-  YYSYMBOL_set_knob_type = 104,            /* set_knob_type  */
-  YYSYMBOL_tbName = 105,                   /* tbName  */
-  YYSYMBOL_colName = 106,                  /* colName  */
-  YYSYMBOL_fileName = 107                  /* fileName  */
-};
-typedef enum yysymbol_kind_t yysymbol_kind_t;
+/* Enabling verbose error messages.  */
+#ifdef YYERROR_VERBOSE
+# undef YYERROR_VERBOSE
+# define YYERROR_VERBOSE 1
+#else
+# define YYERROR_VERBOSE 1
+#endif
 
+/* Use api.header.include to #include this header
+   instead of duplicating it here.  */
+#ifndef YY_YY_YACC_TAB_HPP_INCLUDED
+# define YY_YY_YACC_TAB_HPP_INCLUDED
+/* Debug traces.  */
+#ifndef YYDEBUG
+# define YYDEBUG 0
+#endif
+#if YYDEBUG
+extern int yydebug;
+#endif
+
+/* Token type.  */
+#ifndef YYTOKENTYPE
+# define YYTOKENTYPE
+  enum yytokentype
+  {
+    SHOW = 258,
+    TABLES = 259,
+    CREATE = 260,
+    TABLE = 261,
+    DROP = 262,
+    DESC = 263,
+    INSERT = 264,
+    INTO = 265,
+    VALUES = 266,
+    DELETE = 267,
+    FROM = 268,
+    ASC = 269,
+    ORDER = 270,
+    BY = 271,
+    LIMIT = 272,
+    COUNT = 273,
+    SUM = 274,
+    MAX = 275,
+    MIN = 276,
+    AVG = 277,
+    AS = 278,
+    GROUP = 279,
+    HAVING = 280,
+    LOAD = 281,
+    DATETIME = 282,
+    OFF = 283,
+    OUTPUT_FILE = 284,
+    WHERE = 285,
+    UPDATE = 286,
+    SET = 287,
+    SELECT = 288,
+    INT = 289,
+    CHAR = 290,
+    FLOAT = 291,
+    INDEX = 292,
+    AND = 293,
+    JOIN = 294,
+    EXIT = 295,
+    HELP = 296,
+    TXN_BEGIN = 297,
+    TXN_COMMIT = 298,
+    TXN_ABORT = 299,
+    TXN_ROLLBACK = 300,
+    ORDER_BY = 301,
+    ENABLE_NESTLOOP = 302,
+    ENABLE_SORTMERGE = 303,
+    LEQ = 304,
+    NEQ = 305,
+    GEQ = 306,
+    T_EOF = 307,
+    IDENTIFIER = 308,
+    VALUE_STRING = 309,
+    PATH = 310,
+    VALUE_INT = 311,
+    VALUE_FLOAT = 312,
+    VALUE_BOOL = 313,
+    VALUE_DATETIME = 314
+  };
+#endif
+
+/* Value type.  */
+
+/* Location type.  */
+#if ! defined YYLTYPE && ! defined YYLTYPE_IS_DECLARED
+typedef struct YYLTYPE YYLTYPE;
+struct YYLTYPE
+{
+  int first_line;
+  int first_column;
+  int last_line;
+  int last_column;
+};
+# define YYLTYPE_IS_DECLARED 1
+# define YYLTYPE_IS_TRIVIAL 1
+#endif
+
+
+
+int yyparse (void);
+
+#endif /* !YY_YY_YACC_TAB_HPP_INCLUDED  */
 
 
 
@@ -259,18 +248,6 @@ typedef __INT_LEAST16_TYPE__ yytype_int16;
 typedef int_least16_t yytype_int16;
 #else
 typedef short yytype_int16;
-#endif
-
-/* Work around bug in HP-UX 11.23, which defines these macros
-   incorrectly for preprocessor constants.  This workaround can likely
-   be removed in 2023, as HPE has promised support for HP-UX 11.23
-   (aka HP-UX 11i v2) only through the end of 2022; see Table 2 of
-   <https://h20195.www2.hpe.com/V2/getpdf.aspx/4AA4-7673ENW.pdf>.  */
-#ifdef __hpux
-# undef UINT_LEAST8_MAX
-# undef UINT_LEAST16_MAX
-# define UINT_LEAST8_MAX 255
-# define UINT_LEAST16_MAX 65535
 #endif
 
 #if defined __UINT_LEAST8_MAX__ && __UINT_LEAST8_MAX__ <= __INT_MAX__
@@ -332,7 +309,6 @@ typedef int yytype_uint16;
 
 #define YYSIZEOF(X) YY_CAST (YYPTRDIFF_T, sizeof (X))
 
-
 /* Stored state numbers (used for stacks). */
 typedef yytype_uint8 yy_state_t;
 
@@ -350,7 +326,6 @@ typedef int yy_state_fast_t;
 #  define YY_(Msgid) Msgid
 # endif
 #endif
-
 
 #ifndef YY_ATTRIBUTE_PURE
 # if defined __GNUC__ && 2 < __GNUC__ + (96 <= __GNUC_MINOR__)
@@ -370,23 +345,17 @@ typedef int yy_state_fast_t;
 
 /* Suppress unused-variable warnings by "using" E.  */
 #if ! defined lint || defined __GNUC__
-# define YY_USE(E) ((void) (E))
+# define YYUSE(E) ((void) (E))
 #else
-# define YY_USE(E) /* empty */
+# define YYUSE(E) /* empty */
 #endif
 
+#if defined __GNUC__ && ! defined __ICC && 407 <= __GNUC__ * 100 + __GNUC_MINOR__
 /* Suppress an incorrect diagnostic about yylval being uninitialized.  */
-#if defined __GNUC__ && ! defined __ICC && 406 <= __GNUC__ * 100 + __GNUC_MINOR__
-# if __GNUC__ * 100 + __GNUC_MINOR__ < 407
-#  define YY_IGNORE_MAYBE_UNINITIALIZED_BEGIN                           \
-    _Pragma ("GCC diagnostic push")                                     \
-    _Pragma ("GCC diagnostic ignored \"-Wuninitialized\"")
-# else
-#  define YY_IGNORE_MAYBE_UNINITIALIZED_BEGIN                           \
+# define YY_IGNORE_MAYBE_UNINITIALIZED_BEGIN                            \
     _Pragma ("GCC diagnostic push")                                     \
     _Pragma ("GCC diagnostic ignored \"-Wuninitialized\"")              \
     _Pragma ("GCC diagnostic ignored \"-Wmaybe-uninitialized\"")
-# endif
 # define YY_IGNORE_MAYBE_UNINITIALIZED_END      \
     _Pragma ("GCC diagnostic pop")
 #else
@@ -415,7 +384,7 @@ typedef int yy_state_fast_t;
 
 #define YY_ASSERT(E) ((void) (0 && (E)))
 
-#if 1
+#if ! defined yyoverflow || YYERROR_VERBOSE
 
 /* The parser invokes alloca or malloc; define the necessary symbols.  */
 
@@ -480,7 +449,8 @@ void free (void *); /* INFRINGES ON USER NAME SPACE */
 #   endif
 #  endif
 # endif
-#endif /* 1 */
+#endif /* ! defined yyoverflow || YYERROR_VERBOSE */
+
 
 #if (! defined yyoverflow \
      && (! defined __cplusplus \
@@ -546,29 +516,27 @@ union yyalloc
 #endif /* !YYCOPY_NEEDED */
 
 /* YYFINAL -- State number of the termination state.  */
-#define YYFINAL  55
+#define YYFINAL  57
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   183
+#define YYLAST   182
 
 /* YYNTOKENS -- Number of terminals.  */
-#define YYNTOKENS  67
+#define YYNTOKENS  69
 /* YYNNTS -- Number of nonterminals.  */
-#define YYNNTS  41
+#define YYNNTS  42
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  101
+#define YYNRULES  103
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  194
+#define YYNSTATES  197
 
-/* YYMAXUTOK -- Last valid token kind.  */
-#define YYMAXUTOK   312
+#define YYUNDEFTOK  2
+#define YYMAXUTOK   314
 
 
 /* YYTRANSLATE(TOKEN-NUM) -- Symbol number corresponding to TOKEN-NUM
    as returned by yylex, with out-of-bounds checking.  */
-#define YYTRANSLATE(YYX)                                \
-  (0 <= (YYX) && (YYX) <= YYMAXUTOK                     \
-   ? YY_CAST (yysymbol_kind_t, yytranslate[YYX])        \
-   : YYSYMBOL_YYUNDEF)
+#define YYTRANSLATE(YYX)                                                \
+  (0 <= (YYX) && (YYX) <= YYMAXUTOK ? yytranslate[YYX] : YYUNDEFTOK)
 
 /* YYTRANSLATE[TOKEN-NUM] -- Symbol number corresponding to TOKEN-NUM
    as returned by yylex.  */
@@ -578,9 +546,9 @@ static const yytype_int8 yytranslate[] =
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-      60,    61,    64,     2,    62,     2,    63,     2,     2,     2,
-       2,     2,     2,     2,     2,     2,     2,     2,     2,    58,
-      65,    59,    66,     2,     2,     2,     2,     2,     2,     2,
+      62,    63,    66,     2,    64,     2,    65,     2,     2,     2,
+       2,     2,     2,     2,     2,     2,     2,     2,     2,    60,
+      67,    61,    68,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
@@ -605,266 +573,267 @@ static const yytype_int8 yytranslate[] =
       25,    26,    27,    28,    29,    30,    31,    32,    33,    34,
       35,    36,    37,    38,    39,    40,    41,    42,    43,    44,
       45,    46,    47,    48,    49,    50,    51,    52,    53,    54,
-      55,    56,    57
+      55,    56,    57,    58,    59
 };
 
 #if YYDEBUG
-/* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
+  /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int16 yyrline[] =
 {
-       0,    66,    66,    71,    76,    81,    89,    90,    91,    92,
-      93,    94,    98,   106,   110,   114,   118,   125,   129,   136,
-     143,   147,   151,   155,   159,   166,   170,   174,   178,   185,
-     189,   196,   200,   207,   214,   218,   222,   226,   233,   237,
-     244,   248,   252,   256,   260,   267,   274,   275,   282,   286,
-     293,   297,   304,   308,   312,   316,   320,   324,   328,   335,
-     339,   346,   350,   354,   358,   362,   366,   373,   377,   384,
-     388,   395,   402,   407,   411,   419,   423,   430,   434,   438,
-     445,   450,   457,   461,   465,   469,   473,   480,   484,   488,
-     496,   500,   507,   508,   509,   513,   517,   523,   524,   527,
-     529,   531
+       0,    66,    66,    71,    76,    81,    86,    94,    95,    96,
+      97,    98,    99,   103,   110,   117,   121,   125,   129,   136,
+     140,   147,   154,   158,   162,   166,   170,   177,   181,   185,
+     189,   196,   200,   207,   211,   218,   225,   229,   233,   237,
+     244,   248,   255,   259,   263,   267,   271,   278,   285,   286,
+     293,   297,   304,   308,   315,   319,   323,   327,   331,   335,
+     339,   346,   350,   357,   361,   365,   369,   373,   377,   384,
+     388,   395,   399,   406,   413,   418,   422,   430,   434,   441,
+     445,   449,   456,   461,   468,   472,   476,   480,   484,   491,
+     495,   499,   507,   511,   518,   519,   520,   524,   528,   534,
+     535,   538,   540,   542
 };
 #endif
 
-/** Accessing symbol of state STATE.  */
-#define YY_ACCESSING_SYMBOL(State) YY_CAST (yysymbol_kind_t, yystos[State])
-
-#if 1
-/* The user-facing name of the symbol whose (internal) number is
-   YYSYMBOL.  No bounds checking.  */
-static const char *yysymbol_name (yysymbol_kind_t yysymbol) YY_ATTRIBUTE_UNUSED;
-
+#if YYDEBUG || YYERROR_VERBOSE || 1
 /* YYTNAME[SYMBOL-NUM] -- String name of the symbol SYMBOL-NUM.
    First, the terminals, then, starting at YYNTOKENS, nonterminals.  */
 static const char *const yytname[] =
 {
-  "\"end of file\"", "error", "\"invalid token\"", "SHOW", "TABLES",
-  "CREATE", "TABLE", "DROP", "DESC", "INSERT", "INTO", "VALUES", "DELETE",
-  "FROM", "ASC", "ORDER", "BY", "LIMIT", "COUNT", "SUM", "MAX", "MIN",
-  "AVG", "AS", "GROUP", "HAVING", "LOAD", "DATETIME", "WHERE", "UPDATE",
-  "SET", "SELECT", "INT", "CHAR", "FLOAT", "INDEX", "AND", "JOIN", "EXIT",
-  "HELP", "TXN_BEGIN", "TXN_COMMIT", "TXN_ABORT", "TXN_ROLLBACK",
-  "ORDER_BY", "ENABLE_NESTLOOP", "ENABLE_SORTMERGE", "LEQ", "NEQ", "GEQ",
-  "T_EOF", "IDENTIFIER", "VALUE_STRING", "PATH", "VALUE_INT",
+  "$end", "error", "$undefined", "SHOW", "TABLES", "CREATE", "TABLE",
+  "DROP", "DESC", "INSERT", "INTO", "VALUES", "DELETE", "FROM", "ASC",
+  "ORDER", "BY", "LIMIT", "COUNT", "SUM", "MAX", "MIN", "AVG", "AS",
+  "GROUP", "HAVING", "LOAD", "DATETIME", "OFF", "OUTPUT_FILE", "WHERE",
+  "UPDATE", "SET", "SELECT", "INT", "CHAR", "FLOAT", "INDEX", "AND",
+  "JOIN", "EXIT", "HELP", "TXN_BEGIN", "TXN_COMMIT", "TXN_ABORT",
+  "TXN_ROLLBACK", "ORDER_BY", "ENABLE_NESTLOOP", "ENABLE_SORTMERGE", "LEQ",
+  "NEQ", "GEQ", "T_EOF", "IDENTIFIER", "VALUE_STRING", "PATH", "VALUE_INT",
   "VALUE_FLOAT", "VALUE_BOOL", "VALUE_DATETIME", "';'", "'='", "'('",
   "')'", "','", "'.'", "'*'", "'<'", "'>'", "$accept", "start", "stmt",
-  "loadStmt", "txnStmt", "dbStmt", "setStmt", "ddl", "dml", "fieldList",
-  "colNameList", "field", "type", "valueList", "value", "condition",
-  "optWhereClause", "whereClause", "col", "aggregate_col", "colList", "op",
-  "expr", "setClauses", "setClause", "sub_selector", "selector",
-  "opt_Groupby_Clause", "having", "having_Clause", "opt_Having_Clause",
-  "tableList", "opt_order_clause", "sub_order_clause", "order_clause",
-  "opt_asc_desc", "opt_limit_clause", "set_knob_type", "tbName", "colName",
-  "fileName", YY_NULLPTR
+  "loadStmt", "offStmt", "txnStmt", "dbStmt", "setStmt", "ddl", "dml",
+  "fieldList", "colNameList", "field", "type", "valueList", "value",
+  "condition", "optWhereClause", "whereClause", "col", "aggregate_col",
+  "colList", "op", "expr", "setClauses", "setClause", "sub_selector",
+  "selector", "opt_Groupby_Clause", "having", "having_Clause",
+  "opt_Having_Clause", "tableList", "opt_order_clause", "sub_order_clause",
+  "order_clause", "opt_asc_desc", "opt_limit_clause", "set_knob_type",
+  "tbName", "colName", "fileName", YY_NULLPTR
 };
-
-static const char *
-yysymbol_name (yysymbol_kind_t yysymbol)
-{
-  return yytname[yysymbol];
-}
 #endif
 
-#define YYPACT_NINF (-110)
+# ifdef YYPRINT
+/* YYTOKNUM[NUM] -- (External) token number corresponding to the
+   (internal) symbol number NUM (which must be that of a token).  */
+static const yytype_int16 yytoknum[] =
+{
+       0,   256,   257,   258,   259,   260,   261,   262,   263,   264,
+     265,   266,   267,   268,   269,   270,   271,   272,   273,   274,
+     275,   276,   277,   278,   279,   280,   281,   282,   283,   284,
+     285,   286,   287,   288,   289,   290,   291,   292,   293,   294,
+     295,   296,   297,   298,   299,   300,   301,   302,   303,   304,
+     305,   306,   307,   308,   309,   310,   311,   312,   313,   314,
+      59,    61,    40,    41,    44,    46,    42,    60,    62
+};
+# endif
+
+#define YYPACT_NINF (-105)
 
 #define yypact_value_is_default(Yyn) \
   ((Yyn) == YYPACT_NINF)
 
-#define YYTABLE_NINF (-100)
+#define YYTABLE_NINF (-102)
 
 #define yytable_value_is_error(Yyn) \
   0
 
-/* YYPACT[STATE-NUM] -- Index in YYTABLE of the portion describing
-   STATE-NUM.  */
+  /* YYPACT[STATE-NUM] -- Index in YYTABLE of the portion describing
+     STATE-NUM.  */
 static const yytype_int16 yypact[] =
 {
-      81,     8,    16,    17,   -48,     5,     7,    -8,   -48,   -28,
-      19,  -110,  -110,  -110,  -110,  -110,  -110,  -110,    50,     1,
-    -110,  -110,  -110,  -110,  -110,  -110,  -110,    49,   -48,   -48,
-     -48,   -48,  -110,  -110,   -48,   -48,  -110,    54,    47,  -110,
-    -110,    10,    18,    22,    35,    48,    55,    46,  -110,  -110,
-      90,  -110,   -15,    62,  -110,  -110,  -110,   -48,    56,    58,
-    -110,    66,   116,   100,   -48,    78,    76,   -22,    84,    84,
-      84,    84,    78,    36,    19,   128,    78,  -110,    78,    78,
-      78,    86,  -110,  -110,  -110,   -14,  -110,    91,  -110,    92,
-      93,    94,    95,    96,    97,  -110,  -110,   113,    32,  -110,
-     -48,  -110,    14,  -110,    39,    38,  -110,    40,    88,    78,
-    -110,    88,  -110,  -110,  -110,  -110,  -110,  -110,    36,  -110,
-    -110,  -110,  -110,  -110,  -110,    82,   -18,  -110,  -110,    78,
-    -110,  -110,    99,  -110,  -110,  -110,    78,  -110,  -110,  -110,
-    -110,  -110,  -110,    43,  -110,  -110,  -110,  -110,  -110,  -110,
-    -110,   -48,   -48,   127,  -110,    98,  -110,  -110,    88,  -110,
-    -110,   144,   136,   101,  -110,    84,    36,   148,  -110,  -110,
-     102,    32,  -110,   129,   150,   151,    84,    88,    36,    84,
-     115,  -110,  -110,  -110,  -110,    53,  -110,   105,  -110,  -110,
-    -110,  -110,    84,  -110
+      79,    -2,     6,     8,   -30,    20,    36,   -13,   -30,     4,
+      19,  -105,  -105,  -105,  -105,  -105,  -105,  -105,    44,    -1,
+    -105,  -105,  -105,  -105,  -105,  -105,  -105,  -105,    51,   -30,
+     -30,   -30,   -30,  -105,  -105,   -30,   -30,  -105,    59,    49,
+      55,  -105,  -105,    28,    30,    33,    40,    42,    45,    43,
+    -105,  -105,    70,  -105,   -14,    48,  -105,  -105,  -105,   -30,
+      47,    53,  -105,    54,    87,    88,   -30,    82,  -105,    74,
+     -32,    93,    93,    93,    93,    82,   107,    19,   128,    82,
+    -105,    82,    82,    82,    85,  -105,  -105,  -105,    -8,  -105,
+      91,  -105,    90,    92,    94,    95,    96,    98,  -105,  -105,
+     110,    29,  -105,   -30,  -105,    -3,  -105,    31,     7,  -105,
+      10,    86,    82,  -105,    86,  -105,  -105,  -105,  -105,  -105,
+    -105,   107,  -105,  -105,  -105,  -105,  -105,  -105,    80,   -10,
+    -105,  -105,    82,  -105,  -105,   100,  -105,  -105,  -105,    82,
+    -105,  -105,  -105,  -105,  -105,  -105,    37,  -105,  -105,  -105,
+    -105,  -105,  -105,  -105,   -30,   -30,   125,  -105,   108,  -105,
+    -105,    86,  -105,  -105,   138,   131,   102,  -105,    93,   107,
+     148,  -105,  -105,   103,    29,  -105,   130,   150,   152,    93,
+      86,   107,    93,   114,  -105,  -105,  -105,  -105,    39,  -105,
+     109,  -105,  -105,  -105,  -105,    93,  -105
 };
 
-/* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
-   Performed when YYTABLE does not specify something else to do.  Zero
-   means the default is an error.  */
+  /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
+     Performed when YYTABLE does not specify something else to do.  Zero
+     means the default is an error.  */
 static const yytype_int8 yydefact[] =
 {
        0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
-       0,     4,     3,    13,    14,    15,    16,     5,     0,     0,
-      11,     9,     6,    10,     7,     8,    17,     0,     0,     0,
-       0,     0,    99,    22,     0,     0,   101,     0,     0,    97,
-      98,     0,     0,     0,     0,     0,     0,   100,    74,    52,
-      73,    75,    46,     0,    51,     1,     2,     0,     0,     0,
-      21,     0,     0,    46,     0,     0,     0,     0,     0,     0,
-       0,     0,     0,     0,     0,     0,     0,    18,     0,     0,
-       0,     0,    26,    12,   100,    46,    69,     0,    19,     0,
-       0,     0,     0,     0,     0,    72,    48,    47,     0,    76,
-       0,    50,     0,    29,     0,     0,    31,     0,     0,     0,
-      27,     0,    58,    54,    53,    55,    56,    57,     0,    65,
-      64,    66,    61,    62,    63,     0,    46,    84,    20,     0,
-      37,    34,     0,    36,    33,    23,     0,    24,    42,    40,
-      41,    43,    44,     0,    38,    70,    71,    49,    67,    68,
-      45,     0,     0,    78,    30,     0,    32,    25,     0,    86,
-      85,     0,    83,     0,    39,     0,     0,    88,    35,    59,
-      77,     0,    80,    82,     0,    96,     0,     0,     0,     0,
-       0,    28,    60,    79,    81,    94,    90,    87,    95,    93,
-      92,    89,     0,    91
+       0,     4,     3,    15,    16,    17,    18,     5,     0,     0,
+      12,     6,    10,     7,    11,     8,     9,    19,     0,     0,
+       0,     0,     0,   101,    24,     0,     0,   103,     0,     0,
+       0,    99,   100,     0,     0,     0,     0,     0,     0,   102,
+      76,    54,    75,    77,    48,     0,    53,     1,     2,     0,
+       0,     0,    23,     0,     0,    48,     0,     0,    14,     0,
+       0,     0,     0,     0,     0,     0,     0,     0,     0,     0,
+      20,     0,     0,     0,     0,    28,    13,   102,    48,    71,
+       0,    21,     0,     0,     0,     0,     0,     0,    74,    50,
+      49,     0,    78,     0,    52,     0,    31,     0,     0,    33,
+       0,     0,     0,    29,     0,    60,    56,    55,    57,    58,
+      59,     0,    67,    66,    68,    63,    64,    65,     0,    48,
+      86,    22,     0,    39,    36,     0,    38,    35,    25,     0,
+      26,    44,    42,    43,    45,    46,     0,    40,    72,    73,
+      51,    69,    70,    47,     0,     0,    80,    32,     0,    34,
+      27,     0,    88,    87,     0,    85,     0,    41,     0,     0,
+      90,    37,    61,    79,     0,    82,    84,     0,    98,     0,
+       0,     0,     0,     0,    30,    62,    81,    83,    96,    92,
+      89,    97,    95,    94,    91,     0,    93
 };
 
-/* YYPGOTO[NTERM-NUM].  */
+  /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int8 yypgoto[] =
 {
-    -110,  -110,  -110,  -110,  -110,  -110,  -110,  -110,  -110,  -110,
-     103,    41,  -110,  -110,  -109,    57,   -52,  -110,   -62,   -72,
-    -110,     0,  -110,  -110,    63,   104,  -110,  -110,    -5,  -110,
-    -110,  -110,  -110,   -16,  -110,  -110,  -110,  -110,    -4,   -44,
-    -110
+    -105,  -105,  -105,  -105,  -105,  -105,  -105,  -105,  -105,  -105,
+    -105,    89,    46,  -105,  -105,  -104,    50,   -52,  -105,   -65,
+     -75,  -105,     0,  -105,  -105,    63,    99,  -105,  -105,     1,
+    -105,  -105,  -105,  -105,   -18,  -105,  -105,  -105,  -105,    -4,
+     -64,  -105
 };
 
-/* YYDEFGOTO[NTERM-NUM].  */
-static const yytype_uint8 yydefgoto[] =
+  /* YYDEFGOTO[NTERM-NUM].  */
+static const yytype_int16 yydefgoto[] =
 {
-       0,    18,    19,    20,    21,    22,    23,    24,    25,   102,
-     105,   103,   134,   143,   144,    96,    75,    97,    49,    50,
-     170,   125,   150,    85,    86,    51,    52,   162,   172,   173,
-     167,   126,   175,   186,   187,   191,   181,    41,    53,    54,
-      37
+      -1,    18,    19,    20,    21,    22,    23,    24,    25,    26,
+     105,   108,   106,   137,   146,   147,    99,    78,   100,    51,
+      52,   173,   128,   153,    88,    89,    53,    54,   165,   175,
+     176,   170,   129,   178,   189,   190,   194,   184,    43,    55,
+      56,    38
 };
 
-/* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
-   positive, shift that token.  If negative, reduce the rule whose
-   number is the opposite.  If YYTABLE_NINF, syntax error.  */
+  /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
+     positive, shift that token.  If negative, reduce the rule whose
+     number is the opposite.  If YYTABLE_NINF, syntax error.  */
 static const yytype_int16 yytable[] =
 {
-      33,    98,   146,    32,    38,    90,    91,    92,    93,    94,
-      73,    82,    26,    73,    73,    34,   148,    39,    40,   151,
-      35,    87,    28,    30,    58,    59,    60,    61,    95,    47,
-      62,    63,   101,   110,   104,   106,   106,    42,    43,    44,
-      45,    46,    89,    27,   152,    36,    98,    74,   109,   164,
-      55,    29,    31,    77,    42,    43,    44,    45,    46,    56,
-      83,   189,    57,   149,    64,    87,   130,   190,   183,    66,
-      47,   131,   132,   133,   153,   128,   129,    65,    67,   119,
-     120,   121,    68,    48,     1,   104,     2,    47,     3,     4,
-       5,   122,   156,     6,   171,    69,   127,   123,   124,   135,
-     136,   137,   136,   169,   157,   158,   171,     7,    70,   -99,
-       8,     9,    10,    72,   182,    71,    78,   185,    79,    11,
-      12,    13,    14,    15,    16,    76,    80,    81,    73,    84,
-     185,    17,    88,    47,   138,    47,   139,   140,   141,   142,
-     138,   100,   139,   140,   141,   142,   108,   159,   160,   118,
-     111,   161,   163,   112,   113,   114,   115,   116,   117,   155,
-     165,   166,   168,   174,   176,   178,   179,   192,   180,   188,
-     154,   177,   145,   184,     0,   147,   193,     0,    99,     0,
-       0,     0,     0,   107
+      34,   101,    27,    90,    39,    93,    94,    95,    96,    97,
+     149,    98,    29,    85,    31,   104,    76,   107,   109,   109,
+      76,    49,    76,    33,   151,    60,    61,    62,    63,   154,
+      35,    64,    65,    40,    92,    28,   113,    44,    45,    46,
+      47,    48,    37,    30,    57,    32,   101,   192,    90,    36,
+      77,    41,    42,   193,   155,    80,   112,   167,   133,    58,
+     131,   132,    86,   152,    59,   134,   135,   136,   107,    66,
+     138,   139,    49,   140,   139,   159,   186,   156,   122,   123,
+     124,    67,     1,    68,     2,    50,     3,     4,     5,    69,
+     125,     6,    70,    75,   174,    71,   126,   127,    84,   130,
+     160,   161,    72,   172,    73,     7,   174,    74,  -101,    81,
+       8,     9,    10,    79,   185,    82,    83,   188,    76,    11,
+      12,    13,    14,    15,    16,    44,    45,    46,    47,    48,
+     188,    17,    91,    49,   141,    87,   142,   143,   144,   145,
+     141,   103,   142,   143,   144,   145,    49,   111,   121,   164,
+     162,   163,   114,   115,   168,   116,   169,   117,   118,   119,
+      49,   120,   158,   177,   166,   171,   182,   179,   181,   183,
+     191,   150,   110,   195,   180,   148,   102,   196,   157,     0,
+       0,     0,   187
 };
 
 static const yytype_int16 yycheck[] =
 {
-       4,    73,   111,    51,     8,    67,    68,    69,    70,    71,
-      28,    63,     4,    28,    28,    10,   125,    45,    46,    37,
-      13,    65,     6,     6,    28,    29,    30,    31,    72,    51,
-      34,    35,    76,    85,    78,    79,    80,    18,    19,    20,
-      21,    22,    64,    35,    62,    53,   118,    62,    62,   158,
-       0,    35,    35,    57,    18,    19,    20,    21,    22,    58,
-      64,     8,    13,   125,    10,   109,    27,    14,   177,    59,
-      51,    32,    33,    34,   126,    61,    62,    30,    60,    47,
-      48,    49,    60,    64,     3,   129,     5,    51,     7,     8,
-       9,    59,   136,    12,   166,    60,   100,    65,    66,    61,
-      62,    61,    62,   165,    61,    62,   178,    26,    60,    63,
-      29,    30,    31,    23,   176,    60,    60,   179,    60,    38,
-      39,    40,    41,    42,    43,    63,    60,    11,    28,    51,
-     192,    50,    56,    51,    52,    51,    54,    55,    56,    57,
-      52,    13,    54,    55,    56,    57,    60,   151,   152,    36,
-      59,    24,    54,    61,    61,    61,    61,    61,    61,    60,
-      16,    25,    61,    15,    62,    36,    16,    62,    17,    54,
-     129,   171,   109,   178,    -1,   118,   192,    -1,    74,    -1,
-      -1,    -1,    -1,    80
+       4,    76,     4,    67,     8,    70,    71,    72,    73,    74,
+     114,    75,     6,    65,     6,    79,    30,    81,    82,    83,
+      30,    53,    30,    53,   128,    29,    30,    31,    32,    39,
+      10,    35,    36,    29,    66,    37,    88,    18,    19,    20,
+      21,    22,    55,    37,     0,    37,   121,     8,   112,    13,
+      64,    47,    48,    14,    64,    59,    64,   161,    27,    60,
+      63,    64,    66,   128,    13,    34,    35,    36,   132,    10,
+      63,    64,    53,    63,    64,   139,   180,   129,    49,    50,
+      51,    32,     3,    28,     5,    66,     7,     8,     9,    61,
+      61,    12,    62,    23,   169,    62,    67,    68,    11,   103,
+      63,    64,    62,   168,    62,    26,   181,    62,    65,    62,
+      31,    32,    33,    65,   179,    62,    62,   182,    30,    40,
+      41,    42,    43,    44,    45,    18,    19,    20,    21,    22,
+     195,    52,    58,    53,    54,    53,    56,    57,    58,    59,
+      54,    13,    56,    57,    58,    59,    53,    62,    38,    24,
+     154,   155,    61,    63,    16,    63,    25,    63,    63,    63,
+      53,    63,    62,    15,    56,    63,    16,    64,    38,    17,
+      56,   121,    83,    64,   174,   112,    77,   195,   132,    -1,
+      -1,    -1,   181
 };
 
-/* YYSTOS[STATE-NUM] -- The symbol kind of the accessing symbol of
-   state STATE-NUM.  */
+  /* YYSTOS[STATE-NUM] -- The (internal number of the) accessing
+     symbol of state STATE-NUM.  */
 static const yytype_int8 yystos[] =
 {
-       0,     3,     5,     7,     8,     9,    12,    26,    29,    30,
-      31,    38,    39,    40,    41,    42,    43,    50,    68,    69,
-      70,    71,    72,    73,    74,    75,     4,    35,     6,    35,
-       6,    35,    51,   105,    10,    13,    53,   107,   105,    45,
-      46,   104,    18,    19,    20,    21,    22,    51,    64,    85,
-      86,    92,    93,   105,   106,     0,    58,    13,   105,   105,
-     105,   105,   105,   105,    10,    30,    59,    60,    60,    60,
-      60,    60,    23,    28,    62,    83,    63,   105,    60,    60,
-      60,    11,    83,   105,    51,    90,    91,   106,    56,    64,
-      85,    85,    85,    85,    85,   106,    82,    84,    86,    92,
-      13,   106,    76,    78,   106,    77,   106,    77,    60,    62,
-      83,    59,    61,    61,    61,    61,    61,    61,    36,    47,
-      48,    49,    59,    65,    66,    88,    98,   105,    61,    62,
-      27,    32,    33,    34,    79,    61,    62,    61,    52,    54,
-      55,    56,    57,    80,    81,    91,    81,    82,    81,    85,
-      89,    37,    62,    83,    78,    60,   106,    61,    62,   105,
-     105,    24,    94,    54,    81,    16,    25,    97,    61,    85,
-      87,    86,    95,    96,    15,    99,    62,    88,    36,    16,
-      17,   103,    85,    81,    95,    85,   100,   101,    54,     8,
-      14,   102,    62,   100
+       0,     3,     5,     7,     8,     9,    12,    26,    31,    32,
+      33,    40,    41,    42,    43,    44,    45,    52,    70,    71,
+      72,    73,    74,    75,    76,    77,    78,     4,    37,     6,
+      37,     6,    37,    53,   108,    10,    13,    55,   110,   108,
+      29,    47,    48,   107,    18,    19,    20,    21,    22,    53,
+      66,    88,    89,    95,    96,   108,   109,     0,    60,    13,
+     108,   108,   108,   108,   108,   108,    10,    32,    28,    61,
+      62,    62,    62,    62,    62,    23,    30,    64,    86,    65,
+     108,    62,    62,    62,    11,    86,   108,    53,    93,    94,
+     109,    58,    66,    88,    88,    88,    88,    88,   109,    85,
+      87,    89,    95,    13,   109,    79,    81,   109,    80,   109,
+      80,    62,    64,    86,    61,    63,    63,    63,    63,    63,
+      63,    38,    49,    50,    51,    61,    67,    68,    91,   101,
+     108,    63,    64,    27,    34,    35,    36,    82,    63,    64,
+      63,    54,    56,    57,    58,    59,    83,    84,    94,    84,
+      85,    84,    88,    92,    39,    64,    86,    81,    62,   109,
+      63,    64,   108,   108,    24,    97,    56,    84,    16,    25,
+     100,    63,    88,    90,    89,    98,    99,    15,   102,    64,
+      91,    38,    16,    17,   106,    88,    84,    98,    88,   103,
+     104,    56,     8,    14,   105,    64,   103
 };
 
-/* YYR1[RULE-NUM] -- Symbol kind of the left-hand side of rule RULE-NUM.  */
+  /* YYR1[YYN] -- Symbol number of symbol that rule YYN derives.  */
 static const yytype_int8 yyr1[] =
 {
-       0,    67,    68,    68,    68,    68,    69,    69,    69,    69,
-      69,    69,    70,    71,    71,    71,    71,    72,    72,    73,
-      74,    74,    74,    74,    74,    75,    75,    75,    75,    76,
-      76,    77,    77,    78,    79,    79,    79,    79,    80,    80,
-      81,    81,    81,    81,    81,    82,    83,    83,    84,    84,
-      85,    85,    86,    86,    86,    86,    86,    86,    86,    87,
-      87,    88,    88,    88,    88,    88,    88,    89,    89,    90,
-      90,    91,    92,    92,    92,    93,    93,    94,    94,    95,
-      96,    96,    97,    97,    98,    98,    98,    99,    99,   100,
-     101,   101,   102,   102,   102,   103,   103,   104,   104,   105,
-     106,   107
+       0,    69,    70,    70,    70,    70,    70,    71,    71,    71,
+      71,    71,    71,    72,    73,    74,    74,    74,    74,    75,
+      75,    76,    77,    77,    77,    77,    77,    78,    78,    78,
+      78,    79,    79,    80,    80,    81,    82,    82,    82,    82,
+      83,    83,    84,    84,    84,    84,    84,    85,    86,    86,
+      87,    87,    88,    88,    89,    89,    89,    89,    89,    89,
+      89,    90,    90,    91,    91,    91,    91,    91,    91,    92,
+      92,    93,    93,    94,    95,    95,    95,    96,    96,    97,
+      97,    98,    99,    99,   100,   100,   101,   101,   101,   102,
+     102,   103,   104,   104,   105,   105,   105,   106,   106,   107,
+     107,   108,   109,   110
 };
 
-/* YYR2[RULE-NUM] -- Number of symbols on the right-hand side of rule RULE-NUM.  */
+  /* YYR2[YYN] -- Number of symbols on the right hand side of rule YYN.  */
 static const yytype_int8 yyr2[] =
 {
        0,     2,     2,     1,     1,     1,     1,     1,     1,     1,
-       1,     1,     4,     1,     1,     1,     1,     2,     4,     4,
-       6,     3,     2,     6,     6,     7,     4,     5,    10,     1,
-       3,     1,     3,     2,     1,     4,     1,     1,     1,     3,
-       1,     1,     1,     1,     1,     3,     0,     2,     1,     3,
-       3,     1,     1,     4,     4,     4,     4,     4,     4,     1,
-       3,     1,     1,     1,     1,     1,     1,     1,     1,     1,
-       3,     3,     3,     1,     1,     1,     3,     3,     0,     3,
-       1,     3,     2,     0,     1,     3,     3,     3,     0,     2,
-       1,     3,     1,     1,     0,     2,     0,     1,     1,     1,
-       1,     1
+       1,     1,     1,     4,     3,     1,     1,     1,     1,     2,
+       4,     4,     6,     3,     2,     6,     6,     7,     4,     5,
+      10,     1,     3,     1,     3,     2,     1,     4,     1,     1,
+       1,     3,     1,     1,     1,     1,     1,     3,     0,     2,
+       1,     3,     3,     1,     1,     4,     4,     4,     4,     4,
+       4,     1,     3,     1,     1,     1,     1,     1,     1,     1,
+       1,     1,     3,     3,     3,     1,     1,     1,     3,     3,
+       0,     3,     1,     3,     2,     0,     1,     3,     3,     3,
+       0,     2,     1,     3,     1,     1,     0,     2,     0,     1,
+       1,     1,     1,     1
 };
 
 
-enum { YYENOMEM = -2 };
-
 #define yyerrok         (yyerrstatus = 0)
 #define yyclearin       (yychar = YYEMPTY)
+#define YYEMPTY         (-2)
+#define YYEOF           0
 
 #define YYACCEPT        goto yyacceptlab
 #define YYABORT         goto yyabortlab
 #define YYERROR         goto yyerrorlab
-#define YYNOMEM         goto yyexhaustedlab
 
 
 #define YYRECOVERING()  (!!yyerrstatus)
@@ -886,9 +855,10 @@ enum { YYENOMEM = -2 };
       }                                                           \
   while (0)
 
-/* Backward compatibility with an undocumented macro.
-   Use YYerror or YYUNDEF. */
-#define YYERRCODE YYUNDEF
+/* Error token number */
+#define YYTERROR        1
+#define YYERRCODE       256
+
 
 /* YYLLOC_DEFAULT -- Set CURRENT to span from RHS[1] to RHS[N].
    If N is 0, then set CURRENT to the empty location which ends
@@ -932,19 +902,12 @@ do {                                            \
 } while (0)
 
 
-/* YYLOCATION_PRINT -- Print the location on the stream.
+/* YY_LOCATION_PRINT -- Print the location on the stream.
    This macro was not mandated originally: define only if we know
    we won't break user code: when these are the locations we know.  */
 
-# ifndef YYLOCATION_PRINT
-
-#  if defined YY_LOCATION_PRINT
-
-   /* Temporary convenience wrapper in case some people defined the
-      undocumented and private YY_LOCATION_PRINT macros.  */
-#   define YYLOCATION_PRINT(File, Loc)  YY_LOCATION_PRINT(File, *(Loc))
-
-#  elif defined YYLTYPE_IS_TRIVIAL && YYLTYPE_IS_TRIVIAL
+#ifndef YY_LOCATION_PRINT
+# if defined YYLTYPE_IS_TRIVIAL && YYLTYPE_IS_TRIVIAL
 
 /* Print *YYLOCP on YYO.  Private, do not rely on its existence. */
 
@@ -972,32 +935,24 @@ yy_location_print_ (FILE *yyo, YYLTYPE const * const yylocp)
         res += YYFPRINTF (yyo, "-%d", end_col);
     }
   return res;
-}
+ }
 
-#   define YYLOCATION_PRINT  yy_location_print_
+#  define YY_LOCATION_PRINT(File, Loc)          \
+  yy_location_print_ (File, &(Loc))
 
-    /* Temporary convenience wrapper in case some people defined the
-       undocumented and private YY_LOCATION_PRINT macros.  */
-#   define YY_LOCATION_PRINT(File, Loc)  YYLOCATION_PRINT(File, &(Loc))
-
-#  else
-
-#   define YYLOCATION_PRINT(File, Loc) ((void) 0)
-    /* Temporary convenience wrapper in case some people defined the
-       undocumented and private YY_LOCATION_PRINT macros.  */
-#   define YY_LOCATION_PRINT  YYLOCATION_PRINT
-
-#  endif
-# endif /* !defined YYLOCATION_PRINT */
+# else
+#  define YY_LOCATION_PRINT(File, Loc) ((void) 0)
+# endif
+#endif
 
 
-# define YY_SYMBOL_PRINT(Title, Kind, Value, Location)                    \
+# define YY_SYMBOL_PRINT(Title, Type, Value, Location)                    \
 do {                                                                      \
   if (yydebug)                                                            \
     {                                                                     \
       YYFPRINTF (stderr, "%s ", Title);                                   \
       yy_symbol_print (stderr,                                            \
-                  Kind, Value, Location); \
+                  Type, Value, Location); \
       YYFPRINTF (stderr, "\n");                                           \
     }                                                                     \
 } while (0)
@@ -1008,16 +963,19 @@ do {                                                                      \
 `-----------------------------------*/
 
 static void
-yy_symbol_value_print (FILE *yyo,
-                       yysymbol_kind_t yykind, YYSTYPE const * const yyvaluep, YYLTYPE const * const yylocationp)
+yy_symbol_value_print (FILE *yyo, int yytype, YYSTYPE const * const yyvaluep, YYLTYPE const * const yylocationp)
 {
   FILE *yyoutput = yyo;
-  YY_USE (yyoutput);
-  YY_USE (yylocationp);
+  YYUSE (yyoutput);
+  YYUSE (yylocationp);
   if (!yyvaluep)
     return;
+# ifdef YYPRINT
+  if (yytype < YYNTOKENS)
+    YYPRINT (yyo, yytoknum[yytype], *yyvaluep);
+# endif
   YY_IGNORE_MAYBE_UNINITIALIZED_BEGIN
-  YY_USE (yykind);
+  YYUSE (yytype);
   YY_IGNORE_MAYBE_UNINITIALIZED_END
 }
 
@@ -1027,15 +985,14 @@ yy_symbol_value_print (FILE *yyo,
 `---------------------------*/
 
 static void
-yy_symbol_print (FILE *yyo,
-                 yysymbol_kind_t yykind, YYSTYPE const * const yyvaluep, YYLTYPE const * const yylocationp)
+yy_symbol_print (FILE *yyo, int yytype, YYSTYPE const * const yyvaluep, YYLTYPE const * const yylocationp)
 {
   YYFPRINTF (yyo, "%s %s (",
-             yykind < YYNTOKENS ? "token" : "nterm", yysymbol_name (yykind));
+             yytype < YYNTOKENS ? "token" : "nterm", yytname[yytype]);
 
-  YYLOCATION_PRINT (yyo, yylocationp);
+  YY_LOCATION_PRINT (yyo, *yylocationp);
   YYFPRINTF (yyo, ": ");
-  yy_symbol_value_print (yyo, yykind, yyvaluep, yylocationp);
+  yy_symbol_value_print (yyo, yytype, yyvaluep, yylocationp);
   YYFPRINTF (yyo, ")");
 }
 
@@ -1068,8 +1025,7 @@ do {                                                            \
 `------------------------------------------------*/
 
 static void
-yy_reduce_print (yy_state_t *yyssp, YYSTYPE *yyvsp, YYLTYPE *yylsp,
-                 int yyrule)
+yy_reduce_print (yy_state_t *yyssp, YYSTYPE *yyvsp, YYLTYPE *yylsp, int yyrule)
 {
   int yylno = yyrline[yyrule];
   int yynrhs = yyr2[yyrule];
@@ -1081,9 +1037,9 @@ yy_reduce_print (yy_state_t *yyssp, YYSTYPE *yyvsp, YYLTYPE *yylsp,
     {
       YYFPRINTF (stderr, "   $%d = ", yyi + 1);
       yy_symbol_print (stderr,
-                       YY_ACCESSING_SYMBOL (+yyssp[yyi + 1 - yynrhs]),
-                       &yyvsp[(yyi + 1) - (yynrhs)],
-                       &(yylsp[(yyi + 1) - (yynrhs)]));
+                       yystos[+yyssp[yyi + 1 - yynrhs]],
+                       &yyvsp[(yyi + 1) - (yynrhs)]
+                       , &(yylsp[(yyi + 1) - (yynrhs)])                       );
       YYFPRINTF (stderr, "\n");
     }
 }
@@ -1098,8 +1054,8 @@ do {                                    \
    multiple parsers can coexist.  */
 int yydebug;
 #else /* !YYDEBUG */
-# define YYDPRINTF(Args) ((void) 0)
-# define YY_SYMBOL_PRINT(Title, Kind, Value, Location)
+# define YYDPRINTF(Args)
+# define YY_SYMBOL_PRINT(Title, Type, Value, Location)
 # define YY_STACK_PRINT(Bottom, Top)
 # define YY_REDUCE_PRINT(Rule)
 #endif /* !YYDEBUG */
@@ -1122,61 +1078,12 @@ int yydebug;
 #endif
 
 
-/* Context of a parse error.  */
-typedef struct
-{
-  yy_state_t *yyssp;
-  yysymbol_kind_t yytoken;
-  YYLTYPE *yylloc;
-} yypcontext_t;
+#if YYERROR_VERBOSE
 
-/* Put in YYARG at most YYARGN of the expected tokens given the
-   current YYCTX, and return the number of tokens stored in YYARG.  If
-   YYARG is null, return the number of expected tokens (guaranteed to
-   be less than YYNTOKENS).  Return YYENOMEM on memory exhaustion.
-   Return 0 if there are more than YYARGN expected tokens, yet fill
-   YYARG up to YYARGN. */
-static int
-yypcontext_expected_tokens (const yypcontext_t *yyctx,
-                            yysymbol_kind_t yyarg[], int yyargn)
-{
-  /* Actual size of YYARG. */
-  int yycount = 0;
-  int yyn = yypact[+*yyctx->yyssp];
-  if (!yypact_value_is_default (yyn))
-    {
-      /* Start YYX at -YYN if negative to avoid negative indexes in
-         YYCHECK.  In other words, skip the first -YYN actions for
-         this state because they are default actions.  */
-      int yyxbegin = yyn < 0 ? -yyn : 0;
-      /* Stay within bounds of both yycheck and yytname.  */
-      int yychecklim = YYLAST - yyn + 1;
-      int yyxend = yychecklim < YYNTOKENS ? yychecklim : YYNTOKENS;
-      int yyx;
-      for (yyx = yyxbegin; yyx < yyxend; ++yyx)
-        if (yycheck[yyx + yyn] == yyx && yyx != YYSYMBOL_YYerror
-            && !yytable_value_is_error (yytable[yyx + yyn]))
-          {
-            if (!yyarg)
-              ++yycount;
-            else if (yycount == yyargn)
-              return 0;
-            else
-              yyarg[yycount++] = YY_CAST (yysymbol_kind_t, yyx);
-          }
-    }
-  if (yyarg && yycount == 0 && 0 < yyargn)
-    yyarg[0] = YYSYMBOL_YYEMPTY;
-  return yycount;
-}
-
-
-
-
-#ifndef yystrlen
-# if defined __GLIBC__ && defined _STRING_H
-#  define yystrlen(S) (YY_CAST (YYPTRDIFF_T, strlen (S)))
-# else
+# ifndef yystrlen
+#  if defined __GLIBC__ && defined _STRING_H
+#   define yystrlen(S) (YY_CAST (YYPTRDIFF_T, strlen (S)))
+#  else
 /* Return the length of YYSTR.  */
 static YYPTRDIFF_T
 yystrlen (const char *yystr)
@@ -1186,13 +1093,13 @@ yystrlen (const char *yystr)
     continue;
   return yylen;
 }
+#  endif
 # endif
-#endif
 
-#ifndef yystpcpy
-# if defined __GLIBC__ && defined _STRING_H && defined _GNU_SOURCE
-#  define yystpcpy stpcpy
-# else
+# ifndef yystpcpy
+#  if defined __GLIBC__ && defined _STRING_H && defined _GNU_SOURCE
+#   define yystpcpy stpcpy
+#  else
 /* Copy YYSRC to YYDEST, returning the address of the terminating '\0' in
    YYDEST.  */
 static char *
@@ -1206,10 +1113,10 @@ yystpcpy (char *yydest, const char *yysrc)
 
   return yyd - 1;
 }
+#  endif
 # endif
-#endif
 
-#ifndef yytnamerr
+# ifndef yytnamerr
 /* Copy to YYRES the contents of YYSTR after stripping away unnecessary
    quotes and backslashes, so that it's suitable for yyerror.  The
    heuristic is that double-quoting is unnecessary unless the string
@@ -1224,6 +1131,7 @@ yytnamerr (char *yyres, const char *yystr)
     {
       YYPTRDIFF_T yyn = 0;
       char const *yyp = yystr;
+
       for (;;)
         switch (*++yyp)
           {
@@ -1257,15 +1165,31 @@ yytnamerr (char *yyres, const char *yystr)
   else
     return yystrlen (yystr);
 }
-#endif
+# endif
 
+/* Copy into *YYMSG, which is of size *YYMSG_ALLOC, an error message
+   about the unexpected token YYTOKEN for the state stack whose top is
+   YYSSP.
 
+   Return 0 if *YYMSG was successfully written.  Return 1 if *YYMSG is
+   not large enough to hold the message.  In that case, also set
+   *YYMSG_ALLOC to the required number of bytes.  Return 2 if the
+   required number of bytes is too large to store.  */
 static int
-yy_syntax_error_arguments (const yypcontext_t *yyctx,
-                           yysymbol_kind_t yyarg[], int yyargn)
+yysyntax_error (YYPTRDIFF_T *yymsg_alloc, char **yymsg,
+                yy_state_t *yyssp, int yytoken)
 {
+  enum { YYERROR_VERBOSE_ARGS_MAXIMUM = 5 };
+  /* Internationalized format string. */
+  const char *yyformat = YY_NULLPTR;
+  /* Arguments of yyformat: reported tokens (one for the "unexpected",
+     one per "expected"). */
+  char const *yyarg[YYERROR_VERBOSE_ARGS_MAXIMUM];
   /* Actual size of YYARG. */
   int yycount = 0;
+  /* Cumulated lengths of YYARG.  */
+  YYPTRDIFF_T yysize = 0;
+
   /* There are many possibilities here to consider:
      - If this state is a consistent state with a default action, then
        the only way this function was invoked is if the default action
@@ -1289,54 +1213,52 @@ yy_syntax_error_arguments (const yypcontext_t *yyctx,
        one exception: it will still contain any token that will not be
        accepted due to an error action in a later state.
   */
-  if (yyctx->yytoken != YYSYMBOL_YYEMPTY)
+  if (yytoken != YYEMPTY)
     {
-      int yyn;
-      if (yyarg)
-        yyarg[yycount] = yyctx->yytoken;
-      ++yycount;
-      yyn = yypcontext_expected_tokens (yyctx,
-                                        yyarg ? yyarg + 1 : yyarg, yyargn - 1);
-      if (yyn == YYENOMEM)
-        return YYENOMEM;
-      else
-        yycount += yyn;
+      int yyn = yypact[+*yyssp];
+      YYPTRDIFF_T yysize0 = yytnamerr (YY_NULLPTR, yytname[yytoken]);
+      yysize = yysize0;
+      yyarg[yycount++] = yytname[yytoken];
+      if (!yypact_value_is_default (yyn))
+        {
+          /* Start YYX at -YYN if negative to avoid negative indexes in
+             YYCHECK.  In other words, skip the first -YYN actions for
+             this state because they are default actions.  */
+          int yyxbegin = yyn < 0 ? -yyn : 0;
+          /* Stay within bounds of both yycheck and yytname.  */
+          int yychecklim = YYLAST - yyn + 1;
+          int yyxend = yychecklim < YYNTOKENS ? yychecklim : YYNTOKENS;
+          int yyx;
+
+          for (yyx = yyxbegin; yyx < yyxend; ++yyx)
+            if (yycheck[yyx + yyn] == yyx && yyx != YYTERROR
+                && !yytable_value_is_error (yytable[yyx + yyn]))
+              {
+                if (yycount == YYERROR_VERBOSE_ARGS_MAXIMUM)
+                  {
+                    yycount = 1;
+                    yysize = yysize0;
+                    break;
+                  }
+                yyarg[yycount++] = yytname[yyx];
+                {
+                  YYPTRDIFF_T yysize1
+                    = yysize + yytnamerr (YY_NULLPTR, yytname[yyx]);
+                  if (yysize <= yysize1 && yysize1 <= YYSTACK_ALLOC_MAXIMUM)
+                    yysize = yysize1;
+                  else
+                    return 2;
+                }
+              }
+        }
     }
-  return yycount;
-}
-
-/* Copy into *YYMSG, which is of size *YYMSG_ALLOC, an error message
-   about the unexpected token YYTOKEN for the state stack whose top is
-   YYSSP.
-
-   Return 0 if *YYMSG was successfully written.  Return -1 if *YYMSG is
-   not large enough to hold the message.  In that case, also set
-   *YYMSG_ALLOC to the required number of bytes.  Return YYENOMEM if the
-   required number of bytes is too large to store.  */
-static int
-yysyntax_error (YYPTRDIFF_T *yymsg_alloc, char **yymsg,
-                const yypcontext_t *yyctx)
-{
-  enum { YYARGS_MAX = 5 };
-  /* Internationalized format string. */
-  const char *yyformat = YY_NULLPTR;
-  /* Arguments of yyformat: reported tokens (one for the "unexpected",
-     one per "expected"). */
-  yysymbol_kind_t yyarg[YYARGS_MAX];
-  /* Cumulated lengths of YYARG.  */
-  YYPTRDIFF_T yysize = 0;
-
-  /* Actual size of YYARG. */
-  int yycount = yy_syntax_error_arguments (yyctx, yyarg, YYARGS_MAX);
-  if (yycount == YYENOMEM)
-    return YYENOMEM;
 
   switch (yycount)
     {
-#define YYCASE_(N, S)                       \
+# define YYCASE_(N, S)                      \
       case N:                               \
         yyformat = S;                       \
-        break
+      break
     default: /* Avoid compiler warnings. */
       YYCASE_(0, YY_("syntax error"));
       YYCASE_(1, YY_("syntax error, unexpected %s"));
@@ -1344,23 +1266,17 @@ yysyntax_error (YYPTRDIFF_T *yymsg_alloc, char **yymsg,
       YYCASE_(3, YY_("syntax error, unexpected %s, expecting %s or %s"));
       YYCASE_(4, YY_("syntax error, unexpected %s, expecting %s or %s or %s"));
       YYCASE_(5, YY_("syntax error, unexpected %s, expecting %s or %s or %s or %s"));
-#undef YYCASE_
+# undef YYCASE_
     }
 
-  /* Compute error message size.  Don't count the "%s"s, but reserve
-     room for the terminator.  */
-  yysize = yystrlen (yyformat) - 2 * yycount + 1;
   {
-    int yyi;
-    for (yyi = 0; yyi < yycount; ++yyi)
-      {
-        YYPTRDIFF_T yysize1
-          = yysize + yytnamerr (YY_NULLPTR, yytname[yyarg[yyi]]);
-        if (yysize <= yysize1 && yysize1 <= YYSTACK_ALLOC_MAXIMUM)
-          yysize = yysize1;
-        else
-          return YYENOMEM;
-      }
+    /* Don't count the "%s"s in the final size, but reserve room for
+       the terminator.  */
+    YYPTRDIFF_T yysize1 = yysize + (yystrlen (yyformat) - 2 * yycount) + 1;
+    if (yysize <= yysize1 && yysize1 <= YYSTACK_ALLOC_MAXIMUM)
+      yysize = yysize1;
+    else
+      return 2;
   }
 
   if (*yymsg_alloc < yysize)
@@ -1369,7 +1285,7 @@ yysyntax_error (YYPTRDIFF_T *yymsg_alloc, char **yymsg,
       if (! (yysize <= *yymsg_alloc
              && *yymsg_alloc <= YYSTACK_ALLOC_MAXIMUM))
         *yymsg_alloc = YYSTACK_ALLOC_MAXIMUM;
-      return -1;
+      return 1;
     }
 
   /* Avoid sprintf, as that infringes on the user's name space.
@@ -1381,7 +1297,7 @@ yysyntax_error (YYPTRDIFF_T *yymsg_alloc, char **yymsg,
     while ((*yyp = *yyformat) != '\0')
       if (*yyp == '%' && yyformat[1] == 's' && yyi < yycount)
         {
-          yyp += yytnamerr (yyp, yytname[yyarg[yyi++]]);
+          yyp += yytnamerr (yyp, yyarg[yyi++]);
           yyformat += 2;
         }
       else
@@ -1392,28 +1308,25 @@ yysyntax_error (YYPTRDIFF_T *yymsg_alloc, char **yymsg,
   }
   return 0;
 }
-
+#endif /* YYERROR_VERBOSE */
 
 /*-----------------------------------------------.
 | Release the memory associated to this symbol.  |
 `-----------------------------------------------*/
 
 static void
-yydestruct (const char *yymsg,
-            yysymbol_kind_t yykind, YYSTYPE *yyvaluep, YYLTYPE *yylocationp)
+yydestruct (const char *yymsg, int yytype, YYSTYPE *yyvaluep, YYLTYPE *yylocationp)
 {
-  YY_USE (yyvaluep);
-  YY_USE (yylocationp);
+  YYUSE (yyvaluep);
+  YYUSE (yylocationp);
   if (!yymsg)
     yymsg = "Deleting";
-  YY_SYMBOL_PRINT (yymsg, yykind, yyvaluep, yylocationp);
+  YY_SYMBOL_PRINT (yymsg, yytype, yyvaluep, yylocationp);
 
   YY_IGNORE_MAYBE_UNINITIALIZED_BEGIN
-  YY_USE (yykind);
+  YYUSE (yytype);
   YY_IGNORE_MAYBE_UNINITIALIZED_END
 }
-
-
 
 
 
@@ -1425,7 +1338,7 @@ yydestruct (const char *yymsg,
 int
 yyparse (void)
 {
-/* Lookahead token kind.  */
+/* The lookahead symbol.  */
 int yychar;
 
 
@@ -1444,50 +1357,55 @@ static YYLTYPE yyloc_default
 YYLTYPE yylloc = yyloc_default;
 
     /* Number of syntax errors so far.  */
-    int yynerrs = 0;
+    int yynerrs;
 
-    yy_state_fast_t yystate = 0;
+    yy_state_fast_t yystate;
     /* Number of tokens to shift before error messages enabled.  */
-    int yyerrstatus = 0;
+    int yyerrstatus;
 
-    /* Refer to the stacks through separate pointers, to allow yyoverflow
+    /* The stacks and their tools:
+       'yyss': related to states.
+       'yyvs': related to semantic values.
+       'yyls': related to locations.
+
+       Refer to the stacks through separate pointers, to allow yyoverflow
        to reallocate them elsewhere.  */
 
-    /* Their size.  */
-    YYPTRDIFF_T yystacksize = YYINITDEPTH;
-
-    /* The state stack: array, bottom, top.  */
+    /* The state stack.  */
     yy_state_t yyssa[YYINITDEPTH];
-    yy_state_t *yyss = yyssa;
-    yy_state_t *yyssp = yyss;
+    yy_state_t *yyss;
+    yy_state_t *yyssp;
 
-    /* The semantic value stack: array, bottom, top.  */
+    /* The semantic value stack.  */
     YYSTYPE yyvsa[YYINITDEPTH];
-    YYSTYPE *yyvs = yyvsa;
-    YYSTYPE *yyvsp = yyvs;
+    YYSTYPE *yyvs;
+    YYSTYPE *yyvsp;
 
-    /* The location stack: array, bottom, top.  */
+    /* The location stack.  */
     YYLTYPE yylsa[YYINITDEPTH];
-    YYLTYPE *yyls = yylsa;
-    YYLTYPE *yylsp = yyls;
+    YYLTYPE *yyls;
+    YYLTYPE *yylsp;
+
+    /* The locations where the error started and ended.  */
+    YYLTYPE yyerror_range[3];
+
+    YYPTRDIFF_T yystacksize;
 
   int yyn;
-  /* The return value of yyparse.  */
   int yyresult;
-  /* Lookahead symbol kind.  */
-  yysymbol_kind_t yytoken = YYSYMBOL_YYEMPTY;
+  /* Lookahead token as an internal (translated) token number.  */
+  int yytoken = 0;
   /* The variables used to return semantic value and location from the
      action routines.  */
   YYSTYPE yyval;
   YYLTYPE yyloc;
 
-  /* The locations where the error started and ended.  */
-  YYLTYPE yyerror_range[3];
-
+#if YYERROR_VERBOSE
   /* Buffer for error messages, and its allocated size.  */
   char yymsgbuf[128];
   char *yymsg = yymsgbuf;
   YYPTRDIFF_T yymsg_alloc = sizeof yymsgbuf;
+#endif
 
 #define YYPOPSTACK(N)   (yyvsp -= (N), yyssp -= (N), yylsp -= (N))
 
@@ -1495,10 +1413,17 @@ YYLTYPE yylloc = yyloc_default;
      Keep to zero when no symbol should be popped.  */
   int yylen = 0;
 
+  yyssp = yyss = yyssa;
+  yyvsp = yyvs = yyvsa;
+  yylsp = yyls = yylsa;
+  yystacksize = YYINITDEPTH;
+
   YYDPRINTF ((stderr, "Starting parse\n"));
 
+  yystate = 0;
+  yyerrstatus = 0;
+  yynerrs = 0;
   yychar = YYEMPTY; /* Cause a token to be read.  */
-
   yylsp[0] = yylloc;
   goto yysetstate;
 
@@ -1521,11 +1446,10 @@ yysetstate:
   YY_IGNORE_USELESS_CAST_BEGIN
   *yyssp = YY_CAST (yy_state_t, yystate);
   YY_IGNORE_USELESS_CAST_END
-  YY_STACK_PRINT (yyss, yyssp);
 
   if (yyss + yystacksize - 1 <= yyssp)
 #if !defined yyoverflow && !defined YYSTACK_RELOCATE
-    YYNOMEM;
+    goto yyexhaustedlab;
 #else
     {
       /* Get the current used size of the three stacks, in elements.  */
@@ -1556,7 +1480,7 @@ yysetstate:
 # else /* defined YYSTACK_RELOCATE */
       /* Extend the stack our own way.  */
       if (YYMAXDEPTH <= yystacksize)
-        YYNOMEM;
+        goto yyexhaustedlab;
       yystacksize *= 2;
       if (YYMAXDEPTH < yystacksize)
         yystacksize = YYMAXDEPTH;
@@ -1567,11 +1491,11 @@ yysetstate:
           YY_CAST (union yyalloc *,
                    YYSTACK_ALLOC (YY_CAST (YYSIZE_T, YYSTACK_BYTES (yystacksize))));
         if (! yyptr)
-          YYNOMEM;
+          goto yyexhaustedlab;
         YYSTACK_RELOCATE (yyss_alloc, yyss);
         YYSTACK_RELOCATE (yyvs_alloc, yyvs);
         YYSTACK_RELOCATE (yyls_alloc, yyls);
-#  undef YYSTACK_RELOCATE
+# undef YYSTACK_RELOCATE
         if (yyss1 != yyssa)
           YYSTACK_FREE (yyss1);
       }
@@ -1590,7 +1514,6 @@ yysetstate:
         YYABORT;
     }
 #endif /* !defined yyoverflow && !defined YYSTACK_RELOCATE */
-
 
   if (yystate == YYFINAL)
     YYACCEPT;
@@ -1612,29 +1535,17 @@ yybackup:
 
   /* Not known => get a lookahead token if don't already have one.  */
 
-  /* YYCHAR is either empty, or end-of-input, or a valid lookahead.  */
+  /* YYCHAR is either YYEMPTY or YYEOF or a valid lookahead symbol.  */
   if (yychar == YYEMPTY)
     {
-      YYDPRINTF ((stderr, "Reading a token\n"));
+      YYDPRINTF ((stderr, "Reading a token: "));
       yychar = yylex (&yylval, &yylloc);
     }
 
   if (yychar <= YYEOF)
     {
-      yychar = YYEOF;
-      yytoken = YYSYMBOL_YYEOF;
+      yychar = yytoken = YYEOF;
       YYDPRINTF ((stderr, "Now at end of input.\n"));
-    }
-  else if (yychar == YYerror)
-    {
-      /* The scanner already issued an error message, process directly
-         to error recovery.  But do not keep the error token as
-         lookahead, it is too special and may lead us to an endless
-         loop in error recovery. */
-      yychar = YYUNDEF;
-      yytoken = YYSYMBOL_YYerror;
-      yyerror_range[1] = yylloc;
-      goto yyerrlab1;
     }
   else
     {
@@ -1707,721 +1618,738 @@ yyreduce:
   YY_REDUCE_PRINT (yyn);
   switch (yyn)
     {
-  case 2: /* start: stmt ';'  */
+  case 2:
 #line 67 "yacc.y"
     {
         parse_tree = (yyvsp[-1].sv_node);
         YYACCEPT;
     }
-#line 1717 "yacc.tab.cpp"
+#line 1628 "yacc.tab.cpp"
     break;
 
-  case 3: /* start: HELP  */
+  case 3:
 #line 72 "yacc.y"
     {
         parse_tree = std::make_shared<Help>();
         YYACCEPT;
     }
-#line 1726 "yacc.tab.cpp"
+#line 1637 "yacc.tab.cpp"
     break;
 
-  case 4: /* start: EXIT  */
+  case 4:
 #line 77 "yacc.y"
     {
         parse_tree = nullptr;
         YYACCEPT;
     }
-#line 1735 "yacc.tab.cpp"
+#line 1646 "yacc.tab.cpp"
     break;
 
-  case 5: /* start: T_EOF  */
+  case 5:
 #line 82 "yacc.y"
     {
         parse_tree = nullptr;
         YYACCEPT;
     }
+#line 1655 "yacc.tab.cpp"
+    break;
+
+  case 6:
+#line 87 "yacc.y"
+    {
+        parse_tree = (yyvsp[0].sv_node);
+        YYACCEPT;
+    }
+#line 1664 "yacc.tab.cpp"
+    break;
+
+  case 13:
+#line 104 "yacc.y"
+    {
+        (yyval.sv_node) = std::make_shared<LoadStmt>((yyvsp[-2].sv_str), (yyvsp[0].sv_str));
+    }
+#line 1672 "yacc.tab.cpp"
+    break;
+
+  case 14:
+#line 111 "yacc.y"
+    {
+        (yyval.sv_node) = std::make_shared<OffStmt>();
+    }
+#line 1680 "yacc.tab.cpp"
+    break;
+
+  case 15:
+#line 118 "yacc.y"
+    {
+        (yyval.sv_node) = std::make_shared<TxnBegin>();
+    }
+#line 1688 "yacc.tab.cpp"
+    break;
+
+  case 16:
+#line 122 "yacc.y"
+    {
+        (yyval.sv_node) = std::make_shared<TxnCommit>();
+    }
+#line 1696 "yacc.tab.cpp"
+    break;
+
+  case 17:
+#line 126 "yacc.y"
+    {
+        (yyval.sv_node) = std::make_shared<TxnAbort>();
+    }
+#line 1704 "yacc.tab.cpp"
+    break;
+
+  case 18:
+#line 130 "yacc.y"
+    {
+        (yyval.sv_node) = std::make_shared<TxnRollback>();
+    }
+#line 1712 "yacc.tab.cpp"
+    break;
+
+  case 19:
+#line 137 "yacc.y"
+    {
+        (yyval.sv_node) = std::make_shared<ShowTables>();
+    }
+#line 1720 "yacc.tab.cpp"
+    break;
+
+  case 20:
+#line 141 "yacc.y"
+    {
+        (yyval.sv_node) = std::make_shared<ShowIndex>((yyvsp[0].sv_str));
+    }
+#line 1728 "yacc.tab.cpp"
+    break;
+
+  case 21:
+#line 148 "yacc.y"
+    {
+        (yyval.sv_node) = std::make_shared<SetStmt>((yyvsp[-2].sv_setKnobType), (yyvsp[0].sv_bool));
+    }
+#line 1736 "yacc.tab.cpp"
+    break;
+
+  case 22:
+#line 155 "yacc.y"
+    {
+        (yyval.sv_node) = std::make_shared<CreateTable>((yyvsp[-3].sv_str), (yyvsp[-1].sv_fields));
+    }
 #line 1744 "yacc.tab.cpp"
     break;
 
-  case 12: /* loadStmt: LOAD fileName INTO tbName  */
-#line 99 "yacc.y"
+  case 23:
+#line 159 "yacc.y"
     {
-        (yyval.sv_node) = std::make_shared<LoadStmt>((yyvsp[-2].sv_str), (yyvsp[0].sv_str));
+        (yyval.sv_node) = std::make_shared<DropTable>((yyvsp[0].sv_str));
     }
 #line 1752 "yacc.tab.cpp"
     break;
 
-  case 13: /* txnStmt: TXN_BEGIN  */
-#line 107 "yacc.y"
+  case 24:
+#line 163 "yacc.y"
     {
-        (yyval.sv_node) = std::make_shared<TxnBegin>();
+        (yyval.sv_node) = std::make_shared<DescTable>((yyvsp[0].sv_str));
     }
 #line 1760 "yacc.tab.cpp"
     break;
 
-  case 14: /* txnStmt: TXN_COMMIT  */
-#line 111 "yacc.y"
+  case 25:
+#line 167 "yacc.y"
     {
-        (yyval.sv_node) = std::make_shared<TxnCommit>();
+        (yyval.sv_node) = std::make_shared<CreateIndex>((yyvsp[-3].sv_str), (yyvsp[-1].sv_strs));
     }
 #line 1768 "yacc.tab.cpp"
     break;
 
-  case 15: /* txnStmt: TXN_ABORT  */
-#line 115 "yacc.y"
+  case 26:
+#line 171 "yacc.y"
     {
-        (yyval.sv_node) = std::make_shared<TxnAbort>();
+        (yyval.sv_node) = std::make_shared<DropIndex>((yyvsp[-3].sv_str), (yyvsp[-1].sv_strs));
     }
 #line 1776 "yacc.tab.cpp"
     break;
 
-  case 16: /* txnStmt: TXN_ROLLBACK  */
-#line 119 "yacc.y"
+  case 27:
+#line 178 "yacc.y"
     {
-        (yyval.sv_node) = std::make_shared<TxnRollback>();
+        (yyval.sv_node) = std::make_shared<InsertStmt>((yyvsp[-4].sv_str), (yyvsp[-1].sv_vals));
     }
 #line 1784 "yacc.tab.cpp"
     break;
 
-  case 17: /* dbStmt: SHOW TABLES  */
-#line 126 "yacc.y"
+  case 28:
+#line 182 "yacc.y"
     {
-        (yyval.sv_node) = std::make_shared<ShowTables>();
+        (yyval.sv_node) = std::make_shared<DeleteStmt>((yyvsp[-1].sv_str), (yyvsp[0].sv_conds));
     }
 #line 1792 "yacc.tab.cpp"
     break;
 
-  case 18: /* dbStmt: SHOW INDEX FROM tbName  */
-#line 130 "yacc.y"
+  case 29:
+#line 186 "yacc.y"
     {
-        (yyval.sv_node) = std::make_shared<ShowIndex>((yyvsp[0].sv_str));
+        (yyval.sv_node) = std::make_shared<UpdateStmt>((yyvsp[-3].sv_str), (yyvsp[-1].sv_set_clauses), (yyvsp[0].sv_conds));
     }
 #line 1800 "yacc.tab.cpp"
     break;
 
-  case 19: /* setStmt: SET set_knob_type '=' VALUE_BOOL  */
-#line 137 "yacc.y"
+  case 30:
+#line 190 "yacc.y"
     {
-        (yyval.sv_node) = std::make_shared<SetStmt>((yyvsp[-2].sv_setKnobType), (yyvsp[0].sv_bool));
+        (yyval.sv_node) = std::make_shared<SelectStmt>((yyvsp[-8].sv_aggregate_cols),(yyvsp[-7].sv_conds),(yyvsp[-5].sv_strs),(yyvsp[-4].sv_conds),(yyvsp[-3].sv_cols),(yyvsp[-2].sv_havings),(yyvsp[-1].sv_orderby),(yyvsp[0].sv_limit));
     }
 #line 1808 "yacc.tab.cpp"
     break;
 
-  case 20: /* ddl: CREATE TABLE tbName '(' fieldList ')'  */
-#line 144 "yacc.y"
+  case 31:
+#line 197 "yacc.y"
     {
-        (yyval.sv_node) = std::make_shared<CreateTable>((yyvsp[-3].sv_str), (yyvsp[-1].sv_fields));
+        (yyval.sv_fields) = std::vector<std::shared_ptr<Field>>{(yyvsp[0].sv_field)};
     }
 #line 1816 "yacc.tab.cpp"
     break;
 
-  case 21: /* ddl: DROP TABLE tbName  */
-#line 148 "yacc.y"
+  case 32:
+#line 201 "yacc.y"
     {
-        (yyval.sv_node) = std::make_shared<DropTable>((yyvsp[0].sv_str));
+        (yyval.sv_fields).push_back((yyvsp[0].sv_field));
     }
 #line 1824 "yacc.tab.cpp"
     break;
 
-  case 22: /* ddl: DESC tbName  */
-#line 152 "yacc.y"
+  case 33:
+#line 208 "yacc.y"
     {
-        (yyval.sv_node) = std::make_shared<DescTable>((yyvsp[0].sv_str));
+        (yyval.sv_strs) = std::vector<std::string>{(yyvsp[0].sv_str)};
     }
 #line 1832 "yacc.tab.cpp"
     break;
 
-  case 23: /* ddl: CREATE INDEX tbName '(' colNameList ')'  */
-#line 156 "yacc.y"
+  case 34:
+#line 212 "yacc.y"
     {
-        (yyval.sv_node) = std::make_shared<CreateIndex>((yyvsp[-3].sv_str), (yyvsp[-1].sv_strs));
+        (yyval.sv_strs).push_back((yyvsp[0].sv_str));
     }
 #line 1840 "yacc.tab.cpp"
     break;
 
-  case 24: /* ddl: DROP INDEX tbName '(' colNameList ')'  */
-#line 160 "yacc.y"
+  case 35:
+#line 219 "yacc.y"
     {
-        (yyval.sv_node) = std::make_shared<DropIndex>((yyvsp[-3].sv_str), (yyvsp[-1].sv_strs));
+        (yyval.sv_field) = std::make_shared<ColDef>((yyvsp[-1].sv_str), (yyvsp[0].sv_type_len));
     }
 #line 1848 "yacc.tab.cpp"
     break;
 
-  case 25: /* dml: INSERT INTO tbName VALUES '(' valueList ')'  */
-#line 167 "yacc.y"
+  case 36:
+#line 226 "yacc.y"
     {
-        (yyval.sv_node) = std::make_shared<InsertStmt>((yyvsp[-4].sv_str), (yyvsp[-1].sv_vals));
+        (yyval.sv_type_len) = std::make_shared<TypeLen>(SV_TYPE_INT, sizeof(int));
     }
 #line 1856 "yacc.tab.cpp"
     break;
 
-  case 26: /* dml: DELETE FROM tbName optWhereClause  */
-#line 171 "yacc.y"
+  case 37:
+#line 230 "yacc.y"
     {
-        (yyval.sv_node) = std::make_shared<DeleteStmt>((yyvsp[-1].sv_str), (yyvsp[0].sv_conds));
+        (yyval.sv_type_len) = std::make_shared<TypeLen>(SV_TYPE_STRING, (yyvsp[-1].sv_int));
     }
 #line 1864 "yacc.tab.cpp"
     break;
 
-  case 27: /* dml: UPDATE tbName SET setClauses optWhereClause  */
-#line 175 "yacc.y"
+  case 38:
+#line 234 "yacc.y"
     {
-        (yyval.sv_node) = std::make_shared<UpdateStmt>((yyvsp[-3].sv_str), (yyvsp[-1].sv_set_clauses), (yyvsp[0].sv_conds));
+        (yyval.sv_type_len) = std::make_shared<TypeLen>(SV_TYPE_FLOAT, sizeof(float));
     }
 #line 1872 "yacc.tab.cpp"
     break;
 
-  case 28: /* dml: SELECT selector optWhereClause FROM tableList optWhereClause opt_Groupby_Clause opt_Having_Clause opt_order_clause opt_limit_clause  */
-#line 179 "yacc.y"
+  case 39:
+#line 238 "yacc.y"
     {
-        (yyval.sv_node) = std::make_shared<SelectStmt>((yyvsp[-8].sv_aggregate_cols),(yyvsp[-7].sv_conds),(yyvsp[-5].sv_strs),(yyvsp[-4].sv_conds),(yyvsp[-3].sv_cols),(yyvsp[-2].sv_havings),(yyvsp[-1].sv_orderby),(yyvsp[0].sv_limit));
+        (yyval.sv_type_len) = std::make_shared<TypeLen>(SV_TYPE_STRING, 20);
     }
 #line 1880 "yacc.tab.cpp"
     break;
 
-  case 29: /* fieldList: field  */
-#line 186 "yacc.y"
+  case 40:
+#line 245 "yacc.y"
     {
-        (yyval.sv_fields) = std::vector<std::shared_ptr<Field>>{(yyvsp[0].sv_field)};
+        (yyval.sv_vals) = std::vector<std::shared_ptr<Value>>{(yyvsp[0].sv_val)};
     }
 #line 1888 "yacc.tab.cpp"
     break;
 
-  case 30: /* fieldList: fieldList ',' field  */
-#line 190 "yacc.y"
+  case 41:
+#line 249 "yacc.y"
     {
-        (yyval.sv_fields).push_back((yyvsp[0].sv_field));
+        (yyval.sv_vals).push_back((yyvsp[0].sv_val));
     }
 #line 1896 "yacc.tab.cpp"
     break;
 
-  case 31: /* colNameList: colName  */
-#line 197 "yacc.y"
+  case 42:
+#line 256 "yacc.y"
     {
-        (yyval.sv_strs) = std::vector<std::string>{(yyvsp[0].sv_str)};
+        (yyval.sv_val) = std::make_shared<IntLit>((yyvsp[0].sv_int));
     }
 #line 1904 "yacc.tab.cpp"
     break;
 
-  case 32: /* colNameList: colNameList ',' colName  */
-#line 201 "yacc.y"
+  case 43:
+#line 260 "yacc.y"
     {
-        (yyval.sv_strs).push_back((yyvsp[0].sv_str));
+        (yyval.sv_val) = std::make_shared<FloatLit>((yyvsp[0].sv_float));
     }
 #line 1912 "yacc.tab.cpp"
     break;
 
-  case 33: /* field: colName type  */
-#line 208 "yacc.y"
+  case 44:
+#line 264 "yacc.y"
     {
-        (yyval.sv_field) = std::make_shared<ColDef>((yyvsp[-1].sv_str), (yyvsp[0].sv_type_len));
+        (yyval.sv_val) = std::make_shared<StringLit>((yyvsp[0].sv_str));
     }
 #line 1920 "yacc.tab.cpp"
     break;
 
-  case 34: /* type: INT  */
-#line 215 "yacc.y"
+  case 45:
+#line 268 "yacc.y"
     {
-        (yyval.sv_type_len) = std::make_shared<TypeLen>(SV_TYPE_INT, sizeof(int));
+        (yyval.sv_val) = std::make_shared<BoolLit>((yyvsp[0].sv_bool));
     }
 #line 1928 "yacc.tab.cpp"
     break;
 
-  case 35: /* type: CHAR '(' VALUE_INT ')'  */
-#line 219 "yacc.y"
+  case 46:
+#line 272 "yacc.y"
     {
-        (yyval.sv_type_len) = std::make_shared<TypeLen>(SV_TYPE_STRING, (yyvsp[-1].sv_int));
+        (yyval.sv_val) = std::make_shared<DateTimeLit>((yyvsp[0].sv_str));
     }
 #line 1936 "yacc.tab.cpp"
     break;
 
-  case 36: /* type: FLOAT  */
-#line 223 "yacc.y"
+  case 47:
+#line 279 "yacc.y"
     {
-        (yyval.sv_type_len) = std::make_shared<TypeLen>(SV_TYPE_FLOAT, sizeof(float));
+        (yyval.sv_cond) = std::make_shared<BinaryExpr>((yyvsp[-2].sv_aggregate_col), (yyvsp[-1].sv_comp_op), (yyvsp[0].sv_expr));
     }
 #line 1944 "yacc.tab.cpp"
     break;
 
-  case 37: /* type: DATETIME  */
-#line 227 "yacc.y"
-    {
-        (yyval.sv_type_len) = std::make_shared<TypeLen>(SV_TYPE_STRING, 20);
-    }
-#line 1952 "yacc.tab.cpp"
-    break;
-
-  case 38: /* valueList: value  */
-#line 234 "yacc.y"
-    {
-        (yyval.sv_vals) = std::vector<std::shared_ptr<Value>>{(yyvsp[0].sv_val)};
-    }
-#line 1960 "yacc.tab.cpp"
-    break;
-
-  case 39: /* valueList: valueList ',' value  */
-#line 238 "yacc.y"
-    {
-        (yyval.sv_vals).push_back((yyvsp[0].sv_val));
-    }
-#line 1968 "yacc.tab.cpp"
-    break;
-
-  case 40: /* value: VALUE_INT  */
-#line 245 "yacc.y"
-    {
-        (yyval.sv_val) = std::make_shared<IntLit>((yyvsp[0].sv_int));
-    }
-#line 1976 "yacc.tab.cpp"
-    break;
-
-  case 41: /* value: VALUE_FLOAT  */
-#line 249 "yacc.y"
-    {
-        (yyval.sv_val) = std::make_shared<FloatLit>((yyvsp[0].sv_float));
-    }
-#line 1984 "yacc.tab.cpp"
-    break;
-
-  case 42: /* value: VALUE_STRING  */
-#line 253 "yacc.y"
-    {
-        (yyval.sv_val) = std::make_shared<StringLit>((yyvsp[0].sv_str));
-    }
-#line 1992 "yacc.tab.cpp"
-    break;
-
-  case 43: /* value: VALUE_BOOL  */
-#line 257 "yacc.y"
-    {
-        (yyval.sv_val) = std::make_shared<BoolLit>((yyvsp[0].sv_bool));
-    }
-#line 2000 "yacc.tab.cpp"
-    break;
-
-  case 44: /* value: VALUE_DATETIME  */
-#line 261 "yacc.y"
-    {
-        (yyval.sv_val) = std::make_shared<DateTimeLit>((yyvsp[0].sv_str));
-    }
-#line 2008 "yacc.tab.cpp"
-    break;
-
-  case 45: /* condition: aggregate_col op expr  */
-#line 268 "yacc.y"
-    {
-        (yyval.sv_cond) = std::make_shared<BinaryExpr>((yyvsp[-2].sv_aggregate_col), (yyvsp[-1].sv_comp_op), (yyvsp[0].sv_expr));
-    }
-#line 2016 "yacc.tab.cpp"
-    break;
-
-  case 46: /* optWhereClause: %empty  */
-#line 274 "yacc.y"
+  case 48:
+#line 285 "yacc.y"
                       { /* ignore*/ }
+#line 1950 "yacc.tab.cpp"
+    break;
+
+  case 49:
+#line 287 "yacc.y"
+    {
+        (yyval.sv_conds) = (yyvsp[0].sv_conds);
+    }
+#line 1958 "yacc.tab.cpp"
+    break;
+
+  case 50:
+#line 294 "yacc.y"
+    {
+        (yyval.sv_conds) = std::vector<std::shared_ptr<BinaryExpr>>{(yyvsp[0].sv_cond)};
+    }
+#line 1966 "yacc.tab.cpp"
+    break;
+
+  case 51:
+#line 298 "yacc.y"
+    {
+        (yyval.sv_conds).push_back((yyvsp[0].sv_cond));
+    }
+#line 1974 "yacc.tab.cpp"
+    break;
+
+  case 52:
+#line 305 "yacc.y"
+    {
+        (yyval.sv_col) = std::make_shared<Col>((yyvsp[-2].sv_str), (yyvsp[0].sv_str));
+    }
+#line 1982 "yacc.tab.cpp"
+    break;
+
+  case 53:
+#line 309 "yacc.y"
+    {
+        (yyval.sv_col) = std::make_shared<Col>("", (yyvsp[0].sv_str));
+    }
+#line 1990 "yacc.tab.cpp"
+    break;
+
+  case 54:
+#line 316 "yacc.y"
+    {
+        (yyval.sv_aggregate_col) = std::make_shared<AggregateCol>((yyvsp[0].sv_col));
+    }
+#line 1998 "yacc.tab.cpp"
+    break;
+
+  case 55:
+#line 320 "yacc.y"
+    {
+        (yyval.sv_aggregate_col) = std::make_shared<AggregateCol>((yyvsp[-1].sv_col), SUM_);
+    }
+#line 2006 "yacc.tab.cpp"
+    break;
+
+  case 56:
+#line 324 "yacc.y"
+    {
+        (yyval.sv_aggregate_col) = std::make_shared<AggregateCol>((yyvsp[-1].sv_col), COUNT_col);
+    }
+#line 2014 "yacc.tab.cpp"
+    break;
+
+  case 57:
+#line 328 "yacc.y"
+    {
+        (yyval.sv_aggregate_col) = std::make_shared<AggregateCol>((yyvsp[-1].sv_col), MAX_);
+    }
 #line 2022 "yacc.tab.cpp"
     break;
 
-  case 47: /* optWhereClause: WHERE whereClause  */
-#line 276 "yacc.y"
+  case 58:
+#line 332 "yacc.y"
     {
-        (yyval.sv_conds) = (yyvsp[0].sv_conds);
+        (yyval.sv_aggregate_col) = std::make_shared<AggregateCol>((yyvsp[-1].sv_col), MIN_);
     }
 #line 2030 "yacc.tab.cpp"
     break;
 
-  case 48: /* whereClause: condition  */
-#line 283 "yacc.y"
+  case 59:
+#line 336 "yacc.y"
     {
-        (yyval.sv_conds) = std::vector<std::shared_ptr<BinaryExpr>>{(yyvsp[0].sv_cond)};
+        (yyval.sv_aggregate_col) = std::make_shared<AggregateCol>((yyvsp[-1].sv_col), AVG_);
     }
 #line 2038 "yacc.tab.cpp"
     break;
 
-  case 49: /* whereClause: whereClause AND condition  */
-#line 287 "yacc.y"
+  case 60:
+#line 340 "yacc.y"
     {
-        (yyval.sv_conds).push_back((yyvsp[0].sv_cond));
+        (yyval.sv_aggregate_col) = std::make_shared<AggregateCol>(COUNT_ALL);
     }
 #line 2046 "yacc.tab.cpp"
     break;
 
-  case 50: /* col: tbName '.' colName  */
-#line 294 "yacc.y"
+  case 61:
+#line 347 "yacc.y"
     {
-        (yyval.sv_col) = std::make_shared<Col>((yyvsp[-2].sv_str), (yyvsp[0].sv_str));
+        (yyval.sv_cols) = std::vector<std::shared_ptr<Col>>{(yyvsp[0].sv_col)};
     }
 #line 2054 "yacc.tab.cpp"
     break;
 
-  case 51: /* col: colName  */
-#line 298 "yacc.y"
+  case 62:
+#line 351 "yacc.y"
     {
-        (yyval.sv_col) = std::make_shared<Col>("", (yyvsp[0].sv_str));
+        (yyval.sv_cols).push_back((yyvsp[0].sv_col));
     }
 #line 2062 "yacc.tab.cpp"
     break;
 
-  case 52: /* aggregate_col: col  */
-#line 305 "yacc.y"
+  case 63:
+#line 358 "yacc.y"
     {
-        (yyval.sv_aggregate_col) = std::make_shared<AggregateCol>((yyvsp[0].sv_col));
+        (yyval.sv_comp_op) = SV_OP_EQ;
     }
 #line 2070 "yacc.tab.cpp"
     break;
 
-  case 53: /* aggregate_col: SUM '(' col ')'  */
-#line 309 "yacc.y"
+  case 64:
+#line 362 "yacc.y"
     {
-        (yyval.sv_aggregate_col) = std::make_shared<AggregateCol>((yyvsp[-1].sv_col), SUM_);
+        (yyval.sv_comp_op) = SV_OP_LT;
     }
 #line 2078 "yacc.tab.cpp"
     break;
 
-  case 54: /* aggregate_col: COUNT '(' col ')'  */
-#line 313 "yacc.y"
+  case 65:
+#line 366 "yacc.y"
     {
-        (yyval.sv_aggregate_col) = std::make_shared<AggregateCol>((yyvsp[-1].sv_col), COUNT_col);
+        (yyval.sv_comp_op) = SV_OP_GT;
     }
 #line 2086 "yacc.tab.cpp"
     break;
 
-  case 55: /* aggregate_col: MAX '(' col ')'  */
-#line 317 "yacc.y"
+  case 66:
+#line 370 "yacc.y"
     {
-        (yyval.sv_aggregate_col) = std::make_shared<AggregateCol>((yyvsp[-1].sv_col), MAX_);
+        (yyval.sv_comp_op) = SV_OP_NE;
     }
 #line 2094 "yacc.tab.cpp"
     break;
 
-  case 56: /* aggregate_col: MIN '(' col ')'  */
-#line 321 "yacc.y"
+  case 67:
+#line 374 "yacc.y"
     {
-        (yyval.sv_aggregate_col) = std::make_shared<AggregateCol>((yyvsp[-1].sv_col), MIN_);
+        (yyval.sv_comp_op) = SV_OP_LE;
     }
 #line 2102 "yacc.tab.cpp"
     break;
 
-  case 57: /* aggregate_col: AVG '(' col ')'  */
-#line 325 "yacc.y"
+  case 68:
+#line 378 "yacc.y"
     {
-        (yyval.sv_aggregate_col) = std::make_shared<AggregateCol>((yyvsp[-1].sv_col), AVG_);
+        (yyval.sv_comp_op) = SV_OP_GE;
     }
 #line 2110 "yacc.tab.cpp"
     break;
 
-  case 58: /* aggregate_col: COUNT '(' '*' ')'  */
-#line 329 "yacc.y"
+  case 69:
+#line 385 "yacc.y"
     {
-        (yyval.sv_aggregate_col) = std::make_shared<AggregateCol>(COUNT_ALL);
+        (yyval.sv_expr) = std::static_pointer_cast<Expr>((yyvsp[0].sv_val));
     }
 #line 2118 "yacc.tab.cpp"
     break;
 
-  case 59: /* colList: col  */
-#line 336 "yacc.y"
+  case 70:
+#line 389 "yacc.y"
     {
-        (yyval.sv_cols) = std::vector<std::shared_ptr<Col>>{(yyvsp[0].sv_col)};
+        (yyval.sv_expr) = std::static_pointer_cast<Expr>((yyvsp[0].sv_col));
     }
 #line 2126 "yacc.tab.cpp"
     break;
 
-  case 60: /* colList: colList ',' col  */
-#line 340 "yacc.y"
+  case 71:
+#line 396 "yacc.y"
     {
-        (yyval.sv_cols).push_back((yyvsp[0].sv_col));
+        (yyval.sv_set_clauses) = std::vector<std::shared_ptr<SetClause>>{(yyvsp[0].sv_set_clause)};
     }
 #line 2134 "yacc.tab.cpp"
     break;
 
-  case 61: /* op: '='  */
-#line 347 "yacc.y"
+  case 72:
+#line 400 "yacc.y"
     {
-        (yyval.sv_comp_op) = SV_OP_EQ;
+        (yyval.sv_set_clauses).push_back((yyvsp[0].sv_set_clause));
     }
 #line 2142 "yacc.tab.cpp"
     break;
 
-  case 62: /* op: '<'  */
-#line 351 "yacc.y"
+  case 73:
+#line 407 "yacc.y"
     {
-        (yyval.sv_comp_op) = SV_OP_LT;
+        (yyval.sv_set_clause) = std::make_shared<SetClause>((yyvsp[-2].sv_str), (yyvsp[0].sv_val));
     }
 #line 2150 "yacc.tab.cpp"
     break;
 
-  case 63: /* op: '>'  */
-#line 355 "yacc.y"
-    {
-        (yyval.sv_comp_op) = SV_OP_GT;
-    }
-#line 2158 "yacc.tab.cpp"
-    break;
-
-  case 64: /* op: NEQ  */
-#line 359 "yacc.y"
-    {
-        (yyval.sv_comp_op) = SV_OP_NE;
-    }
-#line 2166 "yacc.tab.cpp"
-    break;
-
-  case 65: /* op: LEQ  */
-#line 363 "yacc.y"
-    {
-        (yyval.sv_comp_op) = SV_OP_LE;
-    }
-#line 2174 "yacc.tab.cpp"
-    break;
-
-  case 66: /* op: GEQ  */
-#line 367 "yacc.y"
-    {
-        (yyval.sv_comp_op) = SV_OP_GE;
-    }
-#line 2182 "yacc.tab.cpp"
-    break;
-
-  case 67: /* expr: value  */
-#line 374 "yacc.y"
-    {
-        (yyval.sv_expr) = std::static_pointer_cast<Expr>((yyvsp[0].sv_val));
-    }
-#line 2190 "yacc.tab.cpp"
-    break;
-
-  case 68: /* expr: col  */
-#line 378 "yacc.y"
-    {
-        (yyval.sv_expr) = std::static_pointer_cast<Expr>((yyvsp[0].sv_col));
-    }
-#line 2198 "yacc.tab.cpp"
-    break;
-
-  case 69: /* setClauses: setClause  */
-#line 385 "yacc.y"
-    {
-        (yyval.sv_set_clauses) = std::vector<std::shared_ptr<SetClause>>{(yyvsp[0].sv_set_clause)};
-    }
-#line 2206 "yacc.tab.cpp"
-    break;
-
-  case 70: /* setClauses: setClauses ',' setClause  */
-#line 389 "yacc.y"
-    {
-        (yyval.sv_set_clauses).push_back((yyvsp[0].sv_set_clause));
-    }
-#line 2214 "yacc.tab.cpp"
-    break;
-
-  case 71: /* setClause: colName '=' value  */
-#line 396 "yacc.y"
-    {
-        (yyval.sv_set_clause) = std::make_shared<SetClause>((yyvsp[-2].sv_str), (yyvsp[0].sv_val));
-    }
-#line 2222 "yacc.tab.cpp"
-    break;
-
-  case 72: /* sub_selector: aggregate_col AS colName  */
-#line 403 "yacc.y"
+  case 74:
+#line 414 "yacc.y"
     {
         (yyvsp[-2].sv_aggregate_col)->set_name((yyvsp[0].sv_str));
         (yyval.sv_aggregate_col) = (yyvsp[-2].sv_aggregate_col);
     }
-#line 2231 "yacc.tab.cpp"
+#line 2159 "yacc.tab.cpp"
     break;
 
-  case 73: /* sub_selector: aggregate_col  */
-#line 408 "yacc.y"
+  case 75:
+#line 419 "yacc.y"
     {
         (yyval.sv_aggregate_col) = (yyvsp[0].sv_aggregate_col);
     }
-#line 2239 "yacc.tab.cpp"
+#line 2167 "yacc.tab.cpp"
     break;
 
-  case 74: /* sub_selector: '*'  */
-#line 412 "yacc.y"
+  case 76:
+#line 423 "yacc.y"
     {
         (yyval.sv_aggregate_col) = std::make_shared<AggregateCol>(ALL);
     }
-#line 2247 "yacc.tab.cpp"
+#line 2175 "yacc.tab.cpp"
     break;
 
-  case 75: /* selector: sub_selector  */
-#line 420 "yacc.y"
+  case 77:
+#line 431 "yacc.y"
     {
         (yyval.sv_aggregate_cols) = std::vector<std::shared_ptr<AggregateCol>>{(yyvsp[0].sv_aggregate_col)};
     }
-#line 2255 "yacc.tab.cpp"
+#line 2183 "yacc.tab.cpp"
     break;
 
-  case 76: /* selector: selector ',' sub_selector  */
-#line 424 "yacc.y"
+  case 78:
+#line 435 "yacc.y"
     {
         (yyval.sv_aggregate_cols).push_back((yyvsp[0].sv_aggregate_col));
     }
-#line 2263 "yacc.tab.cpp"
+#line 2191 "yacc.tab.cpp"
     break;
 
-  case 77: /* opt_Groupby_Clause: GROUP BY colList  */
-#line 431 "yacc.y"
+  case 79:
+#line 442 "yacc.y"
     {
         (yyval.sv_cols) = (yyvsp[0].sv_cols);
     }
-#line 2271 "yacc.tab.cpp"
+#line 2199 "yacc.tab.cpp"
     break;
 
-  case 78: /* opt_Groupby_Clause: %empty  */
-#line 434 "yacc.y"
+  case 80:
+#line 445 "yacc.y"
                       { /* ignore*/ }
-#line 2277 "yacc.tab.cpp"
+#line 2205 "yacc.tab.cpp"
     break;
 
-  case 79: /* having: aggregate_col op value  */
-#line 439 "yacc.y"
+  case 81:
+#line 450 "yacc.y"
     {
         (yyval.sv_having) = std::make_shared<havingExpr>((yyvsp[-2].sv_aggregate_col), (yyvsp[-1].sv_comp_op), (yyvsp[0].sv_val));
     }
-#line 2285 "yacc.tab.cpp"
+#line 2213 "yacc.tab.cpp"
     break;
 
-  case 80: /* having_Clause: having  */
-#line 446 "yacc.y"
+  case 82:
+#line 457 "yacc.y"
     {
         (yyval.sv_havings) = std::vector<std::shared_ptr<havingExpr>>{(yyvsp[0].sv_having)};
     }
-#line 2293 "yacc.tab.cpp"
+#line 2221 "yacc.tab.cpp"
     break;
 
-  case 81: /* having_Clause: having_Clause AND having  */
-#line 451 "yacc.y"
+  case 83:
+#line 462 "yacc.y"
     {
         (yyval.sv_havings).push_back((yyvsp[0].sv_having));
     }
-#line 2301 "yacc.tab.cpp"
+#line 2229 "yacc.tab.cpp"
     break;
 
-  case 82: /* opt_Having_Clause: HAVING having_Clause  */
-#line 458 "yacc.y"
+  case 84:
+#line 469 "yacc.y"
     {
         (yyval.sv_havings) = (yyvsp[0].sv_havings);
     }
-#line 2309 "yacc.tab.cpp"
+#line 2237 "yacc.tab.cpp"
     break;
 
-  case 83: /* opt_Having_Clause: %empty  */
-#line 461 "yacc.y"
+  case 85:
+#line 472 "yacc.y"
                       { /* ignore*/ }
-#line 2315 "yacc.tab.cpp"
+#line 2243 "yacc.tab.cpp"
     break;
 
-  case 84: /* tableList: tbName  */
-#line 466 "yacc.y"
+  case 86:
+#line 477 "yacc.y"
     {
         (yyval.sv_strs) = std::vector<std::string>{(yyvsp[0].sv_str)};
     }
+#line 2251 "yacc.tab.cpp"
+    break;
+
+  case 87:
+#line 481 "yacc.y"
+    {
+        (yyval.sv_strs).push_back((yyvsp[0].sv_str));
+    }
+#line 2259 "yacc.tab.cpp"
+    break;
+
+  case 88:
+#line 485 "yacc.y"
+    {
+        (yyval.sv_strs).push_back((yyvsp[0].sv_str));
+    }
+#line 2267 "yacc.tab.cpp"
+    break;
+
+  case 89:
+#line 492 "yacc.y"
+    { 
+        (yyval.sv_orderby) = (yyvsp[0].sv_orderby); 
+    }
+#line 2275 "yacc.tab.cpp"
+    break;
+
+  case 90:
+#line 495 "yacc.y"
+                      { /* ignore*/ }
+#line 2281 "yacc.tab.cpp"
+    break;
+
+  case 91:
+#line 500 "yacc.y"
+    {
+        (yyval.sv_orderby_col) = std::make_shared<OrderBy>((yyvsp[-1].sv_col), (yyvsp[0].sv_orderby_dir));
+    }
+#line 2289 "yacc.tab.cpp"
+    break;
+
+  case 92:
+#line 508 "yacc.y"
+    { 
+        (yyval.sv_orderby) = std::vector<std::shared_ptr<OrderBy>>{(yyvsp[0].sv_orderby_col)};
+    }
+#line 2297 "yacc.tab.cpp"
+    break;
+
+  case 93:
+#line 512 "yacc.y"
+    {
+        (yyval.sv_orderby).push_back((yyvsp[0].sv_orderby_col));
+    }
+#line 2305 "yacc.tab.cpp"
+    break;
+
+  case 94:
+#line 518 "yacc.y"
+                 { (yyval.sv_orderby_dir) = OrderBy_ASC;     }
+#line 2311 "yacc.tab.cpp"
+    break;
+
+  case 95:
+#line 519 "yacc.y"
+                 { (yyval.sv_orderby_dir) = OrderBy_DESC;    }
+#line 2317 "yacc.tab.cpp"
+    break;
+
+  case 96:
+#line 520 "yacc.y"
+            { (yyval.sv_orderby_dir) = OrderBy_DEFAULT; }
 #line 2323 "yacc.tab.cpp"
     break;
 
-  case 85: /* tableList: tableList ',' tbName  */
-#line 470 "yacc.y"
+  case 97:
+#line 525 "yacc.y"
     {
-        (yyval.sv_strs).push_back((yyvsp[0].sv_str));
+        (yyval.sv_limit) = std::make_shared<IntLit>((yyvsp[0].sv_int));
     }
 #line 2331 "yacc.tab.cpp"
     break;
 
-  case 86: /* tableList: tableList JOIN tbName  */
-#line 474 "yacc.y"
-    {
-        (yyval.sv_strs).push_back((yyvsp[0].sv_str));
-    }
-#line 2339 "yacc.tab.cpp"
-    break;
-
-  case 87: /* opt_order_clause: ORDER BY order_clause  */
-#line 481 "yacc.y"
-    { 
-        (yyval.sv_orderby) = (yyvsp[0].sv_orderby); 
-    }
-#line 2347 "yacc.tab.cpp"
-    break;
-
-  case 88: /* opt_order_clause: %empty  */
-#line 484 "yacc.y"
+  case 98:
+#line 528 "yacc.y"
                       { /* ignore*/ }
-#line 2353 "yacc.tab.cpp"
+#line 2337 "yacc.tab.cpp"
     break;
 
-  case 89: /* sub_order_clause: col opt_asc_desc  */
-#line 489 "yacc.y"
-    {
-        (yyval.sv_orderby_col) = std::make_shared<OrderBy>((yyvsp[-1].sv_col), (yyvsp[0].sv_orderby_dir));
-    }
-#line 2361 "yacc.tab.cpp"
-    break;
-
-  case 90: /* order_clause: sub_order_clause  */
-#line 497 "yacc.y"
-    { 
-        (yyval.sv_orderby) = std::vector<std::shared_ptr<OrderBy>>{(yyvsp[0].sv_orderby_col)};
-    }
-#line 2369 "yacc.tab.cpp"
-    break;
-
-  case 91: /* order_clause: order_clause ',' sub_order_clause  */
-#line 501 "yacc.y"
-    {
-        (yyval.sv_orderby).push_back((yyvsp[0].sv_orderby_col));
-    }
-#line 2377 "yacc.tab.cpp"
-    break;
-
-  case 92: /* opt_asc_desc: ASC  */
-#line 507 "yacc.y"
-                 { (yyval.sv_orderby_dir) = OrderBy_ASC;     }
-#line 2383 "yacc.tab.cpp"
-    break;
-
-  case 93: /* opt_asc_desc: DESC  */
-#line 508 "yacc.y"
-                 { (yyval.sv_orderby_dir) = OrderBy_DESC;    }
-#line 2389 "yacc.tab.cpp"
-    break;
-
-  case 94: /* opt_asc_desc: %empty  */
-#line 509 "yacc.y"
-            { (yyval.sv_orderby_dir) = OrderBy_DEFAULT; }
-#line 2395 "yacc.tab.cpp"
-    break;
-
-  case 95: /* opt_limit_clause: LIMIT VALUE_INT  */
-#line 514 "yacc.y"
-    {
-        (yyval.sv_limit) = std::make_shared<IntLit>((yyvsp[0].sv_int));
-    }
-#line 2403 "yacc.tab.cpp"
-    break;
-
-  case 96: /* opt_limit_clause: %empty  */
-#line 517 "yacc.y"
-                      { /* ignore*/ }
-#line 2409 "yacc.tab.cpp"
-    break;
-
-  case 97: /* set_knob_type: ENABLE_NESTLOOP  */
-#line 523 "yacc.y"
+  case 99:
+#line 534 "yacc.y"
                     { (yyval.sv_setKnobType) = EnableNestLoop; }
-#line 2415 "yacc.tab.cpp"
+#line 2343 "yacc.tab.cpp"
     break;
 
-  case 98: /* set_knob_type: ENABLE_SORTMERGE  */
-#line 524 "yacc.y"
+  case 100:
+#line 535 "yacc.y"
                          { (yyval.sv_setKnobType) = EnableSortMerge; }
-#line 2421 "yacc.tab.cpp"
+#line 2349 "yacc.tab.cpp"
     break;
 
 
-#line 2425 "yacc.tab.cpp"
+#line 2353 "yacc.tab.cpp"
 
       default: break;
     }
@@ -2436,10 +2364,11 @@ yyreduce:
      case of YYERROR or YYBACKUP, subsequent parser actions might lead
      to an incorrect destructor call or verbose syntax error message
      before the lookahead is translated.  */
-  YY_SYMBOL_PRINT ("-> $$ =", YY_CAST (yysymbol_kind_t, yyr1[yyn]), &yyval, &yyloc);
+  YY_SYMBOL_PRINT ("-> $$ =", yyr1[yyn], &yyval, &yyloc);
 
   YYPOPSTACK (yylen);
   yylen = 0;
+  YY_STACK_PRINT (yyss, yyssp);
 
   *++yyvsp = yyval;
   *++yylsp = yyloc;
@@ -2464,45 +2393,50 @@ yyreduce:
 yyerrlab:
   /* Make sure we have latest lookahead translation.  See comments at
      user semantic actions for why this is necessary.  */
-  yytoken = yychar == YYEMPTY ? YYSYMBOL_YYEMPTY : YYTRANSLATE (yychar);
+  yytoken = yychar == YYEMPTY ? YYEMPTY : YYTRANSLATE (yychar);
+
   /* If not already recovering from an error, report this error.  */
   if (!yyerrstatus)
     {
       ++yynerrs;
+#if ! YYERROR_VERBOSE
+      yyerror (&yylloc, YY_("syntax error"));
+#else
+# define YYSYNTAX_ERROR yysyntax_error (&yymsg_alloc, &yymsg, \
+                                        yyssp, yytoken)
       {
-        yypcontext_t yyctx
-          = {yyssp, yytoken, &yylloc};
         char const *yymsgp = YY_("syntax error");
         int yysyntax_error_status;
-        yysyntax_error_status = yysyntax_error (&yymsg_alloc, &yymsg, &yyctx);
+        yysyntax_error_status = YYSYNTAX_ERROR;
         if (yysyntax_error_status == 0)
           yymsgp = yymsg;
-        else if (yysyntax_error_status == -1)
+        else if (yysyntax_error_status == 1)
           {
             if (yymsg != yymsgbuf)
               YYSTACK_FREE (yymsg);
-            yymsg = YY_CAST (char *,
-                             YYSTACK_ALLOC (YY_CAST (YYSIZE_T, yymsg_alloc)));
-            if (yymsg)
-              {
-                yysyntax_error_status
-                  = yysyntax_error (&yymsg_alloc, &yymsg, &yyctx);
-                yymsgp = yymsg;
-              }
-            else
+            yymsg = YY_CAST (char *, YYSTACK_ALLOC (YY_CAST (YYSIZE_T, yymsg_alloc)));
+            if (!yymsg)
               {
                 yymsg = yymsgbuf;
                 yymsg_alloc = sizeof yymsgbuf;
-                yysyntax_error_status = YYENOMEM;
+                yysyntax_error_status = 2;
+              }
+            else
+              {
+                yysyntax_error_status = YYSYNTAX_ERROR;
+                yymsgp = yymsg;
               }
           }
         yyerror (&yylloc, yymsgp);
-        if (yysyntax_error_status == YYENOMEM)
-          YYNOMEM;
+        if (yysyntax_error_status == 2)
+          goto yyexhaustedlab;
       }
+# undef YYSYNTAX_ERROR
+#endif
     }
 
   yyerror_range[1] = yylloc;
+
   if (yyerrstatus == 3)
     {
       /* If just tried and failed to reuse lookahead token after an
@@ -2535,7 +2469,6 @@ yyerrorlab:
      label yyerrorlab therefore never appears in user code.  */
   if (0)
     YYERROR;
-  ++yynerrs;
 
   /* Do not reclaim the symbols of the rule whose action triggered
      this YYERROR.  */
@@ -2552,14 +2485,13 @@ yyerrorlab:
 yyerrlab1:
   yyerrstatus = 3;      /* Each real token shifted decrements this.  */
 
-  /* Pop stack until we find a state that shifts the error token.  */
   for (;;)
     {
       yyn = yypact[yystate];
       if (!yypact_value_is_default (yyn))
         {
-          yyn += YYSYMBOL_YYerror;
-          if (0 <= yyn && yyn <= YYLAST && yycheck[yyn] == YYSYMBOL_YYerror)
+          yyn += YYTERROR;
+          if (0 <= yyn && yyn <= YYLAST && yycheck[yyn] == YYTERROR)
             {
               yyn = yytable[yyn];
               if (0 < yyn)
@@ -2573,7 +2505,7 @@ yyerrlab1:
 
       yyerror_range[1] = *yylsp;
       yydestruct ("Error: popping",
-                  YY_ACCESSING_SYMBOL (yystate), yyvsp, yylsp);
+                  yystos[yystate], yyvsp, yylsp);
       YYPOPSTACK (1);
       yystate = *yyssp;
       YY_STACK_PRINT (yyss, yyssp);
@@ -2584,11 +2516,13 @@ yyerrlab1:
   YY_IGNORE_MAYBE_UNINITIALIZED_END
 
   yyerror_range[2] = yylloc;
-  ++yylsp;
-  YYLLOC_DEFAULT (*yylsp, yyerror_range, 2);
+  /* Using YYLLOC is tempting, but would change the location of
+     the lookahead.  YYLOC is available though.  */
+  YYLLOC_DEFAULT (yyloc, yyerror_range, 2);
+  *++yylsp = yyloc;
 
   /* Shift the error token.  */
-  YY_SYMBOL_PRINT ("Shifting", YY_ACCESSING_SYMBOL (yyn), yyvsp, yylsp);
+  YY_SYMBOL_PRINT ("Shifting", yystos[yyn], yyvsp, yylsp);
 
   yystate = yyn;
   goto yynewstate;
@@ -2599,7 +2533,7 @@ yyerrlab1:
 `-------------------------------------*/
 yyacceptlab:
   yyresult = 0;
-  goto yyreturnlab;
+  goto yyreturn;
 
 
 /*-----------------------------------.
@@ -2607,22 +2541,24 @@ yyacceptlab:
 `-----------------------------------*/
 yyabortlab:
   yyresult = 1;
-  goto yyreturnlab;
+  goto yyreturn;
 
 
-/*-----------------------------------------------------------.
-| yyexhaustedlab -- YYNOMEM (memory exhaustion) comes here.  |
-`-----------------------------------------------------------*/
+#if !defined yyoverflow || YYERROR_VERBOSE
+/*-------------------------------------------------.
+| yyexhaustedlab -- memory exhaustion comes here.  |
+`-------------------------------------------------*/
 yyexhaustedlab:
   yyerror (&yylloc, YY_("memory exhausted"));
   yyresult = 2;
-  goto yyreturnlab;
+  /* Fall through.  */
+#endif
 
 
-/*----------------------------------------------------------.
-| yyreturnlab -- parsing is finished, clean up and return.  |
-`----------------------------------------------------------*/
-yyreturnlab:
+/*-----------------------------------------------------.
+| yyreturn -- parsing is finished, return the result.  |
+`-----------------------------------------------------*/
+yyreturn:
   if (yychar != YYEMPTY)
     {
       /* Make sure we have latest lookahead translation.  See comments at
@@ -2638,17 +2574,18 @@ yyreturnlab:
   while (yyssp != yyss)
     {
       yydestruct ("Cleanup: popping",
-                  YY_ACCESSING_SYMBOL (+*yyssp), yyvsp, yylsp);
+                  yystos[+*yyssp], yyvsp, yylsp);
       YYPOPSTACK (1);
     }
 #ifndef yyoverflow
   if (yyss != yyssa)
     YYSTACK_FREE (yyss);
 #endif
+#if YYERROR_VERBOSE
   if (yymsg != yymsgbuf)
     YYSTACK_FREE (yymsg);
+#endif
   return yyresult;
 }
-
-#line 532 "yacc.y"
+#line 543 "yacc.y"
 

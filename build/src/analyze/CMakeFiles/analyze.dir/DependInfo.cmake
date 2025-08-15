@@ -4,7 +4,7 @@ set(CMAKE_DEPENDS_LANGUAGES
   )
 # The set of files for implicit dependencies of each language:
 set(CMAKE_DEPENDS_CHECK_CXX
-  "/home/gabriel/Downloads/db2025-jinluobo/src/analyze/analyze.cpp" "/home/gabriel/Downloads/db2025-jinluobo/build/src/analyze/CMakeFiles/analyze.dir/analyze.cpp.o"
+  "/home/gabriel/db2025-jinluobo/src/analyze/analyze.cpp" "/home/gabriel/db2025-jinluobo/build/src/analyze/CMakeFiles/analyze.dir/analyze.cpp.o"
   )
 set(CMAKE_CXX_COMPILER_ID "GNU")
 
