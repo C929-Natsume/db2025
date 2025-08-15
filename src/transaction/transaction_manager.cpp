@@ -91,7 +91,7 @@ void TransactionManager::commit(Transaction *txn, LogManager *log_manager)
     // {
     //     txn->set_state(TransactionState::COMMITTED);
     // }
-    txn->set_state(TransactionState::COMMITTED);
+    //txn->set_state(TransactionState::COMMITTED);
     // 如果需要支持MVCC请在上述过程中添加代码
 }
 
