@@ -175,14 +175,19 @@ void QlManager::select_from(std::unique_ptr<AbstractExecutor> executorTreeRoot, 
 
     // Print header into buffer
     RecordPrinter rec_printer(sel_cols.size());
-    rec_printer.print_separator(context);
-    rec_printer.print_record(captions, context);
-    rec_printer.print_separator(context);
-    // print header into file
-    std::fstream outfile;
-    outfile.open("output.txt", std::ios::out | std::ios::app);
     if (!output_off_)
     {
+        rec_printer.print_separator(context);
+        rec_printer.print_record(captions, context);
+        rec_printer.print_separator(context);
+    }
+
+    // print header into file
+    std::fstream outfile;
+
+    if (!output_off_)
+    {
+        outfile.open("output.txt", std::ios::out | std::ios::app);
         outfile << "|";
         for (int i = 0; i < captions.size(); ++i)
         {
@@ -196,9 +201,9 @@ void QlManager::select_from(std::unique_ptr<AbstractExecutor> executorTreeRoot, 
     // 执行query_plan
     for (executorTreeRoot->beginTuple(); !executorTreeRoot->is_end(); executorTreeRoot->nextTuple())
     {
-        std::cout << "begin tuple" << std::endl;
+        // std::cout << "begin tuple" << std::endl;
         auto Tuple = executorTreeRoot->Next();
-        std::cout << Tuple->size << std::endl;
+        // std::cout << Tuple->size << std::endl;
         std::vector<std::string> columns;
         for (auto &col : executorTreeRoot->cols())
         {
@@ -220,7 +225,10 @@ void QlManager::select_from(std::unique_ptr<AbstractExecutor> executorTreeRoot, 
             columns.push_back(col_str);
         }
         // print record into buffer
-        rec_printer.print_record(columns, context);
+        if (!output_off_)
+        {
+            rec_printer.print_record(columns, context);
+        }
         if (!output_off_)
         {
             // print record into file
